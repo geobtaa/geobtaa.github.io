@@ -1,0 +1,43 @@
+---
+import ChipList from '../editor-blocks/ChipList.astro';
+import Metrics from '../editor-blocks/Metrics.astro';
+interface Props { kind: string; helpBase: string; }
+const { kind, helpBase } = Astro.props;
+const names: Record<string, string> = { text: 'Text', 'link-card': 'Link Card', 'link-button': 'Link Button', badge: 'Badge', callout: 'Callout', card: 'Card', 'chip-list': 'Chip List', 'card-grid': 'Card Grid', metrics: 'Metrics' };
+if (!(kind in names)) throw new Error(`Unknown help block example: ${kind}`);
+---
+<section class="block-example" aria-label={`${names[kind]} example`} data-block-example={kind}>
+  <p class="example-label">Example</p>
+  {kind === 'text' && <div><h3>Explore our map collections</h3><p>Find maps, imagery, and spatial data from our partner libraries. <strong>Start with a topic</strong> that interests you.</p><ul><li>Historical maps</li><li>Land use and agriculture</li></ul></div>}
+  {kind === 'link-card' && <a class="example-link-card" href={`${helpBase}#publish-a-page`}><strong>Learn how to publish</strong><span>Save a draft, review it, and publish your page.</span></a>}
+  {kind === 'link-button' && <div class="example-buttons"><a class="example-button" href={`${helpBase}#publish-a-page`}>Publish a page</a><a class="example-button secondary" href={`${helpBase}#images`}>Add an image</a><a class="example-button minimal" href={helpBase}>Read the guide</a></div>}
+  {kind === 'badge' && <div class="example-badges"><span class="example-badge success">New</span><span class="example-badge note">Updated</span><span class="example-badge caution">Coming soon</span></div>}
+  {kind === 'callout' && <aside class="example-callout" aria-label="Tip: Before you publish"><strong>Tip: Before you publish</strong><p>Preview your page and check its links before publishing.</p></aside>}
+  {kind === 'card' && <div class="example-card"><strong>Map collections</strong><p>Discover maps and spatial data contributed by our partner libraries.</p></div>}
+  {kind === 'chip-list' && <ChipList items={JSON.stringify(['Historical maps', 'Imagery', 'Open data'])} />}
+  {kind === 'card-grid' && <div class="example-card-grid"><div class="example-card"><strong>Find maps</strong><p>Explore the collections by topic or location.</p></div><div class="example-card"><strong>Use spatial data</strong><p>Find resources for your next research project.</p></div></div>}
+  {kind === 'metrics' && <Metrics items={JSON.stringify([{ label: 'New records', value: '1,250' }, { label: 'Partner libraries', value: '15' }])} />}
+</section>
+<style is:global>
+  .block-example { margin-block: 1rem 2rem; padding: 1.25rem; border: 1px solid #ccd7e3; border-radius: .75rem; background: #fff; }
+  .block-example .example-label { margin: 0 0 1rem; color: #4a6279; font-size: .875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .block-example .example-buttons, .block-example .example-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .block-example a.example-link-card { display: flex; flex-direction: column; gap: .5rem; padding: 1rem; border: 1px solid #ccd7e3; border-radius: .5rem; text-decoration: none; box-shadow: 0 1px 3px rgb(15 23 42 / 8%); }
+  .block-example .example-link-card span { color: #4a6279; }
+  .block-example a.example-button { display: inline-block; padding: .6rem 1.25rem; border: 1px solid #005d8f; border-radius: 999px; background: #005d8f; color: white; text-decoration: none; }
+  .block-example a.example-button.secondary { background: white; color: #005d8f; }
+  .block-example a.example-button.minimal { padding-inline: 0; color: #005d8f; background: transparent; border-color: transparent; text-decoration: underline; }
+  .block-example .example-badge { padding: .125rem .4rem; border: 1px solid; border-radius: .25rem; font-size: .875rem; }
+  .block-example .example-badge.success { color: #174a27; background: #eaf6ed; }
+  .block-example .example-badge.note { color: #003c5b; background: #e5f3ff; }
+  .block-example .example-badge.caution { color: #684000; background: #fff5df; }
+  .block-example .example-callout { padding: 1rem; border-left: 4px solid #743e96; background: #f3eafa; }
+  .block-example .example-callout strong { color: #522b6d; }
+  .block-example .example-card { padding: 1.25rem; border: 1px solid #ccd7e3; }
+  .block-example .example-card strong { font-size: 1.125rem; }
+  .block-example .example-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
+  .block-example .chip-list { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; }
+  .block-example .chip-list > li { padding: .4rem 1rem; background: #eef3f8; border-radius: .35rem; }
+  .block-example h3 { margin-top: 0; }
+  .block-example .example-callout p:last-child, .block-example .example-card p:last-child { margin-bottom: 0; }
+</style>

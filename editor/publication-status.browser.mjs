@@ -1,3 +1,4 @@
+import { namedButton } from './browserSelectors.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chrome, withEditorBrowser } from './browserHarness.mjs';
@@ -29,14 +30,20 @@ createRoot(document.getElementById('root')).render(React.createElement(ProjectEd
 const options = { skip: chrome ? false : 'Chrome/Chromium is required.', timeout: 45000 };
 const title = 'document.querySelector(".editor-fields input[required]")';
 const heading = 'document.querySelector(".publication-heading")?.textContent';
-const refresh = `document.querySelector('.publication-history button').click()`;
+const refresh = `${namedButton('Refresh status', 'document.querySelector(".publication-history")')}.click()`;
 const setup = value => fixture.replace("createRoot(document.getElementById('root'))", `window.setStatus(${value});createRoot(document.getElementById('root'))`);
 test('compact unified status distinguishes drafts and live versions, with secondary technical controls', options, async () => {
- await withEditorBrowser(setup("{state:'none',mainDraft:false,unpublishEnabled:true,website:{publication:'published'}}"),async({evaluate,waitFor,send})=>{
+ await withEditorBrowser(setup("{state:'none',mainDraft:false,unpublishEnabled:true,deployment:{state:'unknown'},website:{publication:'published',lastPublishedUpdate:'2026-11-20T14:30:00.000Z'}}"),async({evaluate,waitFor,send})=>{
   await waitFor('document.querySelector(".publish-document")?.disabled===false');
   assert.equal(await evaluate(heading),'Draft saved');
   assert.equal(await evaluate('document.querySelector(".top-save").disabled'),true);
   assert.equal(await evaluate('document.querySelector(".publication-history").open'),false);
+  assert.equal(await evaluate('document.querySelector(".publication-history summary").textContent'),'Publication details');
+  assert.equal(await evaluate('document.querySelector(".last-published-update time").dateTime'),'2026-11-20T14:30:00.000Z');
+  assert.equal(await evaluate(`document.querySelector('.publication-history a[href*="/blob/main/"]').href`),'https://github.com/geobtaa/geobtaa.github.io/blob/main/src/content/docs/library/report.mdx');
+  assert.equal(await evaluate(`document.querySelector('.publication-history a[href*="/blob/main/"]').textContent`),'View this file in GitHub');
+  assert.doesNotMatch(await evaluate('document.querySelector(".publication-history").textContent'),/No publication request to track\./);
+  assert.doesNotMatch(await evaluate('document.querySelector(".publication-history").textContent'),/Request status:|Automatic publication:|Website update:/);
   assert.equal(await evaluate('document.querySelector(".publication-options")'),null);
   assert.equal(await evaluate('document.querySelector(".unpublish-document").offsetHeight > 0'),true);
   assert.equal(await evaluate('document.querySelectorAll(".navigation-actions > button").length'),2);
@@ -102,8 +109,9 @@ test('View published page uses only verified public URLs and stays beside Edit /
   await waitFor('!!document.querySelector(".view-live-page")');
   assert.equal(await evaluate('document.querySelector(".view-live-page").href'),'https://gin.btaa.org/custom/published/');
   assert.equal(await evaluate('document.querySelector(".view-live-page").textContent.trim()'),'View published page');
-  assert.equal(await evaluate('document.querySelector(".application-header-links > a").textContent.trim()'),'gin.btaa.org');
-  assert.equal(await evaluate('document.querySelectorAll(".application-header-links > a svg[aria-hidden=true], .view-live-page svg[aria-hidden=true]").length'),2);
+  assert.match(await evaluate('document.querySelector(".last-published-update").textContent'), /Last published update: Unavailable/);
+  assert.equal(await evaluate(`document.querySelector('.application-header-links > a[href="https://gin.btaa.org/"]').textContent.trim()`),'gin.btaa.org');
+  assert.equal(await evaluate(`document.querySelectorAll(".application-header-links > a[href='https://gin.btaa.org/'] svg[aria-hidden=true], .view-live-page svg[aria-hidden=true]").length`),2);
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".view-live-page")).borderTopStyle'),'solid');
   assert.equal(await evaluate('document.querySelector(".view-live-page").target'),'_blank');
   assert.equal(await evaluate('!!document.querySelector(".document-toolbar .view-live-page")'),true);

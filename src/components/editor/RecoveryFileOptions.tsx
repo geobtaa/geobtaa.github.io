@@ -1,3 +1,4 @@
+import { HELP_URL } from './help';
 import { useEffect, useRef, useState } from 'react';
 import { MAX_RECOVERY_FILE_BYTES, parseRecoveryFile, type RecoveryCopy } from './editorRecovery';
 import type { EditorRoute } from './editorNavigation';
@@ -55,7 +56,7 @@ export function RecoveryFileOptions({ context, route, disabled, restoreBlocked, 
       <input ref={input} type="file" accept=".json,application/json" aria-label="Choose editor backup file" hidden onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void choose(file); }} />
       {restoreBlocked && <p className="recovery-file-hint">{restoreBlocked}</p>}
       {issue && !selected && <p className="recovery-file-error" role="alert">{issue}</p>}
-      <a href="https://github.com/geobtaa/geobtaa.github.io/blob/main/docs/CMS_USER_GUIDE.md#troubleshooting-and-common-errors" target="_blank" rel="noopener noreferrer" aria-label="Troubleshooting guide (opens in a new tab)">Troubleshooting guide</a>
+      <a href={`${HELP_URL}#troubleshooting-and-common-errors`} target="_blank" rel="noopener noreferrer" aria-label="Troubleshooting guide (opens in a new tab)">Troubleshooting guide</a>
     </div>
     {selected && <dialog ref={dialog} className="unsaved-changes-dialog backup-restore-dialog" aria-labelledby="backup-restore-title" aria-describedby="backup-restore-description backup-restore-version" onCancel={event => { event.preventDefault(); if (!restoring) setSelected(null); }}>
       <h2 id="backup-restore-title">Restore this backup?</h2>

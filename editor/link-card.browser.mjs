@@ -1,3 +1,4 @@
+import { namedField } from './browserSelectors.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -19,8 +20,8 @@ function App() {
 }
 createRoot(document.getElementById('root')).render(React.createElement(App));`, async ({ evaluate, waitFor, arrow, send }) => {
     await waitFor('!!document.querySelector(".structured-link-card input")');
-    for (const [index, selector, original] of [[0, 'input', 'Original title'], [0, 'textarea', 'Original description'], [1, 'input', 'https://example.com/path']]) {
-      const field = `document.querySelectorAll('.structured-link-card ${selector}')[${index}]`;
+    for (const [label, original] of [['Title', 'Original title'], ['Description', 'Original description'], ['URL', 'https://example.com/path']]) {
+      const field = namedField(label, 'document.querySelector(".structured-link-card")');
       await evaluate(`${field}.focus(); ${field}.select()`);
       await arrow('ArrowLeft', 37);
       await arrow('ArrowRight', 39);
@@ -29,21 +30,21 @@ createRoot(document.getElementById('root')).render(React.createElement(App));`, 
         await send('Input.insertText', { text: character });
         await delay(25);
       }
-      assert.equal(await evaluate(`${field}.value`), `${original.slice(0, 2)}xyz${original.slice(2)}`, `${selector}[${index}] kept the insertion point`);
-      if (selector === 'textarea' || index === 0) assert.equal(await evaluate(`${field}.selectionStart`), 5);
+      assert.equal(await evaluate(`${field}.value`), `${original.slice(0, 2)}xyz${original.slice(2)}`, `${label} kept the insertion point`);
+      if (label !== 'URL') assert.equal(await evaluate(`${field}.selectionStart`), 5);
     }
     const saved = await evaluate('window.editor.getMarkdown()');
     assert.match(saved, /title="Orxyziginal title"/);
     assert.match(saved, /description="Orxyziginal description"/);
     assert.match(saved, /href="htxyztps:\/\/example.com\/path"/);
     await evaluate('window.editor.commands.undo()');
-    await waitFor('document.querySelectorAll(".structured-link-card input")[1].value === window.editor.state.doc.firstChild.attrs.href');
+    await waitFor(`${namedField('URL', 'document.querySelector(".structured-link-card")')}.value === window.editor.state.doc.firstChild.attrs.href`);
     assert.notEqual(await evaluate('window.editor.getMarkdown()'), saved);
     await evaluate('window.editor.commands.redo()');
-    await waitFor('document.querySelectorAll(".structured-link-card input")[1].value === "htxyztps://example.com/path"');
+    await waitFor(`${namedField('URL', 'document.querySelector(".structured-link-card")')}.value === "htxyztps://example.com/path"`);
     assert.equal(await evaluate('window.editor.getMarkdown()'), saved);
     await evaluate(`window.editor.commands.setContent(${JSON.stringify(saved)}, { contentType: 'markdown' })`);
-    await waitFor('document.querySelector(".structured-link-card input").value === "Orxyziginal title"');
+    await waitFor(`${namedField('Title', 'document.querySelector(".structured-link-card")')}.value === "Orxyziginal title"`);
     assert.equal(await evaluate('window.editor.getMarkdown()'), saved);
   });
 });

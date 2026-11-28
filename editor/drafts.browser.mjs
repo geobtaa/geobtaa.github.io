@@ -1,3 +1,4 @@
+import { namedButton } from './browserSelectors.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chrome, withEditorBrowser } from './browserHarness.mjs';
@@ -178,7 +179,7 @@ test('after manual merge, reopening and saving another edit works without branch
     assert.ok(restore,'same saved source can restore pre-merge unsaved edits');
     await evaluate(`[...document.querySelectorAll('button')].find(button=>button.textContent===${JSON.stringify(restore)}).click()`);
     await waitFor(`${title}.value==='Keep unsaved second round'`);
-    await evaluate('window.deployed=true;document.querySelector(".publication-history button").click()');
+    await evaluate(`window.deployed=true;${namedButton('Refresh status', 'document.querySelector(".publication-history")')}.click()`);
     await waitFor('document.querySelector(".publication-status").dataset.state==="merged"');
     await evaluate('document.querySelector(".top-save").click()');
     await waitFor('document.querySelector(".top-save").disabled && document.querySelector(".publish-document").disabled===false');

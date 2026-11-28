@@ -39,7 +39,7 @@ test('page setup is a locked inspector; adjacent protected content is named and 
     const { evaluate, waitFor, send } = browser;
     await open(browser);
     assert.equal(await evaluate('document.querySelector(".page-setup").open'), false);
-    assert.match(await evaluate('document.querySelector(".page-setup > summary").textContent'), /Page setup.*Locked.*4 source blocks/);
+    assert.match(await evaluate('document.querySelector(".page-setup > summary").textContent'), /Page code imports.*Locked.*4 source blocks/);
     assert.equal(await evaluate('document.querySelectorAll(".block-row [data-protected-type=setup]").length'), 0);
     assert.equal(await evaluate('document.querySelectorAll(".block-row .protected-block").length'), 2);
     const labels = await evaluate('[...document.querySelectorAll(".block-row .protected-block > summary")].map(n => n.textContent)');

@@ -2,8 +2,9 @@ import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { publicationApplied, publicationBlocksNewRequest, publicationCanResume, publicationProgress, publicationLink as prLink, usePublicationProgress, type PublicationState } from './publicationProgress';
 export type { PublicationState } from './publicationProgress';
-export function PublicationStatus({ path, head, sha, dirty, hasDraft = true, preservedEdits = false, newPage = false, refreshVersion, disabled, load, onRetry, onUnpublish, submitted, actionTarget, saveStatus, onAutoMerge, onAutoMergeAvailable, onStatus, technicalError, technicalDetails }: {
+export function PublicationStatus({ path, filePath, head, sha, dirty, hasDraft = true, preservedEdits = false, newPage = false, refreshVersion, disabled, load, onRetry, onUnpublish, submitted, actionTarget, saveStatus, onAutoMerge, onAutoMergeAvailable, onStatus, technicalError, technicalDetails }: {
   actionTarget?: HTMLElement | null; saveStatus?: ReactNode;
+  filePath?: string;
   path: string; head?: string; sha?: string; dirty: boolean; hasDraft?: boolean; preservedEdits?: boolean; newPage?: boolean; refreshVersion: number; disabled: boolean;
   load: (path: string, signal: AbortSignal) => Promise<PublicationState>; onRetry: (head: string, action?: 'publish' | 'unpublish') => void;
   onAutoMerge?: (status: PublicationState, enabled: boolean) => void; onAutoMergeAvailable?: (available: boolean) => void; onStatus?: (status: PublicationState) => void; technicalError?: string; technicalDetails?: ReactNode;
@@ -45,6 +46,11 @@ export function PublicationStatus({ path, head, sha, dirty, hasDraft = true, pre
   }
   if (title === 'Needs attention' && dirty) detail += ' Newer edits are not saved yet.';
   const canRetry = publicationCanResume(current);
+  const idle = current.state === 'none' && !current.verificationPending;
+  const publishedDate = current.website?.publication === 'published' && current.website.lastPublishedUpdate ? new Date(current.website.lastPublishedUpdate) : null;
+  const publishedTime = publishedDate && Number.isFinite(publishedDate.getTime()) ? publishedDate : null;
+  const fileUrl = filePath?.startsWith('src/content/docs/') && filePath.split('/').every(part => part && part !== '.' && part !== '..')
+    ? `https://github.com/geobtaa/geobtaa.github.io/blob/main/${filePath.split('/').map(encodeURIComponent).join('/')}` : undefined;
   const unpublishReason = current.mainDraft !== false ? 'This page is not currently available to unpublish.' : (!current.unpublishEnabled || !current.autoMergeEnabled) ? 'Unpublishing is not enabled yet. Ask a maintainer.' : dirty ? 'Save your changes before unpublishing.' : publicationBlocksNewRequest(current) ? 'A publication request is pending.' : undefined;
   return <section className="publication-status" aria-label="Publication status" data-state={current.state}>
     <div className="publication-summary">
@@ -52,7 +58,11 @@ export function PublicationStatus({ path, head, sha, dirty, hasDraft = true, pre
       <p className="publication-notice" role="status">{detail || '\u00a0'}</p>
     </div>
     <details className="publication-history">
-      <summary>Technical details</summary>
+      <summary>Publication details</summary>
+      <p className="last-published-update">Last published update: {publishedTime ? <time dateTime={publishedTime.toISOString()}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(publishedTime)}</time> : 'Unavailable'}.</p>
+      {publishedTime && <p className="publication-date-context">Date of the latest file change included in the live website.</p>}
+      {fileUrl && <p><a href={fileUrl} target="_blank" rel="noopener noreferrer">View this file in GitHub</a></p>}
+      {!idle && <>
       {applied && <p>The request was merged and its website update was verified.</p>}
       {current.state === 'closed' && <p>The request was closed. Saved work remains available.</p>}
       <p>Request status: {current.state}. Automatic publication: {current.autoMerge === true ? 'authorized' : current.autoMerge === false ? 'not authorized' : 'unconfirmed'}.</p>
@@ -60,6 +70,7 @@ export function PublicationStatus({ path, head, sha, dirty, hasDraft = true, pre
       {current.reviewDecision && <p>Review: {current.reviewDecision}.</p>}
       {current.deployment && <p>Website update: {current.deployment.state}.</p>}
       {current.selectedHead && <p>Submitted revision: <code>{current.selectedHead}</code></p>}
+      </>}
       {current.message && <p>{current.message}</p>}
       {current.website?.message && <p>{current.website.message}</p>}
       {technicalError && <p>{technicalError}</p>}{technicalDetails}

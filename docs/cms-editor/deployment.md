@@ -20,9 +20,17 @@ Use Git integration for normal releases. Exceptional manual deployment must expl
 | Automatic preview deployments | None |
 | Node version | Follow `.node-version` and `package.json` |
 
-`astro.editor.config.ts` injects the existing editor application at `/`, without discovering public pages or content collections. Keep all generated `_astro/` dependencies. The artifact includes `_routes.json`, `_redirects`, a small `404.html`, and `_headers` if present. It excludes public pages, CNAME, search indexes, sitemaps, gallery data, and Decap admin. Do not replace the dedicated build with selective copying or pruning of a full-site build.
+`astro.editor.config.ts` injects `src/components/editor/EditorPage.astro` at `/`, without discovering public pages or content collections. Keep all generated `_astro/` dependencies. The artifact includes `_routes.json`, `_redirects`, a small `404.html`, and `_headers` if present. It excludes public pages, CNAME, search indexes, sitemaps, gallery data, and Decap admin. Do not replace the dedicated build with selective copying or pruning of a full-site build.
 
 Legacy `/editor` and `/editor/` redirect temporarily to `/`. Check preservation of document queries and fragments before changing these redirects. The custom 404 prevents unknown routes from becoming editor pages. Public-content links resolve to `https://gin.btaa.org` in this build without modifying saved content. API and repository-image requests remain same-origin.
+
+The public website's `/editor/` route is a static redirect page to
+`https://gin-editor.pages.dev/`. Its script preserves the query string and
+fragment so document links still work; the meta-refresh and visible link provide
+fallbacks to the editor home page. GitHub Pages serves this as HTML rather than an
+HTTP redirect. Local `npm run dev` still renders the editor at `/editor/`.
+The dedicated build injects its own application entry and does not use the public
+redirect page.
 
 The older staging build and the normal `npm run build` public-site build remain independent. Do not copy gin-editor build settings to staging.
 
@@ -59,7 +67,7 @@ This is an ordinary source PR: it requires the full browser suite and gains no
 CMS snapshot skip. No workflow, OAuth scope, environment flag, or branch-protection
 change is needed for the compatibility/removal feature.
 
-Qualify this release with an existing disposable MDX page: inspect Page setup,
+Qualify this release with an existing disposable MDX page: inspect Page code imports,
 edit a supported legacy block, create replacement content, remove an eligible
 opaque block, undo it, then remove/save/reopen it. Confirm setup and retained
 source stay exact, then verify publication through the normal checks. Local

@@ -568,7 +568,7 @@ export function createDraftStore({ request, owner = 'geobtaa', repo = 'geobtaa.g
   async function getWebsiteInfo(area, filename, { unpublishEnabled, publicationRequest = null } = {}) {
     const path = documentPath(area, filename);
     const status = publicationRequest;
-    const website = owner === 'geobtaa' && repo === 'geobtaa.github.io' ? await websiteStatus({ request, path, fetchPublic, publicationRequest: status }) : { publication: 'unavailable' };
+    const website = owner === 'geobtaa' && repo === 'geobtaa.github.io' ? await websiteStatus({ request, path, fetchPublic, publicationRequest: status, includeHistory: true }) : { publication: 'unavailable' };
     let mainDraft = null, enabled = false;
     try {
       const content = await readMainFile(path);

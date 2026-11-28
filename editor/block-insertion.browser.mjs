@@ -1,3 +1,4 @@
+import { namedField } from './browserSelectors.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chrome, withEditorBrowser, openNewBlockMenu } from './browserHarness.mjs';
@@ -31,15 +32,15 @@ test('custom link dialogs reject unsafe schemes and show errors while editing ex
       const menu = await openNewBlockMenu(browser, label);
       await evaluate(`[...${menu}.querySelectorAll('button')].find(button => button.textContent === ${JSON.stringify(label)}).click()`);
       await waitFor('!!document.querySelector(".link-card-dialog")');
-      for (const [field, value] of [[0, 'Maps'], [1, 'javascript:alert(1)']]) {
-        await evaluate(`document.querySelectorAll('.link-card-dialog input')[${field}].focus()`);
+      for (const [field, value] of [[label === 'Link Button' ? 'Button text' : 'Title', 'Maps'], ['URL', 'javascript:alert(1)']]) {
+        await evaluate(`${namedField(field, 'document.querySelector(".link-card-dialog")')}.focus()`);
         await send('Input.insertText', { text: value });
       }
       await evaluate(`[...document.querySelectorAll('.link-card-dialog button')].find(button => button.textContent === 'Insert ${label}').click()`);
       assert.equal(await evaluate('!!document.querySelector(".link-card-dialog input[aria-invalid=true]")'), true);
       assert.equal(await evaluate('window.writes.length'), 0);
       assert.equal(await evaluate('document.querySelectorAll(".component-editor").length'), index);
-      await evaluate('document.querySelectorAll(".link-card-dialog input")[1].focus(); document.querySelectorAll(".link-card-dialog input")[1].select()');
+      await evaluate(`${namedField('URL', 'document.querySelector(".link-card-dialog")')}.focus(); ${namedField('URL', 'document.querySelector(".link-card-dialog")')}.select()`);
       await send('Input.insertText', { text: 'example.com/maps' });
       await evaluate(`[...document.querySelectorAll('.link-card-dialog button')].find(button => button.textContent === 'Insert ${label}').click()`);
       await waitFor(`!document.querySelector('.link-card-dialog') && document.querySelectorAll('.component-editor').length === ${index + 1}`);
@@ -87,15 +88,15 @@ test('side menus add blocks after their owner, keep text intact, and fit desktop
     await click('[...document.querySelectorAll(".block-inserter-menu button")].find(button => button.textContent === "Link Card")');
     await waitFor('!!document.querySelector("#link-card-dialog-title")');
     assert.equal(await evaluate('document.querySelector(".rich-editor .link-card-dialog")'), null, 'new-block dialog is outside the text editor');
-    await fill('document.querySelectorAll(".link-card-dialog input")[0]', 'Catalog');
-    await fill('document.querySelectorAll(".link-card-dialog input")[1]', '/catalog/');
+    await fill(namedField('Title', 'document.querySelector(".link-card-dialog")'), 'Catalog');
+    await fill(namedField('URL', 'document.querySelector(".link-card-dialog")'), '/catalog/');
     await evaluate('[...document.querySelectorAll(".link-card-dialog button")].find(button => button.textContent === "Insert Link Card").click()');
     await waitFor('!!document.querySelector(".component-editor") && !document.querySelector(".link-card-dialog")');
     assert.equal(await evaluate('document.querySelectorAll(".rich-editor").length'), 1);
     assert.equal(await evaluate('document.querySelector(".rich-editor .tiptap").textContent'), 'First paragraph.Second paragraph.');
     const overlap = await evaluate(`(() => {
       const rows = [...document.querySelectorAll('.block-row')];
-      // Imports now live in Page setup. Test overlap from the first content row.
+      // Imports now live in Page code imports. Test overlap from the first content row.
       const index = 0;
       const menu = rows[index].querySelector('.block-inserter-menu');
       menu.querySelector('summary').scrollIntoView({ block: 'center' });

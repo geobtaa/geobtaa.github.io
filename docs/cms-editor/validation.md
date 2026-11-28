@@ -1,5 +1,8 @@
 # CMS editor validation and operational limits
 
+For a content-editor summary of the main tests, required checks, and the wait
+before and after merging, see [Website tests and when to merge](../TESTING_AND_MERGING.md).
+
 ## Required publication checks
 
 The chosen policy requires PRs to main and strict, up-to-date `validate` and `cms-publication-scope` checks from GitHub Actions. Administrators are included; bypasses, force pushes, and deletion are disallowed. Required human, code-owner, and last-push approvals are not part of the chosen routine-publication policy. Native auto-merge is opt-in per verified CMS request. An authenticated editor explicitly authorizes it, or retains manual merging. Repository protection and both required checks remain unchanged.
@@ -105,6 +108,31 @@ Use `npm run test:editor:render` for public rendering/publication changes,
 `npm run test:config` for the patched configuration, and
 `npm run test:editor:build` for editor packaging. Targeted checks shorten the
 feedback loop but do not replace pre-release validation or required CI checks.
+
+### Browser control selectors
+
+Use the helpers in `editor/browserSelectors.mjs` for links, buttons, and form
+fields that have a particular purpose. `namedLink` and `namedButton` select by
+accessible name; `namedField` uses the field label, ignoring the editor's
+Required marker and URL hint text. Pass the containing dialog, form, or panel
+when the same name occurs elsewhere. Ambiguous matches fail rather than
+silently choosing the first control.
+
+For example, a publication test should find **Publication request #12 on
+GitHub**, rather than the first link in Publication details. A Link Card test
+should find the **URL** field, rather than the second input. The helpers return
+expressions for the browser harness's `evaluate` and `waitFor` methods.
+
+Keep positional assertions when order is the behavior being checked, such as
+moving cards or preserving block order. Run the affected browser files while
+editing, then the complete `npm run test:editor:browser` suite before handing
+off a change that affects shared editor controls.
+
+List publication status is checked only for visible entries, so scroll the
+intended row into view before waiting for its status. Preview-link tests block
+remote Google Fonts through the harness's `blockedUrls` option and wait for
+font/image layout before native clicks. Tab discovery has a bounded wait and
+still requires one tab at the expected destination; it never retries the click.
 
 ### Full pre-release validation
 

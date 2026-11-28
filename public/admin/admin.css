@@ -29,7 +29,36 @@ body textarea {
   font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
 }
 
+#legacy-editor-notice {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10000;
+  box-sizing: border-box;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 2px solid var(--admin-accent);
+  background: #e5f3ff;
+  color: var(--admin-heading);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+#legacy-editor-notice a {
+  color: #004a75;
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+#legacy-editor-notice a:focus-visible {
+  outline: 3px solid var(--admin-accent);
+  outline-offset: 3px;
+}
+
 #nc-root {
+  position: fixed;
+  inset: var(--legacy-notice-height, 7rem) 0 0;
+  overflow: auto;
+  /* Keep Decap's fixed controls inside the space below the notice. */
+  transform: translateZ(0);
   color: var(--admin-text);
 }
 

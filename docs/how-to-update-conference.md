@@ -31,7 +31,7 @@ The main content is ordinary Markdown and is editable in the visual Editor. The
 recordings link uses the existing **Link button** block, so its label and URL can
 also be edited.
 
-The page layout is applied through this statement in **Page setup**:
+The page layout is applied through this statement in **Page code imports**:
 
 ```mdx
 export const components = { wrapper: ConferenceLanding };

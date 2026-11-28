@@ -17,7 +17,7 @@ for (const candidate of candidates) {
 }
 
 // Run browser tests against an isolated fixture without accessing GitHub.
-export async function withEditorBrowser(fixtureCode, run, { images = {}, initialSearch = '', builtDirectory, chromeStartupTimeout = 20_000 } = {}) {
+export async function withEditorBrowser(fixtureCode, run, { images = {}, initialSearch = '', builtDirectory, chromeStartupTimeout = 20_000, blockedUrls = [] } = {}) {
   assert.ok(chrome, 'Chrome/Chromium is required.');
   const fixtureName = `.editor-browser-fixture-${process.pid}.tsx`;
   const fixture = join(root, 'editor', fixtureName);
@@ -120,6 +120,10 @@ export async function withEditorBrowser(fixtureCode, run, { images = {}, initial
       const handlers = listeners.get(method) || new Set(); handlers.add(listener); listeners.set(method, handlers);
       return () => handlers.delete(listener);
     };
+    if (blockedUrls.length) {
+      await send('Network.enable');
+      await send('Network.setBlockedURLs', { urls: blockedUrls });
+    }
     await send('Page.navigate', { url: `http://127.0.0.1:${server.httpServer.address().port}/${builtDirectory ? '' : '__editor-test'}${initialSearch}` });
     await run({ evaluate, waitFor, send, arrow, onEvent });
   } finally {

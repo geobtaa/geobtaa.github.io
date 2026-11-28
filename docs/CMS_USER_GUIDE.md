@@ -11,6 +11,10 @@ Use the custom CMS (content management system) to create and update website page
 
 To take a page off the website, use **Unpublish** and confirm.
 
+Note: Publishing and unpublishing require GitHub checks before merging, followed by a
+website deployment. See [Website tests and when to merge](TESTING_AND_MERGING.md)
+for a summary of the tests and how to follow their progress.
+
 
 ## Sign in and find a page
 
@@ -27,7 +31,7 @@ The list of pages may show **New draft**, **Unpublished changes**, or **Needs re
 
 ## Create or edit a page
 
-### Page details
+### Page metadata
 
 This is the frontmatter or metadata for the page. The available fields depend on the content area or type of page.
 
@@ -48,7 +52,7 @@ Note: After a page is created, changing its title does not change its filename o
 
 ### Page settings
 
- This controls the page navigation and visibility. is You can usually leave **Page settings** as they are by default.
+ This controls the page navigation and visibility. You can usually leave **Page settings** as they are by default.
 
 | Setting | What it controls |
 | --- | --- |
@@ -62,62 +66,18 @@ Note: After a page is created, changing its title does not change its filename o
 | Announcement banner | Adds a message to the page, where offered. Ask a maintainer for help with HTML formatting. |
 | Social sharing images | Sets image web addresses used when sharing the page, where offered. |
 
-## Page setup
+## Page code imports
 
-Some pages have Page setup panel(s). These show what code needs to be imported for customized layouts. These are for reference only and are not changeable in the Editor.
+Some pages have a **Page code imports** panel. It shows imports and other page code used for customized layouts. This code is read-only in the editor.
 
 ## Blocks
 
-A block is a section of page content.
+A block is a section of page content. Choose **Add block** to insert text, links,
+cards, callouts, and other supported layouts.
 
-### Block types
-
-Choose **Add block** to insert one of these blocks. Each has fields or controls for its content.
-
-| Block | What it does | When to use it |
-| --- | --- | --- |
-| Text | Holds formatted writing, headings, links, images, lists, and tables. | Use this for most content. |
-| Link Card | A clickable box with a title, an optional description, and a destination address. | Highlight a related page or resource. |
-| Link Button | A link displayed as a button. Enter the button text and address, then choose Primary, Secondary, or Minimal appearance. | Highlight an action, such as opening a registration page. |
-| Badge | A short label with a choice of color style and size. | Mark a brief status, such as “New.” |
-| Callout | A separate message box. Choose Note, Tip, Caution, or Danger, with an optional title. | Draw attention to a short note or instruction. |
-| Card | A box containing a title and a plain text message. | Separate a short piece of information from surrounding text. |
-| Chip List | A group of short text labels. Add, remove, or reorder the labels. | Display a small set of terms or categories. |
-| Card Grid | A group of cards, each with a title and editable content. Add, remove, or reorder cards. | Present several related items together. |
-| Metrics | A group of labels and values that you enter yourself. | Display figures such as “New records” and “1,250.” These values do not update automatically. |
-
-### Text blocks
-
-Text blocks are the main writing tool. Use them for ordinary page content, including links, images, and tables. Use the other block types only when their specific layout helps the reader.
-
-Click inside a Text block to write. Select text, then use the toolbar to format it. Hover over an icon to see its name.
-
-- **Paragraph and headings:** Use the text style menu. Normally, use **Heading 2** for main sections and **Heading 3** for sections within them. The Title field supplies the page's main heading.
-- **Text formatting:** Apply bold, italic, underline, or strikethrough to selected text.
-- **Links:** Select the words to link, click **Link**, enter the address, and confirm. Use the full address for another website, such as `https://example.org/`. A link within this website can use a path such as `/projects/`.
-- **Lists:** Use **Bullets** for an unordered list or **Numbered** for steps.
-- **Images:** Click **Image** to select or upload an image. See the image instructions below.
-- **Tables:** Click **Table** to insert a table. Click inside it to show tools for adding or deleting rows and columns, or deleting the table.
-- **Other tools:** Quote, Divider, Line break, Code, and Code block are available when needed.
-- **Undo and Redo:** Use these to reverse or repeat recent edits within the Text block.
-
-
-### Add, move, or remove blocks
-
-- Click **Add block** beside a block to insert another block after it. This adds a whole block; it does not insert one at the typing cursor inside your text.
-- Use **Move up** or **Move down** to change a block's position. Blocks cannot move across protected content.
-- Use **Remove Text block**, or the matching Remove button for another block, to remove the whole block. Removing a Text block also removes the images and tables inside it.
-- **Undo removal** restores the most recently removed block. Use it before adding, moving, or removing another block, since those actions clear or replace this undo option.
-- Click **Save Draft** to save block changes.
-
-Text blocks next to each other may appear as one Text block when you reopen the page. Their content stays in the same order. Empty Text blocks are not saved as separate sections. **Remove Text block** refers to the whole Text block above that control; it does not indicate an extra empty block.
-
-### Protected blocks on existing pages
-
-Some existing pages contain older legacy layouts, embedded items, or code that the Editor is not configured to edit. These appear as separate protected, read-only blocks labelled with their component or syntax type.
-
-You can delete these blocks.
-
+See the [Blocks guide](CMS_BLOCKS_GUIDE.md) for the block types, a visual example
+of each in editor help, formatting controls, and instructions for adding, moving,
+and removing blocks.
 
 ## Images
 
@@ -236,23 +196,25 @@ Only one publication request can be active for a page. Wait for the earlier requ
 
 If an earlier publication finishes at the same moment you save, the editor may reject that save to protect both versions. Your unsaved edits remain in the editor. Try **Save Draft** again. If the error persists or another editor changed the page, keep your work and ask a maintainer for help.
 
-### Automatic progress and Technical details
+### Automatic progress and Publication details
 
 You do not need to check progress manually. The editor refreshes unresolved requests automatically while the tab is visible. It checks less often during a long wait or temporary connection problem. Checks pause when the tab is hidden and resume when you return. Reopening the page restores the request's status.
 
-**Technical details** is a secondary troubleshooting area. It contains diagnostic information, a GitHub request link when available, cancellation, and relevant recovery controls. Most editors will not need it.
+**Publication details** is a secondary troubleshooting area. It contains diagnostic information, a GitHub request link when available, cancellation, and relevant recovery controls.
+
+It also shows **Last published update**, the date of the latest file change included in the verified live website, and **View this file in GitHub**, which opens the file on the main branch in a new tab. The date is not the time a site deployment finished. If the page is unpublished or the date cannot be verified, it shows **Unavailable**.
 
 **Refresh status** makes an immediate manual check. It shows **Refreshing…** while working, then **Status check complete. The latest result is shown above.** A successful check shows that message even if nothing changed. If verification fails, it says so and automatic checks continue. Refreshing does not save, submit, or restart publication.
 
 ### Cancel a pending action
 
-Open **Technical details** and choose **Cancel publishing** or **Cancel unpublishing**, when available. Your saved work stays available. Cancellation stops an action that is still waiting; it cannot undo an update already accepted for the website. If cancellation cannot be confirmed, the action may still complete.
+Open **Publication details** and choose **Cancel publishing** or **Cancel unpublishing**, when available. Your saved work stays available. Cancellation stops an action that is still waiting; it cannot undo an update already accepted for the website. If cancellation cannot be confirmed, the action may still complete.
 
 ### If an action needs attention
 
 Read the explanation beside **Needs attention**. Your saved draft is safe. Ask a maintainer for help with failed checks, changed website content, or repeated errors.
 
-For an incomplete or outdated publish request, **Publish** may offer a confirmation for the previously selected version. For unpublishing, **Resume unpublishing** may appear under **Technical details**. Review any earlier-version warning before confirming. These actions do not silently substitute newer edits.
+For an incomplete or outdated publish request, **Publish** may offer a confirmation for the previously selected version. For unpublishing, **Resume unpublishing** may appear under **Publication details**. Review any earlier-version warning before confirming. These actions do not silently substitute newer edits.
 
 If publishing is unavailable, keep your draft saved and contact the maintainer. You do not need to manage GitHub requests or website deployments yourself.
 
@@ -267,7 +229,7 @@ If publishing is unavailable, keep your draft saved and contact the maintainer. 
 
 Unpublishing acts on the version currently on the website. It keeps the page, its images, and any separate saved editorial work in the editor. Site search and Navigation visibility settings are also kept. To put the page online again, open it, save any changes, and use **Publish**.
 
-If navigation settings prevent removal or Unpublish is unavailable, ask a maintainer for help. Cancellation and any relevant recovery controls are under **Technical details**.
+If navigation settings prevent removal or Unpublish is unavailable, ask a maintainer for help. Cancellation and any relevant recovery controls are under **Publication details**.
 
 ## Work with Program Updates
 
@@ -282,6 +244,22 @@ Some older updates use a layout that is partly read-only. To make supported cont
 5. Make any further edits, then click **Save Draft** to save the conversion.
 
 **Use editable version** changes the open editor; Save Draft saves it. Publication still follows the normal submission process. If the conversion asks for manual review, keep the original layout and ask a maintainer for help.
+
+## When you need to edit in GitHub
+
+Some pages and sections use custom layouts, read-only components, or data files
+that the editor cannot change. For those updates, use GitHub to create a new
+branch from `main`, edit and commit the relevant files on that branch, and open
+a pull request into `main`. Wait for `validate` and `cms-publication-scope`, then
+merge and wait for the website deployment. Do not push directly to `main`.
+
+Save or download any unsaved editor work first and coordinate with other editors.
+Source changes to protected content may still need a maintainer's help to pass
+the repository's checks.
+
+Follow [Edit this website with a GitHub branch and pull request](GITHUB_WORKFLOW.md)
+for the step-by-step instructions in GitHub. The full guide is maintained in the
+repository rather than hosted as an editor help page.
 
 ## Troubleshooting and common errors
 
@@ -324,7 +302,7 @@ Save the draft first and wait for the save to finish. Submission requires a save
 
 The editor keeps checking automatically. A temporary verification problem does not mean the action failed, and it does not require another submission. Your saved draft remains available.
 
-For an immediate check, open **Technical details** and choose **Refresh status**. The confirmation message means the check finished, even if the displayed result stayed the same. If the status remains uncertain or becomes **Needs attention**, give the maintainer the exact message and any request link.
+For an immediate check, open **Publication details** and choose **Refresh status**. The confirmation message means the check finished, even if the displayed result stayed the same. If the status remains uncertain or becomes **Needs attention**, give the maintainer the exact message and any request link.
 
 Do not start a replacement request or remove CMS records to bypass an uncertain result. Any earlier saved version offered for recovery must be reviewed and confirmed before it can be published.
 
@@ -348,7 +326,7 @@ The saved page may have changed since the copy was made, or you may already have
 
 ### Saving reports that read-only content changed
 
-Eligible protected content can be replaced: add a supported replacement block, then choose **Remove original block**. The editor records that deletion. Page setup and blocks without that removal control must remain unchanged.
+Eligible protected content can be replaced: add a supported replacement block, then choose **Remove original block**. The editor records that deletion. Page code imports and blocks without that removal control must remain unchanged.
 
 If saving rejects the result, keep the tab open and preserve your unsaved work. Send the maintainer the exact message and page address. Numeric ratios such as `4:3` and `16:9` are ordinary text in the updated editor. If an older editor still rejects them, writing “4 to 3” and “16 to 9” is a temporary workaround.
 

@@ -14,7 +14,7 @@ async function markerJson(response) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 // Read-only, on demand. Never send GitHub credentials to the public website.
-export async function websiteStatus({ request, path, fetchPublic = fetch, publicationRequest = null }) {
+export async function websiteStatus({ request, path, fetchPublic = fetch, publicationRequest = null, includeHistory = false }) {
   try {
     const marker = await markerJson(await fetchPublic(`${ORIGIN}/_cms/deployment.json`, { redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(8_000) }));
     if (![1, 2].includes(marker.version) || marker.repository !== REPOSITORY || marker.environment !== 'github-pages' || marker.workflow !== '.github/workflows/astro.yml' || !SHA.test(marker.sha || '') || !Number.isSafeInteger(marker.runId) || marker.runId < 1 || !Number.isSafeInteger(marker.runAttempt) || marker.runAttempt < 1) return unavailable();
@@ -42,6 +42,17 @@ export async function websiteStatus({ request, path, fetchPublic = fetch, public
     const safeRoute = segments.every(segment => segment !== '.' && segment !== '..' && !/[\\\x00-\x1f\x7f]/.test(segment));
     const liveUrl = safeRoute ? `${ORIGIN}/${segments.map(segment => encodeURIComponent(segment)).join('/')}${segments.length ? '/' : ''}` : undefined;
     const result = { ...(item.draft !== true && liveUrl ? { liveUrl } : {}), publication: item.draft === true ? 'unpublished' : 'published', sourceHead: marker.sha, deployedBlob: item.blob };
+    if (includeHistory && result.publication === 'published') {
+      // Pin history to the verified deployment, excluding newer unpublished main
+      // changes and deployments that only updated other pages. This is the file
+      // revision's commit date, not the time the deployment finished.
+      try {
+        const history = await request(`/commits?path=${encodeURIComponent(path)}&sha=${marker.sha}&per_page=1`);
+        const latest = Array.isArray(history) && history.length === 1 ? history[0] : null;
+        const date = latest?.commit?.committer?.date;
+        if (SHA.test(latest?.sha || '') && typeof date === 'string' && Number.isFinite(Date.parse(date))) result.lastPublishedUpdate = new Date(date).toISOString();
+      } catch { /* Missing history must not invalidate verified live status. */ }
+    }
     if (publicationRequest?.state === 'merged' && SHA.test(publicationRequest.mergeHead || '') && SHA.test(publicationRequest.snapshotHead || '')) {
       const relation = await request(`/compare/${publicationRequest.mergeHead}...${marker.sha}?per_page=1&page=2`);
       const selected = await request(`/contents/${path}?ref=${publicationRequest.snapshotHead}`);
