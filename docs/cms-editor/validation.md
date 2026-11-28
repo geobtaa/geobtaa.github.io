@@ -128,6 +128,12 @@ moving cards or preserving block order. Run the affected browser files while
 editing, then the complete `npm run test:editor:browser` suite before handing
 off a change that affects shared editor controls.
 
+List publication status is checked only for visible entries, so scroll the
+intended row into view before waiting for its status. Preview-link tests block
+remote Google Fonts through the harness's `blockedUrls` option and wait for
+font/image layout before native clicks. Tab discovery has a bounded wait and
+still requires one tab at the expected destination; it never retries the click.
+
 ### Full pre-release validation
 
 Run the following sequentially in one checkout, stopping on unexpected failures:

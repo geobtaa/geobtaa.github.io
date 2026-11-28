@@ -280,14 +280,21 @@ for (const mergeDuringSave of [false, true]) test(`newer edits survive publicati
 });
 
 test('an authorized publication continues on the content dashboard and is rediscovered on reopening',options,async()=>{
- await withEditorBrowser(fixture(),async({evaluate,waitFor})=>{
+ await withEditorBrowser(fixture(),async({evaluate,waitFor,send})=>{
+  // List polling is deliberately visibility-gated. Exercise a viewport where
+  // the entry starts below the fold rather than assuming the runner's size.
+  await send('Emulation.setDeviceMetricsOverride',{width:800,height:360,deviceScaleFactor:1,mobile:false});
   await waitFor('document.querySelector(".publish-document")?.disabled===false');
   await evaluate('document.querySelector(".publish-document").click()');await waitFor('document.querySelector("dialog")?.open');
   await evaluate('document.querySelector(".confirm-publication").click()');await waitFor('window.repo.pulls[0]?.auto_merge===true && document.querySelector(".editor-navigation .back").disabled===false');
   const writes=await evaluate('window.writes.length');
   await evaluate('document.querySelector(".editor-navigation .back").click()');
-  await waitFor('document.querySelector(".library-publication-progress")?.textContent==="Publishing…"');
-  await evaluate('document.querySelector(".project-list button").click()');
+  const reportRow = `[...document.querySelectorAll('.project-list li')].find(row => row.querySelector('.content-name')?.textContent === 'report')`;
+  await waitFor(`!!(${reportRow})`);
+  await send('Page.bringToFront');
+  await evaluate(`(${reportRow}).scrollIntoView({block:'center',behavior:'instant'})`);
+  await waitFor(`(${reportRow}).querySelector('[aria-label="Publication progress"]')?.textContent === 'Publishing…'`);
+  await evaluate(`(${reportRow}).querySelector('.content-name').closest('button').click()`);
   await waitFor('document.querySelector(".publication-heading")?.textContent==="Publishing…"');
   assert.equal(await evaluate('window.writes.length'),writes);
   assert.equal(await evaluate('document.querySelector(".publish-document").disabled'),true);

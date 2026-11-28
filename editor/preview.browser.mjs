@@ -43,6 +43,9 @@ window.fetch = async (url, options = {}) => {
 };
 createRoot(document.getElementById('root')).render(React.createElement(ProjectEditor));`;
 const options = { skip: chrome ? false : 'Set CHROME_BIN to an installed Chrome/Chromium executable.', timeout: 60_000 };
+// These scenarios test navigation and editing, not the availability of Google's
+// font service. Use deterministic fallback fonts before measuring click targets.
+const previewOptions = initialSearch => ({ initialSearch, blockedUrls: ['https://fonts.googleapis.com/*', 'https://fonts.gstatic.com/*'] });
 const modeButton = name => `[...document.querySelectorAll('.editor-mode-toggle button')].find(button => button.textContent === '${name}')`;
 const previewImage = alt => `[...document.querySelectorAll('.cms-preview img')].find(image => image.alt === ${JSON.stringify(alt)}).closest('figure')`;
 async function preview(browser) {
@@ -55,10 +58,13 @@ async function edit(browser) {
 }
 
 async function checkPreviewLinks(browser) {
-  const { evaluate, send, onEvent } = browser;
+  const { evaluate, waitFor, send, onEvent } = browser;
   const opened = [];
   const stop = onEvent('Page.windowOpen', event => opened.push(event));
   await send('Page.enable');
+  await send('Page.bringToFront');
+  await evaluate('document.fonts.ready.then(() => true)');
+  await waitFor("[...document.querySelectorAll('.cms-preview img')].every(image => image.complete)");
   const before = await evaluate(`({ url: location.href, history: history.length,
     selection: window.originalView.state.selection.toJSON(), markdown: window.originalEditor.editor.getMarkdown(),
     requests: window.previewRequests() })`);
@@ -68,6 +74,7 @@ async function checkPreviewLinks(browser) {
     for (const [index, link] of links.entries()) {
       assert.equal(link.target, '_blank');
       assert.equal(link.rel, 'noopener noreferrer');
+      await send('Page.bringToFront');
       const targetsBefore = new Set((await send('Target.getTargets')).targetInfos.map(target => target.targetId));
       const point = await evaluate(`(async () => {
         const anchor = document.querySelectorAll('.cms-preview a[href]')[${index}];
@@ -98,12 +105,13 @@ async function checkPreviewLinks(browser) {
       }
       // Auxiliary clicks create tabs without a Page.windowOpen event in Chrome.
       let tabs = [];
-      for (let attempt = 0; attempt < 100; attempt++) {
+      const deadline = Date.now() + 10_000;
+      do {
         tabs = (await send('Target.getTargets')).targetInfos.filter(target => target.type === 'page' && !targetsBefore.has(target.targetId));
-        if (tabs.length && (tabs[0].url === link.href || opened.some(event => event.url === link.href))) break;
+        if (tabs.length > 1 || tabs.length === 1 && (tabs[0].url === link.href || opened.some(event => event.url === link.href))) break;
         await new Promise(resolve => setTimeout(resolve, 20));
-      }
-      assert.equal(tabs.length, 1, `link ${index} opens exactly one tab`);
+      } while (Date.now() < deadline);
+      assert.equal(tabs.length, 1, `link ${index} (${link.href}) opens exactly one tab; window-open events: ${JSON.stringify(opened.map(event => event.url))}`);
       assert.ok(tabs[0].url === link.href || opened.some(event => event.url === link.href), `link ${index} uses the expected destination`);
       await send('Target.closeTarget', { targetId: tabs[0].targetId });
       assert.deepEqual(await evaluate(`({ url: location.href, history: history.length,
@@ -194,7 +202,7 @@ test('preview renders unsaved content and supported blocks without writes, and p
     assert.equal(await evaluate('window.previewRequests() === window.requestCountBefore'), true, 'toggling does not call any API');
     assert.equal(await evaluate('window.requests.some(request => request.method !== "GET")'), false);
     assert.equal(await evaluate('window.record.sha'), 'loaded');
-  }, { initialSearch: '?area=posts&file=preview.mdx' });
+  }, previewOptions('?area=posts&file=preview.mdx'));
 });
 
 test('documentation preview uses current library metadata and document image behavior without changing a clean entry', options, async () => {
@@ -209,7 +217,7 @@ test('documentation preview uses current library metadata and document image beh
     await edit(browser);
     assert.equal(await browser.evaluate('document.querySelector(".top-save").disabled'), true);
     assert.equal(await browser.evaluate('window.requests.some(request => request.method !== "GET")'), false);
-  }, { initialSearch: '?area=library&file=preview.mdx' });
+  }, previewOptions('?area=library&file=preview.mdx'));
 });
 
 test('never-saved pages preview current form content and reset mode when leaving the document', options, async () => {
@@ -231,5 +239,5 @@ test('never-saved pages preview current form content and reset mode when leaving
     await browser.waitFor('!!document.querySelector(".body-editor .tiptap")');
     assert.equal(await browser.evaluate('document.querySelector("#document-edit").hidden'), false);
     assert.equal(await browser.evaluate('window.requests.some(request => request.method !== "GET")'), false);
-  }, { initialSearch: '?area=guides&new=preview-test' });
+  }, previewOptions('?area=guides&new=preview-test'));
 });
