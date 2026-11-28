@@ -20,7 +20,7 @@ const CREATION_MARKER = 'CMS-Creation: ';
 const write = (data, method = 'POST') => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
 const failure = (status, message) => Object.assign(new Error(message), { status });
 export const draftConflict = () => failure(409, 'This page has changed in GitHub since you opened it. Someone saved a newer draft or the website version changed. Your unsaved edits are still here; download a backup before reopening the page.');
-const mainChangedError = () => failure(409, 'This page was also changed on the website since your draft began, so the draft can no longer be saved or published safely. Download a backup of your edits and ask a maintainer to discard the old draft; then reopen the page and restore the backup.');
+const mainChangedError = () => failure(409, 'This page was also changed on the website since your draft began, so the draft can no longer be saved or published safely. Open Recovery options, choose Save backup file, then Discard saved draft. Reopen the page and restore your backup.');
 export function decodeBytes(value) {
   try { return Uint8Array.from(atob(value.replace(/\s/g, '')), char => char.charCodeAt(0)); }
   catch { throw failure(400, 'Image or blob content is not valid base64.'); }
@@ -254,6 +254,24 @@ export function createDraftStore({ request, owner = 'geobtaa', repo = 'geobtaa.g
     return saved(next.sha);
   }
 
+  // Delete the page's working branch, returning the page to its website version.
+  async function discardDraft({ area, filename, head }) {
+    const path = documentPath(area, filename), branch = draftBranch(area, filename);
+    if (!SHA.test(head || '')) throw failure(400, 'Reopen the page before discarding its draft.');
+    await authorize();
+    const current = await ref(`heads/${branch}`);
+    if (current && current !== head) {
+      const top = await commit(current);
+      if (!PUBLICATION_COMMIT.test(top.message || '') || top.parents?.[0]?.sha !== head) throw failure(409, 'Someone saved this draft since you opened it. Reopen the page before discarding it.');
+    }
+    if (current) {
+      const pr = await publication.latestPR(branch);
+      if (pr?.state === 'open' && pr.autoMerge) throw failure(409, 'This page is being published. Cancel publishing in Publication details before discarding the draft.');
+      // GitHub closes any open publication request for the branch.
+      await request(`/git/refs/heads/${refPath(branch)}`, { method: 'DELETE' });
+    }
+    return { discarded: !!current, onWebsite: await blobAt(await ref('heads/main'), path) !== null };
+  }
   async function readMainFile(path) {
     return fileText(await ref('heads/main'), path);
   }
@@ -294,6 +312,7 @@ export function createDraftStore({ request, owner = 'geobtaa', repo = 'geobtaa.g
     setPublicationAutoMerge: publication.setPublicationAutoMerge,
     getPublicationStatus: publication.getPublicationStatus,
     initializeUnpublish: publication.initializeUnpublish,
+    discardDraft,
     drafts: true, workspace: `${owner}/${repo}#cms-drafts-v1`, getContent, saveContent, listContent,
     discoverContent: area => discoverContent({ request, owner, repo }, area),
     async createBlog(input) {

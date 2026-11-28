@@ -46,7 +46,7 @@ export function createPublicationClient({ request, owner, repo, ref, commit, fil
     const state = pr.state === 'merged' ? 'merged' : pr.state === 'closed' ? 'closed' : pr.conflict ? 'conflict' : 'pr-open';
     const message = state === 'merged' ? 'Merged. GitHub Pages is deploying the website.'
       : state === 'closed' ? 'The publication request was closed without merging. Choose Publish to try again.'
-      : state === 'conflict' ? 'This page was also changed on the website. Download a backup of your edits and ask a maintainer.'
+      : state === 'conflict' ? 'This page was also changed on the website. Open Recovery options, choose Save backup file, then Discard saved draft. Reopen the page and restore your backup.'
       : 'Waiting for the build check. GitHub merges the request automatically when it passes.';
     return {
       state, number: pr.number, url: pr.url, message,
@@ -84,7 +84,7 @@ export function createPublicationClient({ request, owner, repo, ref, commit, fil
       publicationAction(action);
       const path = documentPath(area, filename), branch = branchFor(area, filename);
       const current = await savedHead(branch, head);
-      const content = await fileText(action === 'unpublish' ? await ref('heads/main') : current, path);
+      const content = await fileText(current, path);
       if (content === null) throw fail(409, 'The document is unavailable.');
       return { head, content, assets: {}, ...(action === 'unpublish' ? { action } : {}) };
     },
@@ -95,11 +95,12 @@ export function createPublicationClient({ request, owner, repo, ref, commit, fil
       const path = documentPath(area, filename), branch = branchFor(area, filename);
       const current = await savedHead(branch, head);
       const mainHead = await ref('heads/main');
-      if (await mainChanged(current, mainHead, path)) throw fail(409, 'This page was also changed on the website since the draft began. Download a backup of your edits and ask a maintainer.');
+      if (await mainChanged(current, mainHead, path)) throw fail(409, 'This page was also changed on the website since the draft began. Open Recovery options, choose Save backup file, then Discard saved draft. Reopen the page and restore your backup.');
       const [saved, original] = await Promise.all([fileText(current, path), fileText(mainHead, path)]);
       if (saved === null) throw fail(409, 'The saved draft does not contain this document.');
-      if (action === 'unpublish' && saved !== original && saved !== publicationContent({ action, original })) throw fail(409, 'This page has saved draft edits. Publish them first, or ask a maintainer to discard them. Nothing was changed.');
-      const content = publicationContent({ action, saved, original });
+      if (action === 'unpublish' && original === null) throw fail(409, 'This page is not on the website yet.');
+      // Unpublish hides the page and keeps any saved draft edits with it.
+      const content = publicationContent({ action, saved, original: action === 'unpublish' ? saved : original });
       if (!parseContent(content).title?.trim()) throw fail(400, 'A publication requires a title.');
       if (original !== null && documentSlug(content) !== documentSlug(original)) throw fail(409, 'Publication cannot change the page URL.');
       if (action === 'unpublish') await unpublishBlockers(mainHead, area, filename, original);
@@ -174,10 +175,7 @@ export function createPublicationClient({ request, owner, repo, ref, commit, fil
       if (contentVisibility(original).draft) throw fail(409, 'This page is already unpublished.');
       await unpublishBlockers(mainHead, area, filename, original);
       const current = await getContent(area, filename);
-      if (current.hasDraft) {
-        if (current.content !== original) throw fail(409, 'This page has saved draft edits. Publish them first, or ask a maintainer to discard them. Nothing was changed.');
-        return { head: current.head, document: current };
-      }
+      if (current.hasDraft) return { head: current.head, document: current }; // Saved edits are kept, hidden.
       try { await request('/git/refs', write({ ref: `refs/heads/${branch}`, sha: mainHead })); }
       catch { await request(`/git/refs/heads/${branch}`, write({ sha: mainHead, force: true }, 'PATCH')); }
       const document = await getContent(area, filename);

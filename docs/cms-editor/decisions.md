@@ -13,8 +13,10 @@ Each page has at most one working branch, named after the page: `cms/drafts/<are
 - **Save Draft** commits the page, plus any images it references that were uploaded in the editor, to that branch. The first save starts the branch from current `main`. `main` never changes.
 - Each save checks the revision the editor loaded. The branch update uses `force: false`, so a stale tab or a second editor saving at the same moment gets a conflict instead of overwriting newer work.
 - New pages must be saved with `draft: true`. A save can't change a page's draft flag or URL.
-- If someone changes the same page on `main` while a draft is open, saving and publishing are blocked. The editor tells the user to download a backup; a maintainer deletes the old draft branch, and the user reopens the page and restores the backup. Unrelated changes on `main` never block anything.
+- If someone changes the same page on `main` while a draft is open, saving and publishing are blocked. The editor tells the user to save a backup file, choose **Discard saved draft** (which deletes the page's branch), reopen the page and restore the backup. Unrelated changes on `main` never block anything.
 - A new page's URL is checked against `main` and the other working branches when it is first saved. **Known limitation:** if two editors create pages with the same URL at almost the same moment, the second one gets a plain GitHub error instead of a friendly message, or the site build fails on the second PR. Rename one of the pages.
+
+**Discard saved draft** (Recovery options) deletes the page's branch after a confirmation, returning the page to its website version. It's refused if someone saved since the editor loaded the page, or while a publish request is waiting to merge.
 
 Implementation: `draftIdentity.mjs` and `draftStorage.mjs` under `editor/`.
 
@@ -75,7 +77,7 @@ Cloudflare workerd rejects `redirect: 'error'` before making the request. Both G
 
 `CMS_UNPUBLISH_ENABLED` is disabled unless explicitly set to `true`, and it also requires the version-2 capability file on `main`.
 
-Unpublish uses the same branch and PR as Publish. After confirmation, `initialize: true` creates the page's working branch from `main` if it doesn't exist. Publish with the unpublish action then commits `draft: true` and opens the PR. Unpublishing is refused if the page has saved draft edits, so saved work is never replaced; publish those edits first or ask a maintainer to discard them. Explicit sidebar entries also block unpublishing rather than silently changing navigation.
+Unpublish uses the same branch and PR as Publish. After confirmation, `initialize: true` creates the page's working branch from `main` if it doesn't exist. Publish with the unpublish action then commits `draft: true` and opens the PR. If the page has saved draft edits, Unpublish hides that saved version: the edits are kept, hidden, and appear when the page is published again. Explicit sidebar entries also block unpublishing rather than silently changing navigation.
 
 The primary editor status describes the verified deployment. Read-only verification checks the deployment marker written by `astro.yml`: its repository, workflow, source SHA/run/attempt, a successful active Pages deployment, and the page at that source revision. Website reads send no GitHub credentials, reject redirects, and have a bounded marker size and timeout.
 

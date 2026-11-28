@@ -79,6 +79,6 @@ To pause publishing, set the flags to `false`. That doesn't cancel a request alr
 
 No cleanup workflow is needed. GitHub deletes each page's working branch when its PR merges. Branches that remain are pages with unpublished saved work.
 
-A branch can be deleted by hand from the repository's **Branches** page when a draft is abandoned, or when its page was changed on the website and the editor says the draft can no longer be saved. Ask the editor to download a backup of their edits first.
+Editors can remove their own abandoned drafts with **Discard saved draft** under Recovery options. A maintainer can also delete a branch from the repository's **Branches** page; ask the editor to save a backup file first.
 
 Branches and tags created by the older CMS design (`cms/publish/*`, `cms/publication-state/*`, `cms/drafts/...-<hash>` names, and `cms-publication-locks/*` and `cms-draft-routes/*` tags) are no longer used. Check that none holds unpublished work you need, then delete them.

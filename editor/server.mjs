@@ -61,7 +61,7 @@ export const createEditorServer = (github) => http.createServer(async (request, 
     if (request.method === 'OPTIONS') {
       response.writeHead(204, {
         ...(origin ? { 'Access-Control-Allow-Origin': origin } : {}),
-        'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type',
         Vary: 'Origin',
       });
@@ -144,7 +144,8 @@ export const createEditorServer = (github) => http.createServer(async (request, 
         if (area === 'updates') return respond(response, 200, await saveProgramUpdate(github, filename, input), origin);
         return respond(response, 200, await savePage(github, area, filename, input), origin);
       }
-      throw Object.assign(new Error('Method not allowed.'), { status: 405, allow: 'GET, PUT' });
+      if (request.method === 'DELETE') return respond(response, 200, await github.discardDraft({ area, filename, head: url.searchParams.get('head') }), origin);
+      throw Object.assign(new Error('Method not allowed.'), { status: 405, allow: 'GET, PUT, DELETE' });
     }
     respond(response, 404, { error: 'Not found.' }, origin);
   } catch (error) {

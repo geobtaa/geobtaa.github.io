@@ -201,19 +201,19 @@ test('confirmation is invalidated if the local working copy changes while it is 
   assert.equal(await evaluate('window.writes.length'),0);assert.equal(await evaluate('window.repo.pulls.length'),0);
  },{initialSearch:'?area=library&file=report.mdx'});
 });
-test('changes saved by another editor after confirmation opens cannot replace the selected saved version',options,async()=>{
+test('changes saved by another editor after confirmation opens stop the publication without losing either version',options,async()=>{
  await withEditorBrowser(fixture(),async({evaluate,waitFor})=>{
   await waitFor('document.querySelector(".publish-document")?.disabled===false');
-  const selected=await evaluate("window.store.getContent('library','report.mdx').then(file=>file.head)");
   await evaluate('document.querySelector(".publish-document").click()');await waitFor('document.querySelector("dialog")?.open');
   await evaluate(`(async()=>{const file=await window.store.getContent('library','report.mdx');await window.store.saveContent({area:'library',filename:'report.mdx',sha:file.sha,head:file.head,content:file.content.replace('Saved selected work.','Later editorial work.')});})()`);
   assert.equal(await evaluate('document.querySelector("dialog code")'),null);
-  await evaluate('document.querySelector(".confirm-publication").click()');await waitFor('window.repo.pulls[0]?.auto_merge===true');
-  const result=await evaluate(`(async()=>{const pr=window.repo.pulls[0],file=window.repo.filesAt(pr.head.sha).get(window.path);return {selected:window.writes.at(-1).head,content:new TextDecoder().decode(window.repo.objects.get(file.sha)),saved:(await window.store.getContent('library','report.mdx')).content};})()`);
-  assert.equal(result.selected,selected);assert.match(result.content,/Saved selected work/);assert.doesNotMatch(result.content,/Later editorial work/);assert.match(result.saved,/Later editorial work/);
+  await evaluate('document.querySelector(".confirm-publication").click()');
+  await waitFor('document.body.textContent.includes("Reopen the page before publishing")');
+  assert.equal(await evaluate('window.repo.pulls.length'),0,'nothing is published');
+  assert.match(await evaluate("window.store.getContent('library','report.mdx').then(file=>file.content)"),/Later editorial work/,'the other editor\'s save is kept');
+  assert.equal(await evaluate('document.querySelector(".tiptap").textContent'),'Saved selected work.','the open editor is unchanged');
  },{initialSearch:'?area=library&file=report.mdx'});
 });
-
 test('disabled automatic publishing has no manual fallback in the normal interface',options,async()=>{
  await withEditorBrowser(fixture({autoEnabled:false}),async({evaluate,waitFor})=>{
   await waitFor('document.querySelector(".publication-status")?.dataset.state==="none"');

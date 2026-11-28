@@ -1206,6 +1206,25 @@ export default function ProjectEditor() {
   const needsSave = dirty || !project.sha || !!project.creationAttempt || !!(project.resumeHead && project.preservedEdits);
   // A save while GitHub is merging would join the request, so pause saving until it merges.
   const publishingNow = publicationInfo?.state === 'pr-open' && publicationInfo.autoMerge === true && publicationInfo.checks !== 'failed';
+  const discardBlocked = authIssue ? 'Check your sign-in before discarding the draft.' : publishingNow ? 'This page is being published. Cancel publishing in Publication details before discarding the draft.' : dirty ? 'Save or download your unsaved edits before discarding the saved draft.' : '';
+  const discardDraft = async () => {
+    if (!project.hasDraft || !project.head || busy || discardBlocked) return;
+    if (!window.confirm(`Discard the saved draft of “${project.title.trim() || project.filename}”?\n\nThe page goes back to the version on the website${project.baselineExists ? '' : ' (this page has never been published, so it will be removed from the editor)'}. This can't be undone from the editor. Choose Cancel and Save backup file first if you might want these changes later.`)) return;
+    setBusy(true); setError(''); setNotice('');
+    let leave = false;
+    try {
+      const path = `/api/content/${area}/${encodeURIComponent(project.filename)}`;
+      const result = await api<{ discarded: boolean; onWebsite: boolean }>(`${path}?head=${project.head}`, { method: 'DELETE' });
+      if (!result.onWebsite) leave = true;
+      else {
+        const fresh = await api<Project>(path);
+        setProject(fresh); setBaseline(fresh); setSavedSnapshot(JSON.stringify(fresh)); setBodyEditorSession(session => session + 1);
+        setPublicationInfo(undefined); setNotice('Draft discarded. The editor now shows the version on the website.');
+      }
+    } catch (error) { setError((error as Error).message); }
+    finally { setBusy(false); }
+    if (leave) backToList();
+  };
   const saveStatus = <span className="working-copy-status">{!dirty && project.sha && <>{savedTime && <time dateTime={project.lastSavedAt}>{savedTime}</time>}{project.lastSavedBy && <> · {project.lastSavedBy}</>}</>}</span>;
   const resumePublication = publicationCanResume(publicationInfo) && publicationInfo?.action !== 'unpublish';
   const publicationBlocked = publicationBlocksNewRequest(publicationInfo) && !resumePublication;
@@ -1237,6 +1256,8 @@ export default function ProjectEditor() {
           if (context !== JSON.stringify([recoveryScope, routeKey(route), project])) throw new Error('The open page changed. Choose the backup file again.');
           await restore(copy, true);
         }}
+        onDiscardDraft={project.hasDraft && project.sha ? () => void discardDraft() : undefined}
+        discardBlocked={discardBlocked}
       /></div>
       {leavePrompt && <UnsavedChangesDialog message={leavePrompt.message} onKeepEditing={() => showLeavePrompt(null)} onLeave={leaveEditor} />}
       {publicationConfirmation && (publicationConfirmation.action === 'unpublish' ? <UnpublishDialog

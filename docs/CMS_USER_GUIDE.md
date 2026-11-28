@@ -159,6 +159,7 @@ On an open page, expand **Recovery options** at the upper right, just below the 
 
 - **Save backup file** downloads the content currently in the editor, including unsaved edits, as a `.json` file. It does not save a draft, publish, or change the page. It works even if the browser cannot store its automatic recovery copy.
 - **Restore backup file** lets you choose a previously downloaded editor backup. The file is read locally, then checked against the open page before anything is restored.
+- **Discard saved draft** (shown when the page has a saved draft) throws away the saved draft and returns the page to the version on the website. A page that was never published is removed from the editor. You'll be asked to confirm; save a backup file first if you might want the changes later. It isn't available while the page is being published.
 
 A download from **Find unsaved work** contains the particular stored version shown in that dialog, which may differ from your current edits. **Download unsaved edits**, offered during a sign-in or storage problem, downloads your current work. Keep the original `.json` file; do not paste its contents into a Text block.
 
@@ -216,7 +217,7 @@ Open **Publication details** and choose **Cancel publishing** or **Cancel unpubl
 
 Read the explanation beside **Needs attention**. Your saved draft is safe. Ask a maintainer for help with failed checks, changed website content, or repeated errors.
 
-If the editor says the page was also changed on the website, your draft can no longer be saved or published. Save a backup file and ask a maintainer to discard the old draft; then reopen the page and restore your backup.
+If the editor says the page was also changed on the website, your draft can no longer be saved or published. Open **Recovery options**, choose **Save backup file**, then **Discard saved draft**. Reopen the page, restore your backup with **Restore backup file**, and save again.
 
 If publishing is unavailable, keep your draft saved and contact the maintainer. You do not need to manage GitHub requests or website deployments yourself.
 
@@ -229,7 +230,7 @@ If publishing is unavailable, keep your draft saved and contact the maintainer. 
 
 **Unpublished** confirms removal from the website. A temporary verification problem does not mean the page is offline; the editor continues checking automatically.
 
-Unpublishing acts on the version currently on the website. If the page has saved draft edits, publish them first (or ask a maintainer to discard them); Unpublish refuses rather than replacing saved work. The page and its images stay in the repository. Site search and Navigation visibility settings are also kept. To put the page online again, open it, save any changes, and use **Publish**.
+Unpublishing hides the page and keeps your saved changes. If you saved edits that were never published, they stay with the hidden page and appear when you publish it again. The page and its images stay in the repository. Site search and Navigation visibility settings are also kept. To put the page online again, open it, save any changes, and use **Publish**.
 
 If navigation settings prevent removal or Unpublish is unavailable, ask a maintainer for help. Cancellation and any relevant recovery controls are under **Publication details**.
 

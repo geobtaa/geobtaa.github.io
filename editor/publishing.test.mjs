@@ -125,17 +125,21 @@ test('Unpublish uses the same branch and PR', async () => {
   assert.match((await store().getContent(area, filename)).content, /draft: true/);
 });
 
-test('unpublishing refuses to discard saved edits or break navigation', async () => {
-  const { store } = await fixture();
+test('Unpublish hides the page and keeps saved draft edits; navigation entries block it', async () => {
+  const { repo, store } = await fixture();
   const opened = await store().getContent(area, filename);
   const saved = await store().saveContent({ area, filename, content: page('Unpublished edit.'), sha: opened.sha, head: opened.head });
-  await assert.rejects(store().initializeUnpublish({ area, filename, expectedSha: opened.sha }), /saved draft edits/);
-  await assert.rejects(store().publishContent({ area, filename, head: saved.head, action: 'unpublish' }), /saved draft edits/);
+  const { head } = await store().initializeUnpublish({ area, filename, expectedSha: opened.sha });
+  assert.equal(head, saved.head, 'the saved draft is reused, not replaced');
+  const request = await store().publishContent({ area, filename, head, action: 'unpublish' });
+  await repo.merge(request.number);
+  const hidden = (await store().getContent(area, filename)).content;
+  assert.match(hidden, /draft: true/);
+  assert.match(hidden, /Unpublished edit/, 'the edits are kept with the hidden page');
   const linked = await fixture({ [path]: page('Original.'), 'navigation.groups.json': JSON.stringify([{ sidebar: [{ kind: 'link', label: 'Report', link: '/library/report/' }] }]) });
   const live = await linked.store().getContent(area, filename);
   await assert.rejects(linked.store().initializeUnpublish({ area, filename, expectedSha: live.sha }), /navigation/);
 });
-
 test('a page changed on main during a draft blocks saving and publishing', async () => {
   const { repo, store } = await fixture();
   const opened = await store().getContent(area, filename);
@@ -163,4 +167,25 @@ test('pending images are committed with the page and found before publishing', a
   assert.equal(repo.filesAt('refs/heads/main').has(`src/assets/images/${upload.path}`), false);
   assert.deepEqual([...(await store().getImage(upload.path)).bytes], [...bytes]);
   await assert.rejects(store().saveContent({ area, filename: 'other.mdx', content: `---\ntitle: Other\ndraft: true\n---\n\n![Chart](@images/${upload.path})\n` }), /not saved with this document/);
+});
+
+test('Discard saved draft deletes the page branch and returns to the website version', async () => {
+  const { repo, store } = await fixture();
+  const opened = await store().getContent(area, filename);
+  const saved = await store().saveContent({ area, filename, content: page('Abandoned edit.'), sha: opened.sha, head: opened.head });
+  const newer = await store().saveContent({ area, filename, content: page('Newer edit.'), sha: saved.sha, head: saved.head });
+  await assert.rejects(store().discardDraft({ area, filename, head: saved.head }), /saved this draft since/, 'unseen work is not discarded');
+  const request = await store().publishContent({ area, filename, head: newer.head });
+  await store().setPublicationAutoMerge({ area, filename, snapshotHead: request.snapshotHead, enabled: true });
+  await assert.rejects(store().discardDraft({ area, filename, head: newer.head }), /being published/);
+  await store().setPublicationAutoMerge({ area, filename, snapshotHead: request.snapshotHead, enabled: false });
+  assert.deepEqual(await store().discardDraft({ area, filename, head: newer.head }), { discarded: true, onWebsite: true });
+  assert.equal(repo.refs.has(branch), false);
+  assert.equal(repo.pulls[0].state, 'closed', 'GitHub closes the request with the branch');
+  const reopened = await store().getContent(area, filename);
+  assert.equal(reopened.hasDraft, false);
+  assert.match(reopened.content, /Original/);
+  // A never-published page has nothing left on the website.
+  const created = await store().saveContent({ area, filename: 'new.mdx', content: `---\ntitle: New\ndraft: true\n---\n\nBody.\n` });
+  assert.deepEqual(await store().discardDraft({ area, filename: 'new.mdx', head: created.head }), { discarded: true, onWebsite: false });
 });

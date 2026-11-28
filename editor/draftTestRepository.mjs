@@ -151,6 +151,13 @@ export async function draftTestRepository(initial = {}) {
         if (repository.fault === 'before') { repository.fault = ''; throw new TypeError('Connection lost before update'); }
         refs.set(name, input.sha); lose(); return { ref: name, object: { sha: input.sha } };
       }
+      if (url.pathname.startsWith('/git/refs/') && options.method === 'DELETE') {
+        const name = `refs/${decodeURIComponent(url.pathname.slice('/git/refs/'.length))}`;
+        if (!refs.has(name)) fail(422);
+        refs.delete(name);
+        for (const pr of repository.pulls) if (pr.state === 'open' && `refs/heads/${pr.head.ref}` === name) Object.assign(pr, { state: 'closed', auto_merge: false });
+        return null;
+      }
       if (url.pathname.startsWith('/git/commits/')) return commits.get(url.pathname.split('/').at(-1)) || fail(404);
       if (url.pathname.startsWith('/git/trees/')) return { truncated: false, tree: [...trees.get(url.pathname.split('/').at(-1)).values()] };
       if (url.pathname.startsWith('/git/blobs/')) { const bytes = objects.get(url.pathname.split('/').at(-1)); return bytes ? { content: encodeBytes(bytes), encoding: 'base64' } : fail(404); }
