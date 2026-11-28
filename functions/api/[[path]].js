@@ -261,7 +261,8 @@ async function contentApi(request, env, pathname) {
     if (area === 'updates') return json(await saveProgramUpdate(github, filename, input));
     return json(await savePage(github, area, filename, input));
   }
-  throw Object.assign(new HttpError(405, 'Method not allowed.'), { allow: 'GET, PUT' });
+  if (request.method === 'DELETE') return json(await github.discardDraft({ area, filename, head: new URL(request.url).searchParams.get('head') }));
+  throw Object.assign(new HttpError(405, 'Method not allowed.'), { allow: 'GET, PUT, DELETE' });
 }
 
 async function imageApi(request, env, pathname) {

@@ -19,58 +19,6 @@ async function fixture() {
  const content = head => new TextDecoder().decode(repo.objects.get(repo.filesAt(head).get(path).sha));
  return { repo, store, saved, submit, content };
 }
-test('unpublish changes only main draft metadata, preserves editorial drafts, and republish carries saved work forward', async () => {
- const f = await fixture();
- const result = await f.submit('unpublish'); assert.equal(result.action, 'unpublish');
- const pr = f.repo.pulls[0];
- assert.equal(f.content(pr.head.sha), patchFrontmatter(original, { draft: true }));
- assert.equal(f.content(f.saved.head), f.saved.content);
- assert.equal(f.repo.refs.get(`refs/heads/${f.saved.branch}`), f.saved.head);
- await f.store().verifyPublication(pr.head.ref, pr.head.sha);
- await assert.rejects(f.submit('publish'), /owns this publication/);
- const image = await prepareDraftImage({ area, documentFilename: filename, filename: 'later.gif', mimeType: 'image/gif', bytes: new TextEncoder().encode('GIF89a') });
- const newer = await savePage(f.store(), area, filename, { ...f.saved, ...parsePage(f.saved.content), body: `Even newer saved work.\n\n![Later](@images/${image.path})`, assets: [{ filename: 'later.gif', mimeType: 'image/gif', content: image.content }] });
- assert.equal(f.repo.filesAt(pr.head.sha).has(`src/assets/images/${image.path}`), false);
- const merged = await f.repo.put(path, f.content(pr.head.sha));
- Object.assign(pr, { state: 'closed', merged_at: '2026-11-20T12:00:00Z', merge_commit_sha: merged });
- const reopened = await f.store().getContent(area, filename);
- assert.equal(reopened.preservedEdits, true); assert.match(reopened.content, /Even newer saved work/);
- assert.equal(parsePage(reopened.content).draft, true); assert.equal(reopened.resumeHead, newer.head);
- const resumed = await savePage(f.store(), area, filename, { ...reopened, ...parsePage(reopened.content) });
- const carriedStatus = await f.store().getPublicationStatus(area, filename);
- assert.equal(carriedStatus.state, 'merged'); assert.equal(carriedStatus.action, 'unpublish');
- assert.equal(carriedStatus.selectedHead, f.saved.head); assert.equal(carriedStatus.newerDraft, true);
- await f.submit('publish', resumed.head);
- const next = f.repo.pulls.at(-1); await f.store().verifyPublication(next.head.ref, next.head.sha);
- assert.equal(f.repo.filesAt(next.head.sha).get(`src/assets/images/${image.path}`).sha, f.repo.filesAt(newer.head).get(`src/assets/images/${image.path}`).sha);
- assert.match(f.content(next.head.sha), /Even newer saved work/); assert.equal(parsePage(f.content(next.head.sha)).draft, false);
- assert.match(f.content(next.head.sha), /pagefind: false/); assert.match(f.content(next.head.sha), /hidden: true/);
- const secondMerge = await f.repo.put(path, f.content(next.head.sha));
- for (const [asset, value] of f.repo.filesAt(next.head.sha)) if (asset.startsWith('src/assets/images/')) f.repo.filesAt(secondMerge).set(asset, value);
- Object.assign(next, { state: 'closed', merged_at: '2026-11-20T13:00:00Z', merge_commit_sha: secondMerge });
- const reopenedAgain = await f.store().getContent(area, filename);
- const third = await savePage(f.store(), area, filename, { ...reopenedAgain, ...parsePage(reopenedAgain.content) });
- await f.submit('unpublish', third.head);
- const thirdPR = f.repo.pulls.at(-1); await f.store().verifyPublication(thirdPR.head.ref, thirdPR.head.sha);
- assert.equal(f.repo.pulls.length, 3); assert.equal(parsePage(f.content(thirdPR.head.sha)).draft, true);
- assert.match(f.content(thirdPR.head.sha), /Even newer saved work/);
-});
-test('unpublish scope, action identity, sidebar blockers, stale target and unrelated-main refresh stay fail closed', async () => {
- const f = await fixture(); await f.submit('unpublish');
- await f.repo.put('unrelated.txt', 'new main');
- assert.equal((await f.store().getPublicationStatus(area, filename)).state, 'conflict');
- await f.submit('unpublish'); assert.equal(f.repo.pulls.length, 2); assert.equal(f.repo.pulls[0].state, 'closed');
- await f.store().verifyPublication(f.repo.pulls[1].head.ref, f.repo.pulls[1].head.sha);
- await f.repo.put(path, original + 'Changed main'); await assert.rejects(f.submit('unpublish'), /changed/);
- const g = await fixture(); await g.repo.put('navigation.groups.json', JSON.stringify([{ sidebar: [{ kind: 'group', items: [{ kind: 'link', label: 'Report', link: '/library/report/#section' }] }] }]));
- await assert.rejects(g.submit('unpublish'), /explicit navigation entry Report/); assert.equal(g.repo.pulls.length, 0);
- const h = await fixture();
- const prepared = await h.store().preparePublication({ area, filename, head: h.saved.head, action: 'unpublish' });
- await assert.rejects(createDraftStore({ request: h.repo.request }).publishContent({ area, filename, head: h.saved.head, action: 'unpublish', candidate: { content: prepared.content + 'Smuggled edit', assets: [] } }), /only the current main/);
- await h.submit('unpublish'); const pr = h.repo.pulls[0];
- const value = h.repo.commits.get(pr.head.sha); value.message = value.message.replace(',"action":"unpublish"', '');
- await assert.rejects(h.store().verifyPublication(pr.head.ref, pr.head.sha), /unexpected|identity|action/);
-});
 test('frontmatter action round trips preserve unrelated settings, CRLF, body, and reject invalid actions', () => {
  const hidden = publicationContent({ action: 'unpublish', original, saved: 'ignored' });
  assert.equal(hidden, patchFrontmatter(original, { draft: true }));

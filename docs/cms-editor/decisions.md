@@ -6,69 +6,36 @@ Cloudflare Pages hosts the editor and its same-origin API. GitHub Pages hosts th
 
 The editor covers the areas in `editor/contentAreas.mjs`. The React/Tiptap interface edits metadata and supported body content. Text blocks are the default writing tool; specialized components are optional. Existing Markdown files retain their format and cannot acquire MDX-only components through the editor. Program Updates can be converted individually to editable articles; unsupported content remains protected. There is no bulk conversion.
 
-## Save drafts on shared document branches
+## One working branch per page
 
-A draft belongs to a canonical repository path, not an editor account, browser, or application branch. Other authorized editors can reopen it.
+Each page has at most one working branch, named after the page: `cms/drafts/<area>/<filename>`, for example `cms/drafts/library/report.mdx`. It is shared by all editors and is not tied to an account or browser.
 
-- Working branches use `cms/drafts/<area>/<short-name>-<path-hash>`. The hash uses 32 hexadecimal SHA-256 characters; metadata also verifies the exact full path. Titles do not rename existing paths.
-- A first save starts from freshly read `main` and contains exactly the selected document and permitted referenced uploads. It does not copy unrelated staging files.
-- Later saves compare both the loaded document blob and expected branch head. Atomic GraphQL `updateRefs` uses the previous OID and `force: false`. Stale tabs and concurrent edits fail without overwriting work.
-- Main changes to the selected document block further saves until reconciled. Unrelated main changes do not imply a document conflict.
-- New documents receive `draft: true`. Existing documents preserve their draft field, including an absent field. Save Draft never changes `main` or hides an existing public page.
-- Draft commits carry server-generated `CMS-Draft-v1` metadata. Verification checks path/branch identity, single-parent ancestry, baseline, full tree scope, and asset identities. A namespace or metadata marker alone is not permission evidence.
-- New URLs are checked against main routes and active drafts, including slug overrides, Markdown/MDX variants, case folding, and index routes. An immutable `cms-draft-routes/<route-hash>` tag reserves a new URL atomically with branch creation. Missing or incomplete inventories stop creation.
+- **Save Draft** commits the page, plus any images it references that were uploaded in the editor, to that branch. The first save starts the branch from current `main`. `main` never changes.
+- Each save checks the revision the editor loaded. The branch update uses `force: false`, so a stale tab or a second editor saving at the same moment gets a conflict instead of overwriting newer work.
+- New pages must be saved with `draft: true`. A save can't change a page's draft flag or URL.
+- If someone changes the same page on `main` while a draft is open, saving and publishing are blocked. The editor tells the user to save a backup file, choose **Discard saved draft** (which deletes the page's branch), reopen the page and restore the backup. Unrelated changes on `main` never block anything.
+- A new page's URL is checked against `main` and the other working branches when it is first saved. **Known limitation:** if two editors create pages with the same URL at almost the same moment, the second one gets a plain GitHub error instead of a friendly message, or the site build fails on the second PR. Rename one of the pages.
 
-Do not delete route reservations, rewrite history, force-update branches, or expire drafts to bypass a conflict. A maintainer must inspect retained identity and history before any cleanup.
+**Discard saved draft** (Recovery options) deletes the page's branch after a confirmation, returning the page to its website version. It's refused if someone saved since the editor loaded the page, or while a publish request is waiting to merge.
 
-Implementation: `draftIdentity.mjs`, `draftStorage.mjs`, `draftCycles.mjs`, and `contentRoutes.mjs` under `editor/`.
+Implementation: `draftIdentity.mjs` and `draftStorage.mjs` under `editor/`.
 
-## Keep uploads immutable and associated with a document
+## Keep uploads associated with a document
 
-Upload preparation validates the file and returns pending bytes to the browser; it creates no Git object or build. Save Draft commits the document and its referenced pending uploads together. The UI requires a first save before a new document can upload images.
+Upload preparation validates the file and returns its bytes to the browser without writing to GitHub. **Save Draft** commits a page's referenced pending uploads together with the page. A new page must be saved once before images can be uploaded. Image paths include the page's path hash and the image's content digest under `src/assets/images/cms-<hash>/`, so an existing image is never overwritten with different bytes. A page can't reference another page's unpublished upload. Unreferenced pending uploads are never committed.
 
-Assets use `src/assets/images/cms-<document-path-hash>/` with an understandable basename and full byte digest. Existing images cannot be overwritten. Matching bytes can be reused. A draft cannot attach another document's uncommitted upload. Unused pending images are excluded from a save; previously saved associated images remain on the draft even after removal from its body. Publication copies only the final required new images.
+## Publish with a pull request and GitHub auto-merge
 
-Body and cover images use the same image library and upload safeguards. Pending bytes participate in browser recovery, subject to browser storage capacity.
+**Publish** opens a pull request from the page's working branch into `main` and turns on GitHub auto-merge with squash. GitHub merges it when the required `build` check passes, then deletes the branch ("Automatically delete head branches" must be on; the CMS checks this before publishing). The next edit starts a fresh branch from `main`.
 
-## Submit immutable publication requests and explicitly authorize merging
+- If the page needs its `draft` flag changed (for example, a new page going live), Publish adds one small commit to the branch, titled `[CF-Pages-Skip] Publish: <title>`. An editor that still has the previous revision open can keep saving on top of it.
+- The PR is the only publication record. Status comes from the newest PR for the page's branch: open, merged or closed.
+- Saving while a request is open adds the change to the same PR. The editor pauses **Save Draft** while auto-merge is pending, so a change made in those couple of minutes isn't published by surprise. If the build check fails, saving a fix updates the PR and GitHub retries.
+- If the last PR merged and its content is now on `main`, opening the page reports which saved revision it was (`resumeHead`), so an open editor and its browser backup keep working after the merge.
+- If a merged branch wasn't deleted, the CMS ignores it and the next save resets it from `main`.
+- If a publish fails, the user can download a backup of their edits from **Recovery options** and restore it later.
 
-The preferred workflow, when enabled, is **Edit → Save Draft → Publish → required GitHub checks/reviews → native squash merge → GitHub Pages deployment → verified update**. Manual submission and merging remain available internally for administrative exceptions, without normal editor controls. Unpublish uses the same explicit authorization after the unpublish confirmation; it changes only current main visibility and preserves independent saved work.
-
-GitHub native auto-merge performs the waiting. There is no privileged Actions merger, GitHub App migration, background publishing worker, status database, or unattended request refresh. The CMS keeps request status separate from deployment status. Merged does not mean deployed. On-demand website verification uses the existing production marker and matching GitHub Pages run/deployment; missing or contradictory evidence remains unverified.
-
-Submission operates on one exact saved head, never unsaved form contents:
-
-1. Preparation reads the immutable saved document and asset manifest. The browser prepares the publication transformation and proposed image references. Publishing sets `draft: false` on the selected saved content. Unpublishing sets `draft: true` on the current main document only; it cannot include independent editorial edits or uploads.
-2. The server treats the proposal as untrusted, verifies document/revision/asset identities, compares the current main document, and constructs a separate snapshot from current main plus one document and permitted new image blobs.
-3. The required `build` check validates the merged result: the site builds and the CMS's content tests pass. Creating a PR doesn't certify it as safe to merge.
-
-The working draft is never merged directly. Later draft saves cannot change an open publication request. A coordinator under `cms/publication-state/*`, an immutable snapshot under `cms/publish/*`, and a retained `cms/publication-locks/*` tag bind publication to the selected revision. Initial reservation is atomic; subsequent attempts append history without rewriting earlier attempts.
-
-Lost responses use authoritative readback and same-revision recovery. A merged historical request is terminal. Unrelated main advances can produce a replacement immutable attempt after the previous PR's closure is confirmed. Same-document changes stop for reconciliation. Do not use GitHub's Update branch on CMS snapshots or delete coordinator/lock state to retry.
-
-`CMS_PUBLISH_ENABLED` gates PR creation. Both it and `CMS_AUTO_MERGE_ENABLED` must be true to authorize native auto-merge; automatic unpublishing also retains the unpublish capability/flag checks. A separate authenticated POST derives the current attempt from the coordinator, verifies identity, policy and freshness, and enables squash auto-merge with `expectedHeadOid`. If the request is already ready, a protected head-pinned squash merge implements the same explicit authorization. GitHub's protection remains authoritative. Native authorization also requires automatic head-branch deletion to be off so completed snapshots are retained. Reads and manual submissions never authorize merges.
-
-Authorization and cancellation use readback, including after uncertain mutations. Cancellation remains available with publishing flags disabled and cannot undo a merge that wins the race. It never deletes the draft or PR. Refreshing an outdated request creates a new immutable attempt without transferring authorization; the editor must explicitly authorize the replacement. No consent is inferred from branch names or earlier requests.
-
-The visible editor and visible saved-work rows check pending progress at 20-second intervals, with error backoff, a 30-read bound, hidden-tab pausing, abort on unmount, and explicit Check again recovery. Completed, closed and outdated requests stop automatic checks, as do failed deployments and failed manual requests. Authorized open requests remain observed within the bound because GitHub can merge after checks or reviews recover. After a newly observed deployment is verified, one guarded catalog refresh updates stale New draft/Unpublished changes chips. List status reads are limited to two visible rows at once; only merged requests require deployment verification. Recently observed completed updates can be shown without restoring historical chips on every ordinary page. Verified website state remains separate from pending editorial work and request progress.
-
-Implementation: `publicationPR.mjs`, `publicationCoordinator.mjs`, `publicationCandidate.mjs`, and `PublicationStatus.tsx`.
-
-## Continue editing after a merge without losing history
-
-The server verifies the recorded merge and that current main still has the exact submitted document and required images. Reopening then supports another normal Save Draft and submission cycle. Newer saved unpublished changes are carried forward instead of discarded.
-
-Version 2 draft identity binds a successor cycle to the published base blob and predecessor head. A metadata-only preservation commit retains the predecessor tree; a successor starts from current main. The first save atomically advances the predecessor and creates the successor. Concurrent starts elect one successor; stale saves cannot advance the retired predecessor. Version 1 histories remain supported.
-
-Same-document or required-image changes beyond the recorded publication block continuation. Install trusted validation supporting new cycle metadata before deployed code creates those cycles. Completed branch chains may be removed by the maintenance workflow after the checks below pass.
-
-## Clean up completed publication branches
-
-The manually triggered `cms-branch-cleanup.yml` workflow executes trusted main code. It verifies the entire page's draft chain, confirms merged publication records and the exact current page on the live website, and requires a 24-hour recovery window after every recorded merge. Newer saved edits, unpublished uploads (including unused retained uploads), open or reserved requests, conflicting main content, and incomplete evidence keep the chain intact.
-
-For an eligible page, one atomic GraphQL `updateRefs` transaction deletes its draft branches, publication-state branches, publication snapshots, and associated publication-lock tags. Every deletion includes the verified prior OID. Concurrent saves, continuations, and publication replacements invalidate the transaction without partial removal. Main, page files, images, PRs, and route-reservation tags are unchanged. After cleanup, another edit starts a fresh version 1 draft from main. A stale browser must reopen the page before saving; its unsaved text is not overwritten.
-
-Cleanup skips chains requiring more than 100 reference updates and reports the reason. It does not remove orphaned or corrupt branches, expire unpublished work, or bypass conflicts. Manual workflow runs default to dry run. See [cleanup operations](deployment.md#manual-branch-cleanup) for controls and logs.
+Implementation: `publicationPR.mjs`, `publicationAction.mjs` and `PublicationStatus.tsx`.
 
 ## Preserve unsupported content and recover unsaved work
 
@@ -90,17 +57,17 @@ Inside Markdown tables, the shared syntax parser restores bare inline directive 
 
 Ordinary Preview shows the current form, including unsaved content, without writing or deploying. It approximates the page; protected content is shown as placeholders. Program Update conversion preview is a separate explicit workflow and is saved only through Save Draft.
 
-Browser recovery is account/workspace scoped (`<owner>/<repo>#cms-drafts-v1`) and separate from GitHub saves. It includes pending images and safe creation-retry identity. Older staging backups are not silently migrated. Restoring checks the current source and continuation head; incompatible copies remain downloadable instead of overwriting newer work. Multiple copies are never combined automatically. Downloads are JSON; there is no backup import UI.
+Browser recovery is account/workspace scoped (`<owner>/<repo>#cms-drafts-v1`) and separate from GitHub saves. It includes pending images and safe creation-retry identity. Older staging backups are not silently migrated. Restoring checks the current saved revision; incompatible copies remain downloadable instead of overwriting newer work. Multiple copies are never combined automatically. Downloads are JSON; there is no backup import UI.
 
 Session expiry keeps the editor mounted. Reauthentication occurs in another tab, followed by Check sign-in with the same account/workspace. Save failures retain form contents. New article creation persists a fixed filename and creation identifier before sending its request; safe retries recover the original creation rather than duplicate it. Browser storage failure can block creation until retry identity can be preserved.
 
 ## Keep list discovery fast without treating it as authorization
 
-Area lists are provisional inventories of main files and saved-work candidates. They do not verify every draft's ancestry, scope, images, route reservations, or publication state. Opening, saving, and submitting still require authoritative checks. Retained generations group into one row per path; ambiguity produces Needs review rather than choosing by timestamp or branch order.
+Area lists are provisional inventories of main files and saved-work candidates. They don't verify every draft's images or publication state. Opening, saving, and submitting still require authoritative checks.
 
 One in-memory catalog per area is scoped to origin, API, workspace, and account. Returning to a list shows prior rows while a fresh request runs; failures label it out of date. Sign-out/authentication loss clears it. It is not persisted or used to initialize an editable document. Opening a document does not wait for a separate list refresh. Saving refreshes the list; a failed refresh cannot undo a confirmed save.
 
-Immutable reads use batches and at most two overlapping requests. Invocation-local caches share immutable objects and pending reads; mutable refs and locks are reread. History batching follows actual parent OIDs, not query ordering. Compact ancestry comparisons retain status and merge-base evidence while omitting file patches; they must not replace full inventories where those are required. No cross-request verification cache or relaxed scope checks were introduced.
+Reads of immutable objects (commits, trees, blobs) are cached for the life of one request.
 
 ## Reject redirects without forwarding credentials
 
@@ -108,26 +75,17 @@ Cloudflare workerd rejects `redirect: 'error'` before making the request. Both G
 
 ## Unpublish and deployment status
 
-`CMS_UNPUBLISH_ENABLED` is disabled unless explicitly set to `true`. It also requires the version-2 capability on main and normal publishing authorization. Install trusted Stage 1 before enabling Stage 2; no rollout or merge is automatic.
+`CMS_UNPUBLISH_ENABLED` is disabled unless explicitly set to `true`, and it also requires the version-2 capability file on `main`.
 
-The primary editor status describes the verified deployment. Working drafts and pending requests are secondary details. Draft files stay discoverable/editable, with existing route reservations and metadata preserved. After either action merges, continuation uses that action's immutable snapshot rather than assuming published visibility.
+Unpublish uses the same branch and PR as Publish. After confirmation, `initialize: true` creates the page's working branch from `main` if it doesn't exist. Publish with the unpublish action then commits `draft: true` and opens the PR. If the page has saved draft edits, Unpublish hides that saved version: the edits are kept, hidden, and appear when the page is published again. Explicit sidebar entries also block unpublishing rather than silently changing navigation.
 
-The existing marker records draft documents explicitly and rejects draft routes that produced output. Read-only verification checks its repository, workflow, source SHA/run/attempt, successful active Pages deployment, and the selected document at that source revision. It does not probe each page, hash served HTML, poll in the background, or store status in a database. Separate website-status and PR-status invocations preserve the publication client's request budget. Website reads send no GitHub credentials, reject redirects, and have a bounded marker size and timeout.
+The primary editor status describes the verified deployment. Read-only verification checks the deployment marker written by `astro.yml`: its repository, workflow, source SHA/run/attempt, a successful active Pages deployment, and the page at that source revision. Website reads send no GitHub credentials, reject redirects, and have a bounded marker size and timeout.
 
-Links to exact draft destinations produce visible warnings in every build, including after merge; unrelated broken links remain fatal. The warning exemption follows frontmatter, not a persistent exception list. Explicit sidebar entries and custom-page route collisions block unpublishing rather than silently changing navigation. The shared JSON navigation data is used by both Astro configuration and API/CI preflight.
-
-## Direct unpublishing of unchanged pages
-
-Unpublish does not require an editor to manually save an unchanged document. After confirmation, an explicit authorized `initialize: true` POST for the unpublish action prepares or recovers the working revision. Ordinary `prepare: true` remains read-only. The initializer uses authoritative content byte-for-byte rather than form serialization, preserves continuation tokens and saved uploads, and checks loaded source identity, authorization, policy, and explicit navigation blockers. Different concurrent editorial work causes a conflict rather than an overwrite.
-
-The returned revision is passed directly to the existing preparation/submission protocol. A lost response can reuse an identical working copy or an existing unpublish reservation. Initialization does not itself create a publication request or change main. Partial failures keep the copy and open form. Actual unsaved edits must still be saved explicitly. Snapshot metadata, required validation, deployment verification, and feature gates remain unchanged.
-
+Links to draft pages produce visible build warnings; other broken links remain fatal.
 
 ## Publication confirmation and normal-editor language
 
-Publish and Unpublish are the normal actions and always authorize automatic completion after explicit confirmation. Both dialogs use the same accessible native-dialog layout, Cancel as the initial focus, Escape dismissal, and focus restoration. Publish identifies the selected immutable saved revision with a version code, available local save time and editor, and a warning when an earlier selection excludes newer work. The loaded working copy is captured when opening; a local change dismisses the dialog, and confirmation rechecks that identity, dirty state, availability and authentication before using the captured head. Concurrent saved work is never silently substituted for that head.
-
-Unpublish keeps the existing current-main-only semantics and prepares any internal copy only after confirmation. A missing automatic-publishing capability disables normal controls instead of falling back to a manual submission. The backend manual prepare/submit protocol remains unchanged for administrative exceptions. Technical request state, GitHub links and raw diagnostics live under View details; normal notices describe validation, deployment and cancellation without PR terminology. Cancellation cannot undo an update already accepted for deployment.
+Publish and Unpublish are the normal actions. Both open a confirmation dialog (Cancel has initial focus; Escape dismisses it) that identifies the saved version being published. A local change while the dialog is open dismisses it. Technical request state, GitHub links and diagnostics live under View details; normal notices describe validation, deployment and cancellation without PR terminology. Cancellation can't undo an update GitHub has already merged.
 
 
-Whole-block removal is an explicit operation for opaque protected content on MDX pages. Setup, uncertain source and partially editable compatibility wrappers remain immutable. The client retains each removed source identity in account-scoped recovery and submits it with the existing revision SHA. Save validation consumes each eligible exact-source record once and preserves all retained protected fragments in order; arbitrary source additions, edits, context changes and technical removals remain rejected. Draft commit metadata stores cumulative removal records bound to the original base blob. Later saves and independent publication verification revalidate the final content against that base and the cumulative records. Removal records never enter public page source. Install this validation on trusted main before deploying the editor feature, so publication checks understand the same contract.
+Whole-block removal is an explicit operation for opaque protected content on MDX pages. Setup, uncertain source and partially editable compatibility wrappers remain immutable. The client retains each removed source identity in account-scoped recovery and submits it with the existing revision SHA. Save validation consumes each eligible exact-source record once and preserves all retained protected fragments in order; arbitrary source additions, edits, context changes and technical removals remain rejected. Each save validates the new content against the saved draft, so removed blocks stay removed in later saves. Removal records never enter public page source.

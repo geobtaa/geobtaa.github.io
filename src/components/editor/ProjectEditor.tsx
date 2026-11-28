@@ -1204,6 +1204,27 @@ export default function ProjectEditor() {
   const savedDate = project.lastSavedAt ? new Date(project.lastSavedAt) : null;
   const savedTime = savedDate && Number.isFinite(savedDate.getTime()) ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(savedDate) : null;
   const needsSave = dirty || !project.sha || !!project.creationAttempt || !!(project.resumeHead && project.preservedEdits);
+  // A save while GitHub is merging would join the request, so pause saving until it merges.
+  const publishingNow = publicationInfo?.state === 'pr-open' && publicationInfo.autoMerge === true && publicationInfo.checks !== 'failed';
+  const discardBlocked = authIssue ? 'Check your sign-in before discarding the draft.' : publishingNow ? 'This page is being published. Cancel publishing in Publication details before discarding the draft.' : dirty ? 'Save or download your unsaved edits before discarding the saved draft.' : '';
+  const discardDraft = async () => {
+    if (!project.hasDraft || !project.head || busy || discardBlocked) return;
+    if (!window.confirm(`Discard the saved draft of “${project.title.trim() || project.filename}”?\n\nThe page goes back to the version on the website${project.baselineExists ? '' : ' (this page has never been published, so it will be removed from the editor)'}. This can't be undone from the editor. Choose Cancel and Save backup file first if you might want these changes later.`)) return;
+    setBusy(true); setError(''); setNotice('');
+    let leave = false;
+    try {
+      const path = `/api/content/${area}/${encodeURIComponent(project.filename)}`;
+      const result = await api<{ discarded: boolean; onWebsite: boolean }>(`${path}?head=${project.head}`, { method: 'DELETE' });
+      if (!result.onWebsite) leave = true;
+      else {
+        const fresh = await api<Project>(path);
+        setProject(fresh); setBaseline(fresh); setSavedSnapshot(JSON.stringify(fresh)); setBodyEditorSession(session => session + 1);
+        setPublicationInfo(undefined); setNotice('Draft discarded. The editor now shows the version on the website.');
+      }
+    } catch (error) { setError((error as Error).message); }
+    finally { setBusy(false); }
+    if (leave) backToList();
+  };
   const saveStatus = <span className="working-copy-status">{!dirty && project.sha && <>{savedTime && <time dateTime={project.lastSavedAt}>{savedTime}</time>}{project.lastSavedBy && <> · {project.lastSavedBy}</>}</>}</span>;
   const resumePublication = publicationCanResume(publicationInfo) && publicationInfo?.action !== 'unpublish';
   const publicationBlocked = publicationBlocksNewRequest(publicationInfo) && !resumePublication;
@@ -1235,6 +1256,8 @@ export default function ProjectEditor() {
           if (context !== JSON.stringify([recoveryScope, routeKey(route), project])) throw new Error('The open page changed. Choose the backup file again.');
           await restore(copy, true);
         }}
+        onDiscardDraft={project.hasDraft && project.sha ? () => void discardDraft() : undefined}
+        discardBlocked={discardBlocked}
       /></div>
       {leavePrompt && <UnsavedChangesDialog message={leavePrompt.message} onKeepEditing={() => showLeavePrompt(null)} onLeave={leaveEditor} />}
       {publicationConfirmation && (publicationConfirmation.action === 'unpublish' ? <UnpublishDialog
@@ -1249,7 +1272,7 @@ export default function ProjectEditor() {
         onConfirm={confirmPublication} />)}
       <nav className="editor-navigation" aria-label="Editor navigation">
         <button className="back" type="button" disabled={busy} onClick={backToList}>← Back to {config.label}</button>
-        <div className="navigation-actions"><button className="top-save" data-unsaved={needsSave} title={needsSave ? "Save your changes as a draft." : "Draft saved."} type="button" disabled={busy || !!authIssue || !needsSave} onClick={() => save()}>{restoringChanges ? 'Restoring changes…' : saving ? 'Saving…' : project.creationAttempt ? 'Retry creation safely' : 'Save Draft'}</button><button className="publish-document" type="button" disabled={busy || dirty || (!project.hasDraft && !resumePublication) || !!authIssue || publicationBlocked || !!alreadyPublished || !autoMergeAvailable} title={dirty ? 'Save your changes before publishing.' : !autoMergeAvailable ? 'Publishing is not enabled yet. Ask a maintainer.' : undefined} onClick={primaryPublish}>Publish</button><span className="publication-action-slot" ref={setPublicationActionTarget}>{!project.sha && <button className="unpublish-document" type="button" disabled>Unpublish</button>}</span></div>
+        <div className="navigation-actions"><button className="top-save" data-unsaved={needsSave} title={publishingNow ? "Saving is paused while this page is being published." : needsSave ? "Save your changes as a draft." : "Draft saved."} type="button" disabled={busy || !!authIssue || !needsSave || publishingNow} onClick={() => save()}>{restoringChanges ? 'Restoring changes…' : saving ? 'Saving…' : project.creationAttempt ? 'Retry creation safely' : 'Save Draft'}</button><button className="publish-document" type="button" disabled={busy || dirty || (!project.hasDraft && !resumePublication) || !!authIssue || publicationBlocked || !!alreadyPublished || !autoMergeAvailable} title={dirty ? 'Save your changes before publishing.' : !autoMergeAvailable ? 'Publishing is not enabled yet. Ask a maintainer.' : undefined} onClick={primaryPublish}>Publish</button><span className="publication-action-slot" ref={setPublicationActionTarget}>{!project.sha && <button className="unpublish-document" type="button" disabled>Unpublish</button>}</span></div>
       </nav>
       <h1>{project.title.trim() || 'Untitled page'}</h1>
       {!project.sha && <section className="publication-status"><div className="publication-summary"><div className="document-status-row"><strong className="publication-heading save-state draft-status visibility-badge status-draft">Unsaved changes</strong></div><p className="publication-notice">This page has not been published.</p></div><span className="publication-details-placeholder" /></section>}

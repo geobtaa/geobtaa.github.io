@@ -217,7 +217,7 @@ test('both handlers preserve UTF-8 split across incoming chunks', async () => {
 test('known resources consistently reject unsupported methods with 405 and Allow', async () => {
   const cases = [
     ['POST', '/api/content', 'GET'],
-    ['DELETE', page, 'GET, PUT'],
+    ['PATCH', page, 'GET, PUT, DELETE'],
     ['POST', '/api/publication-status/library/report.mdx', 'GET'],
     ['DELETE', publication, 'GET, POST'],
     ['DELETE', '/api/images', 'GET, POST'],

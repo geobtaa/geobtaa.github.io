@@ -42,7 +42,7 @@ async function fixture(run) {
       if (url.pathname === '/user') return RuntimeResponse.json({login:'runtime-editor'});
       const body = request.method !== 'GET' ? await request.text() : undefined;
       const response = await repo.fetchImpl(request.url, {method:request.method, headers:Object.fromEntries(request.headers), ...(body !== undefined ? {body} : {})});
-      if (scenario.redirectAfterAtomic && body?.includes('mutation CMSSaveDraft')) return new RuntimeResponse(null,{status:307,headers:{Location:'https://outside.example/capture'}});
+      if (scenario.redirectAfterAtomic && request.method === 'POST' && url.pathname.endsWith('/git/refs')) return new RuntimeResponse(null,{status:307,headers:{Location:'https://outside.example/capture'}});
       return new RuntimeResponse(await response.arrayBuffer(), {status:response.status,headers:Object.fromEntries(response.headers)});
     },
   });
@@ -114,14 +114,14 @@ test('real Pages image listing, pending upload and atomic Save Draft run in work
   assert.equal((await response.json()).images.length,1);
 }));
 
-test('workerd preserves atomic-save readback when GitHub mutates then returns a redirect', () => fixture(async ({call,repo,calls,scenario}) => {
+test('workerd preserves save readback when GitHub creates the branch then returns a redirect', () => fixture(async ({call,repo,calls,scenario}) => {
   const opened = await (await call('/api/content/library/runtime.mdx')).json();
   scenario.redirectAfterAtomic = true;
   const response = await call('/api/content/library/runtime.mdx','PUT',{...opened,body:'Saved once.'});
   assert.equal(response.status,200,await response.clone().text());
   const saved = await response.json();
   assert.equal(repo.refs.get(`refs/heads/${saved.branch}`),saved.head);
-  assert.equal(repo.requests.filter(r=>r.body?.includes('mutation CMSSaveDraft')).length,1);
+  assert.equal(repo.requests.filter(r=>r.method==='POST'&&r.path==='/git/refs').length,1);
   assert.ok(calls.every(c=>new URL(c.url).origin==='https://api.github.com'));
   assert.equal(repo.pulls.length,0);
 }));

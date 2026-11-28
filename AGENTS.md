@@ -99,6 +99,15 @@ Protect these properties. Most other complexity is optional.
 | `.github/workflows/` | CI and GitHub Pages deployment |
 | `public/admin/` | Old Decap CMS (legacy, likely to be removed) |
 
+## Publishing model
+
+- Each page has one working branch, `cms/drafts/<area>/<filename>`. Save Draft
+  commits there; `main` never changes.
+- Publish opens a PR from that branch and turns on auto-merge. GitHub merges it
+  when `build` passes and deletes the branch. The PR is the only publication record.
+- Don't reintroduce snapshot branches, lock tags, coordinator state or cleanup
+  workflows. See `docs/cms-editor/decisions.md`.
+
 ## CI and branch policy
 
 - The only required check on `main` is **`build`** (`.github/workflows/validate.yml`).

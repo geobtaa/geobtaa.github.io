@@ -57,8 +57,8 @@ flowchart TD
   Hosted --> Store
   Navigation --> Store
   Store --> Drafts[GitHub document draft branches]
-  Drafts --> Snapshots[Immutable publication snapshot PRs]
-  Snapshots --> Checks[Required build check]
+  Drafts --> PRs[One publication PR per page, auto-merged]
+  PRs --> Checks[Required build check]
   Checks --> Main
 ```
 
@@ -102,7 +102,7 @@ configuration. Live settings were not inspected for this inventory.
 | Publication confirmation and progress | `PublicationDialog.tsx`, `UnpublishDialog.tsx`, `PublicationStatus.tsx`, `LibraryPublicationProgress.tsx`, `publicationProgress.ts` |
 | Public rendering of generated collection blocks | `src/components/editor-blocks/` |
 | Content types, metadata, serialization and validation | `editor/content*.mjs`, `page.mjs`, `pageMetadata.mjs`, `blog.mjs`, `programUpdates.mjs`, `validateDocument.mjs` |
-| GitHub storage, discovery, history and atomic creation | `editor/draftStorage.mjs`, `draftIdentity.mjs`, `draftCycles.mjs`, `contentDiscovery.mjs`, `gitComparison.mjs`, `blogStorage.mjs`, `articleCreation.mjs`, `imageAssets.mjs` |
+| GitHub storage, discovery, history and atomic creation | `editor/draftStorage.mjs`, `draftIdentity.mjs`, `contentDiscovery.mjs`, `blogStorage.mjs`, `articleCreation.mjs`, `imageAssets.mjs` |
 | Immutable publication, policy and deployment verification | `editor/publication*.mjs`, `unpublishGate.mjs`, `websiteStatus.mjs` |
 | Local HTTP transport and token-based GitHub adapter | `editor/server.mjs`, `editor/github.mjs` |
 | Hosted HTTP transport, OAuth, encrypted sessions and GitHub adapter | `functions/api/[[path]].js` |
@@ -112,10 +112,9 @@ route dispatch and GitHub transport code remain separate. The completed
 [API parity review](cms-editor/api-contract.md) documents their contracts, security
 boundaries, and corrected input handling. No routing consolidation is recommended.
 
-The editor stores saved work on per-document `cms/drafts/*` branches. Publication
-uses `cms/publish/*` snapshots, `cms/publication-state/*` coordinator branches,
-and lock tags. Browser recovery is separate from GitHub storage. These refs and
-recovery records are operational state, not repository source clutter.
+The editor stores saved work on one `cms/drafts/<area>/<filename>` branch per
+page. Publishing opens a PR from that branch; GitHub deletes it after the merge.
+Browser recovery is separate from GitHub storage.
 
 ### Decap and compatibility support
 
@@ -146,7 +145,6 @@ recovery records are operational state, not repository source clutter.
 | Public deployment | `astro.yml`, `scripts/write-cms-deployment.mjs` | Active. Builds main, records rendered-document identities, rejects obsolete builds, and deploys Pages. |
 | Draft-aware link validation | `scripts/draft-link-warnings.mjs` | Active import from `astro.config.ts`; used with publication route rules. |
 | Gallery maintenance | `scripts/optimize-gallery.mjs`, `npm run optimize-gallery` | Documented utility using Sharp. |
-| Performance investigation | `scripts/qualify-cms-free.mjs`, `profile-cms-reads.mjs` | Documented diagnostic tools. Qualification uses fixtures; profiling uses guarded live reads. Neither was run for this inventory. |
 | CSV conversion | `scripts/csv_row_tables.py` | Standalone command-line utility. Confirm intended use and document or retire it. |
 | Dependency management | `package.json`, `package-lock.json`, `.node-version` | npm with Node 24.13.1 pinned in `.node-version` and Volta; `engines` permits Node >=22.23.4. No alternative lockfile is tracked. |
 

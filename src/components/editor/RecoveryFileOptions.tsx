@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { MAX_RECOVERY_FILE_BYTES, parseRecoveryFile, type RecoveryCopy } from './editorRecovery';
 import type { EditorRoute } from './editorNavigation';
 
-export function RecoveryFileOptions({ context, route, disabled, restoreBlocked, onDownload, onRestore }: {
+export function RecoveryFileOptions({ context, route, disabled, restoreBlocked, onDownload, onRestore, onDiscardDraft, discardBlocked = '' }: {
   context: string; route: EditorRoute; disabled: boolean; restoreBlocked: string;
   onDownload: () => void; onRestore: (copy: RecoveryCopy, context: string) => Promise<void>;
+  onDiscardDraft?: () => void; discardBlocked?: string;
 }) {
   const input = useRef<HTMLInputElement>(null), dialog = useRef<HTMLDialogElement>(null);
   const sequence = useRef(0), working = useRef(false), latestContext = useRef(context);
@@ -55,6 +56,11 @@ export function RecoveryFileOptions({ context, route, disabled, restoreBlocked, 
       </div>
       <input ref={input} type="file" accept=".json,application/json" aria-label="Choose editor backup file" hidden onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void choose(file); }} />
       {restoreBlocked && <p className="recovery-file-hint">{restoreBlocked}</p>}
+      {onDiscardDraft && <>
+        <p>To start over, discard the saved draft. The page goes back to the version on the website. Save a backup file first if you might want these changes later.</p>
+        <div className="recovery-file-actions"><button className="discard-draft destructive" type="button" disabled={disabled || !!discardBlocked || reading || restoring} onClick={onDiscardDraft}>Discard saved draft</button></div>
+        {discardBlocked && <p className="recovery-file-hint">{discardBlocked}</p>}
+      </>}
       {issue && !selected && <p className="recovery-file-error" role="alert">{issue}</p>}
       <a href={`${HELP_URL}#troubleshooting-and-common-errors`} target="_blank" rel="noopener noreferrer" aria-label="Troubleshooting guide (opens in a new tab)">Troubleshooting guide</a>
     </div>

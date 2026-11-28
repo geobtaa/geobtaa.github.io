@@ -8,5 +8,5 @@ export async function verifyPublicationPolicy(request, { manual = false } = {}) 
   const reject = detail => { throw blocked(`Publishing is unavailable: ${detail}. Ask a maintainer to update the repository's pull request settings.`); };
   if (repo.allow_squash_merge !== true) reject('squash merging must be enabled');
   if (!manual && repo.allow_auto_merge !== true) reject('auto-merge must be enabled');
-  if (!manual && repo.delete_branch_on_merge !== false) reject('automatic head-branch deletion must be off so publication branches are kept until cleanup');
+  if (!manual && repo.delete_branch_on_merge !== true) reject('"Automatically delete head branches" must be on, so each page\'s draft branch is removed after publishing');
 }
