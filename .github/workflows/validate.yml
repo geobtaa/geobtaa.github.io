@@ -30,7 +30,8 @@ jobs:
       - run: npm run astro -- check
       - run: npm run test:config
       - run: npm run test:editor
-      - run: npm run test:navigation
       - run: npm run build
+      # Navigation tests read the built site, so they run after the build.
+      - run: npm run test:navigation
       # Render tests add temporary fixture pages, so run them after the real build.
       - run: npm run test:editor:render
