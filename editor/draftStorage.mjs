@@ -287,7 +287,11 @@ export function createDraftStore({ request, owner = 'geobtaa', repo = 'geobtaa.g
     if (updates.size > 100) return skip('Branch chain exceeds the automatic cleanup transaction limit.');
     const refs = [...updates.values()];
     if (dryRun) return { path, state: 'eligible', refs: refs.map(item => item.name) };
-    const repositoryId = await authorize();
+    // The workflow uses an installation token, whose repository response may
+    // omit user permissions.push. GitHub authorizes the atomic mutation using
+    // the token's contents permission; keep the user check for editor writes.
+    const { node_id: repositoryId } = await request('');
+    if (typeof repositoryId !== 'string' || !repositoryId) throw failure(503, 'Cleanup repository identity could not be verified.');
     try { await atomic(refs, repositoryId); }
     catch (error) {
       // A lost response may follow a successful deletion. Confirm that case;

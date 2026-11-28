@@ -96,13 +96,15 @@ Keep `CMS_AUTO_MERGE_ENABLED` unset or false until the reviewed backend, progres
 
 Turning the runtime flag or repository auto-merge setting off is not a substitute for cancelling outstanding authorized requests. Inspect and cancel each pending request first; the CMS cancellation route intentionally remains available when creation/authorization flags are off. A completed merge cannot be cancelled or rolled back by that action.
 
-## Automatic branch cleanup
+## Manual branch cleanup
 
-After this workflow reaches main, **Clean up completed CMS branches** runs daily at `06:35 UTC`. It removes each eligible page's full `cms/drafts/*`, `cms/publication-state/*`, and `cms/publish/*` chain plus its publication-lock tags. Eligibility requires a verified live deployment, merged and closed publication history, at least 24 hours since every merge, no newer saved edits, and no uploads that exist only in the draft. An active page's older branches remain until the whole chain can be removed safely.
+**Clean up completed CMS branches** runs only when manually triggered; it has no cron schedule. When run with **dry_run** unchecked, it removes each eligible page's full `cms/drafts/*`, `cms/publication-state/*`, and `cms/publish/*` chain plus its publication-lock tags. Eligibility requires a verified live deployment, merged and closed publication history, at least 24 hours since every merge, no newer saved edits, and no uploads that exist only in the draft. An active page's older branches remain until the whole chain can be removed safely.
 
 In **Actions → Clean up completed CMS branches → Run workflow**, choose main. Leave **dry_run** checked to inspect eligibility; uncheck it to apply the same verified cleanup immediately. The workflow summary gives page and error counts; step logs list each page's result, retained-state reason, and eligible/deleted reference names. Per-page errors stop work on that page, allow other pages to be checked, and mark the run failed for inspection. A lost deletion response is confirmed by reading the references back; unavailable readback is reported as an error. An interrupted deletion is safe to rerun: all reference deletions for a page are atomic, with expected OIDs checked by GitHub's [updateRefs API](https://docs.github.com/en/graphql/reference/git#updaterefs).
 
 The workflow uses the repository's built-in `GITHUB_TOKEN` with contents write, pull-request read, Actions read, and deployments read permissions. It has no PR trigger, checks out main with persisted credentials disabled, and never merges or modifies main. It preserves files, published images, PR records, and route reservations. GitHub's automatic head-branch deletion must remain off.
+
+`GITHUB_TOKEN` is an installation token, so cleanup does not require the user-specific `permissions.push` field in the repository response. GitHub enforces the token's write permission on the atomic deletion mutation. Requiring that user field previously caused eligible pages to fail with “Repository write permission could not be verified” before any deletion was attempted.
 
 Chains over 100 reference updates, missing/corrupt evidence, unpublished uploads, and orphaned branches require separate inspection; cleanup logs explain why a discovered page was retained. This workflow does not discard unpublished work. If an editor left a page open across cleanup, reopening refreshes its saved revision before the next save.
 

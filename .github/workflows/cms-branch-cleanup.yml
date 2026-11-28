@@ -1,8 +1,6 @@
 name: Clean up completed CMS branches
 
 on:
-  schedule:
-    - cron: '35 6 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -38,7 +36,7 @@ jobs:
       - name: Inspect completed drafts and remove eligible branch chains
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          APPLY: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
+          APPLY: ${{ inputs.dry_run == false }}
         run: |
           if [ "$APPLY" = "true" ]; then
             node scripts/cleanup-cms-branches.mjs --apply

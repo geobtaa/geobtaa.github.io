@@ -64,11 +64,11 @@ Same-document or required-image changes beyond the recorded publication block co
 
 ## Clean up completed publication branches
 
-The daily `cms-branch-cleanup.yml` workflow executes trusted main code. It verifies the entire page's draft chain, confirms merged publication records and the exact current page on the live website, and requires a 24-hour recovery window after every recorded merge. Newer saved edits, unpublished uploads (including unused retained uploads), open or reserved requests, conflicting main content, and incomplete evidence keep the chain intact.
+The manually triggered `cms-branch-cleanup.yml` workflow executes trusted main code. It verifies the entire page's draft chain, confirms merged publication records and the exact current page on the live website, and requires a 24-hour recovery window after every recorded merge. Newer saved edits, unpublished uploads (including unused retained uploads), open or reserved requests, conflicting main content, and incomplete evidence keep the chain intact.
 
 For an eligible page, one atomic GraphQL `updateRefs` transaction deletes its draft branches, publication-state branches, publication snapshots, and associated publication-lock tags. Every deletion includes the verified prior OID. Concurrent saves, continuations, and publication replacements invalidate the transaction without partial removal. Main, page files, images, PRs, and route-reservation tags are unchanged. After cleanup, another edit starts a fresh version 1 draft from main. A stale browser must reopen the page before saving; its unsaved text is not overwritten.
 
-Cleanup skips chains requiring more than 100 reference updates and reports the reason. It does not remove orphaned or corrupt branches, expire unpublished work, or bypass conflicts. Manual workflow runs default to dry run. See [cleanup operations](deployment.md#automatic-branch-cleanup) for controls and logs.
+Cleanup skips chains requiring more than 100 reference updates and reports the reason. It does not remove orphaned or corrupt branches, expire unpublished work, or bypass conflicts. Manual workflow runs default to dry run. See [cleanup operations](deployment.md#manual-branch-cleanup) for controls and logs.
 
 ## Preserve unsupported content and recover unsaved work
 
