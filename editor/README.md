@@ -54,8 +54,8 @@ Read the test summary: skipped tests did not execute, and TODO tests can execute
 and fail without failing the command. Five FilterPanel TODO cases currently
 record unresolved defects. A successful exit alone is not complete coverage.
 
-Local testing does not deploy. CI validates PRs under the existing trusted-base
-policy; the deployment workflow publishes the public site from main. Dedicated
+Local testing does not deploy. CI runs the required `build` check on PRs and
+the optional `Editor tests` workflow on CMS changes; the deployment workflow publishes the public site from main. Dedicated
 Cloudflare editor deployment is separate. See [CI and deployment boundaries](../docs/cms-editor/validation.md#ci-and-deployment-boundaries).
 
 ## Metadata across content areas

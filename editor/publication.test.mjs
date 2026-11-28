@@ -114,13 +114,6 @@ test('an older selected revision publishes without including or overwriting a ne
   assert.match(new TextDecoder().decode(repo.objects.get(snapshot.sha)), /Selected revision/);
   assert.equal(repo.refs.get(`refs/heads/${saved.branch}`), newer.head);
 });
-test('auto-merge is never requested when required protection is absent or not strict', async () => {
-  for (const protection of [{}, { required_status_checks: { strict: false, contexts: ['validate', 'cms-publication-scope'] } }]) {
-    const { repo, publish } = await fixture(); repo.protection = protection;
-    await assert.rejects(publish(), /policy blocked/);
-    assert.equal(repo.requests.some(item => item.body?.includes('mutation CMSPublish')), false);
-  }
-});
 test('a lost PR creation response recovers its existing PR without making a duplicate', async () => {
   const { repo, saved } = await fixture();
   let lost = false;

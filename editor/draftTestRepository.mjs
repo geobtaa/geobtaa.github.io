@@ -52,9 +52,7 @@ export async function draftTestRepository(initial = {}) {
       const input = options.body ? JSON.parse(options.body) : {};
       const url = new URL(path || '/', 'https://github.test');
       const fail = status => { throw Object.assign(new Error('GitHub conflict or missing object'), { status }); };
-      if (path === '/branches/main/protection') return repository.protection || { required_status_checks: { strict: true, checks: ['validate', 'cms-publication-scope'].map(context => ({ context, app_id: 15368 })) }, enforce_admins: { enabled: true }, required_pull_request_reviews: { required_approving_review_count: 0, require_code_owner_reviews: false, dismiss_stale_reviews: true }, allow_force_pushes: { enabled: false }, allow_deletions: { enabled: false }, restrictions: null };
-      if (path === '/rules/branches/main') return repository.rules || [];
-      if (path === '') return { allow_auto_merge: repository.allowAutoMerge !== false, allow_squash_merge: true, delete_branch_on_merge: repository.deleteBranchesOnMerge, node_id: 'repo-id', permissions: { push: repository.push } };
+      if (path === '') return { allow_auto_merge: repository.allowAutoMerge !== false, allow_squash_merge: repository.allowSquashMerge !== false, delete_branch_on_merge: repository.deleteBranchesOnMerge, node_id: 'repo-id', permissions: { push: repository.push } };
       if (url.pathname.endsWith('/check-runs')) return { total_count: 0, check_runs: [] };
       if (/^\/pulls\/\d+$/.test(url.pathname)) {
         const pr = repository.pulls.find(pr => pr.number === Number(url.pathname.split('/').at(-1)));

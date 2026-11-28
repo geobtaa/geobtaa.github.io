@@ -143,13 +143,13 @@ test('Publish is separate from Save Draft, requires a clean saved revision, and 
     await evaluate('document.querySelector(".top-save").click()');
     await waitFor('document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
     assert.equal(await evaluate('window.repo.pulls.length'), 0, 'Save Draft never opens a PR');
-    await evaluate('window.repo.protection={};document.querySelector(".publish-document").click()');
+    await evaluate('window.repo.allowSquashMerge=false;document.querySelector(".publish-document").click()');
     await waitFor('document.querySelector("dialog")?.open');await evaluate('document.querySelector(".confirm-publication").click()');
     await waitFor('document.querySelector(".publication-heading")?.textContent==="Needs attention"');
-    assert.match(await evaluate('document.querySelector(".publication-history").textContent'),/policy blocked/);
+    assert.match(await evaluate('document.querySelector(".publication-history").textContent'),/Publishing is unavailable/);
     assert.equal(await evaluate(`${title}.value`), 'Publication test');
     assert.equal(await evaluate('window.repo.pulls.length'), 0);
-    await evaluate('window.repo.protection=undefined;document.querySelector(".publish-document").click()');
+    await evaluate('window.repo.allowSquashMerge=true;document.querySelector(".publish-document").click()');
     await waitFor('document.querySelector("dialog")?.open');await evaluate('document.querySelector(".confirm-publication").click()');
     await waitFor('document.querySelector(".publication-status")?.dataset.state === "pr-open"');
     assert.equal(await evaluate('window.repo.pulls.length'), 1);

@@ -125,112 +125,30 @@ branch; GitHub adds them to the existing PR. You do not need a new PR for each f
 
 ## 5. Wait for checks and resolve problems
 
-Every PR into `main`, including ordinary content edits made through GitHub,
-must pass **`validate`** and **`cms-publication-scope`**. These PRs run the full
-browser regression suite as well as the site checks, rendering tests, and builds.
-Allow several minutes; queueing and repeated checks can take longer. See
-[Website tests and when to merge](TESTING_AND_MERGING.md) for the main test groups.
+Every PR into `main` must pass the **`build`** check, which usually takes about
+2 minutes. See [Website tests and when to merge](TESTING_AND_MERGING.md).
 
-- **Checks are running:** wait. A green result on an earlier commit does not
-  cover changes committed afterward.
-- **A check failed:** open **Details**, find the failed step, and read the error.
-  Fix the problem on your working branch, commit again, and wait for new results.
-  If you need help, send a maintainer the PR link and the error message.
-- **Your branch is behind main:** bring the latest `main` into your working
-  branch using one of the methods below, then wait for checks again. This can
-  happen even when another PR changed different files from yours.
+- **The check is running:** wait. Each new commit reruns it.
+- **The check failed:** open **Details**, find the failed step and read the
+  error. Fix the problem on your working branch and commit again. If you need
+  help, send a maintainer the PR link and the error message.
 - **There is a merge conflict:** another change overlaps yours. Ask a maintainer
-  for help if you are unfamiliar with resolving conflicts. Do not replace
-  someone else's work just to make the conflict disappear.
+  for help if you aren't familiar with resolving conflicts. Don't replace someone
+  else's work just to make the conflict go away.
 
-### Update your working branch from main
+Your branch doesn't need to be up to date with `main`. You only need to bring
+`main` into your branch to resolve a conflict. On the PR page, use **Update
+branch** or **Resolve conflicts**, or in GitHub Desktop choose **Branch → Update
+from main** and then **Push origin**.
 
-Use this when GitHub says your branch is out of date, or a check asks you to
-update the PR with current `main`. You are bringing `main` **into your working
-branch**. Your changes reach `main` only when you merge the completed PR later.
-The existing PR stays open and receives the branch update automatically.
+### Small changes directly on main
 
-Choose **one** of the following methods. Afterward, wait for `validate` and
-`cms-publication-scope` on the updated revision. Rerunning a check without
-updating the branch does not bring in the missing commits.
-
-#### On the GitHub website
-
-1. Open your existing PR and scroll to the merge area near the bottom.
-2. Click **Update branch** when available. If it offers a choice, choose
-   **Update with merge commit**.
-3. Confirm the update if prompted, then wait for the new checks to finish.
-
-This updates the branch on GitHub. If you also work locally, fetch and pull your
-working branch before making more local changes. If **Update branch** is not
-available, use GitHub Desktop or the commands below, or ask a maintainer for help.
-
-#### In GitHub Desktop
-
-1. Select the `geobtaa.github.io` repository. Commit any current work to your
-   working branch before switching branches; do not discard unsaved changes.
-2. Select **Current Branch → main**, click **Fetch origin**, and then
-   **Pull origin** if offered. This brings your local `main` up to date.
-3. Switch **Current Branch** back to your working branch, such as
-   `update/conference-registration`. Pull any updates to that branch if offered,
-   especially if you used GitHub's website to edit it.
-4. Choose **Branch → Update from main** (the update-from-default-branch option).
-   Alternatively, under **Current Branch**, choose **Choose a branch to merge
-   into your working branch**, select `main`, and confirm **Merge main into
-   your working branch**.
-5. If there are conflicts, resolve them with a maintainer's help before
-   completing the merge. Otherwise, click **Push origin** to send the updated
-   working branch to GitHub.
-6. Return to your existing PR and wait for its checks.
-
-Fetching alone does not merge `main` into your working branch. A local merge
-also needs **Push origin** before GitHub can check it. Use a normal merge here;
-**Squash and merge** is for accepting the completed PR into `main`, not for
-bringing `main` into your working branch.
-
-See GitHub's [Desktop branch-sync instructions](https://docs.github.com/en/desktop/working-with-your-remote-repository-on-github-or-github-enterprise/syncing-your-branch-in-github-desktop)
-for the merge controls and [Desktop keyboard shortcuts](https://docs.github.com/en/desktop/overview/github-desktop-keyboard-shortcuts)
-for the update-from-default-branch shortcut.
-
-#### Using Git in a terminal
-
-Run these commands from your local clone of `geobtaa.github.io`. First use
-`git status` and commit any unfinished work on your working branch. The example
-assumes your PR branch already exists locally and on `origin`; replace
-`update/conference-registration` everywhere with your own branch name.
-
-Run each command separately, and stop if one reports an error or conflict:
-
-```sh
-git switch update/conference-registration
-git fetch origin
-git merge --ff-only origin/update/conference-registration
-git merge origin/main
-git push origin update/conference-registration
-```
-
-`git fetch origin` downloads GitHub's latest branch information. The first merge
-picks up any updates made to your working branch on GitHub. The second merge
-brings the fetched `origin/main` into your working branch; it does not depend on
-whether your local `main` is current. The push updates your existing PR.
-
-If the first merge cannot fast-forward, your local and GitHub working branches
-have diverged; ask a maintainer to help combine them. If merging `origin/main`
-reports conflicts, resolve them before pushing. You can use `git merge --abort`
-to cancel an in-progress conflicted merge and ask for help. Do not use reset or
-force-push to bypass the problem.
-
-### Read-only editor content can still require a maintainer
-
-A traditional GitHub PR lets you propose source changes, but it does not bypass
-this repository's source policy. Changes to protected MDX, page imports,
-executable frontmatter, or custom layouts can be blocked by
-`cms-publication-scope`, even when you intend a legitimate update.
-
-If that happens, ask a maintainer to review the source change and determine
-whether a deliberate policy change is needed. Adding an approval, renaming the
-branch, or rerunning the same checks does not authorize otherwise blocked source.
-Do not disable the checks or push directly to `main`.
+Trusted editors who have been given permission can commit small, low-risk
+changes, such as a typo fix, directly to `main` from GitHub's web editor. There
+is no check before the commit. If the deployment fails, the live site stays on
+its last good version: revert the commit or fix it, then commit again. Use a
+pull request for anything larger, or anything that touches several pages or
+custom layouts.
 
 ## 6. Merge and check the website
 

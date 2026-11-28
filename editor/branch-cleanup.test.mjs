@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
-import { parse } from 'yaml';
 import { createDraftStore, prepareDraftImage } from './draftStorage.mjs';
 import { draftTestRepository } from './draftTestRepository.mjs';
 import { publicationTestClient } from './publicationTestHelpers.mjs';
@@ -242,13 +240,3 @@ test('unpublish cleanup preserves editorial work and permits later republishing'
   }
 });
 
-test('maintenance workflow uses trusted main and only manual runs with dry run by default', async () => {
-  const workflow = parse(await readFile(new URL('../.github/workflows/cms-branch-cleanup.yml', import.meta.url), 'utf8'));
-  assert.deepEqual(Object.keys(workflow.on), ['workflow_dispatch']);
-  assert.equal(workflow.on.workflow_dispatch.inputs.dry_run.default, true);
-  assert.equal(workflow.on.pull_request, undefined);
-  assert.equal(workflow.permissions.contents, 'write');
-  const checkout = workflow.jobs.cleanup.steps.find(step => step.uses?.startsWith('actions/checkout@'));
-  assert.equal(checkout.with.ref, 'main');
-  assert.equal(checkout.with['persist-credentials'], false);
-});

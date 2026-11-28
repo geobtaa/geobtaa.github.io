@@ -1,4 +1,6 @@
-name: Validate Astro site
+# Required check for pull requests to main: the site builds and editing
+# content is safe. Keep this fast (about 2 minutes); see AGENTS.md.
+name: Validate site
 
 on:
   pull_request:
@@ -7,103 +9,29 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
+
+concurrency:
+  group: validate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  publication-plan:
+  build:
     runs-on: ubuntu-latest
-    outputs:
-      kind: ${{ steps.plan.outputs.kind }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: ".node-version"
           cache: npm
       - run: npm ci
-      - id: plan
-        name: Classify with trusted base code only
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          if [ "$GITHUB_EVENT_NAME" != "pull_request" ] || [ ! -f scripts/check-cms-publication.mjs ]; then
-            # Bootstrap/manual runs never earn a browser skip.
-            echo "kind=full-suite" >> "$GITHUB_OUTPUT"
-          else
-            node scripts/check-cms-publication.mjs --github-output
-          fi
-
-  site-validation:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: ".node-version"
-          cache: npm
-      - run: npm ci
-      - run: npm run astro -- sync
       - run: npm run astro -- check
       - run: npm run test:config
       - run: npm run test:editor
-      - run: npm run build -- --timings
+      - run: npm run build
+      # Navigation tests read the built site, so they run after the build.
       - run: npm run test:navigation
-      - run: npm run test:editor:build
-
-  # Fixtures add temporary source pages: use a separate checkout while the real
-  # site builds, and require this result for CMS snapshots as well as source PRs.
-  render-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: ".node-version"
-          cache: npm
-      - run: npm ci
+      # Render tests add temporary fixture pages, so run them after the real build.
       - run: npm run test:editor:render
-
-  browser-tests:
-    needs: publication-plan
-    if: needs.publication-plan.result == 'success' && needs.publication-plan.outputs.kind != 'cms-snapshot'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: ".node-version"
-          cache: npm
-      - run: npm ci
-      - name: Require Chrome (never silently skip browser coverage)
-        run: test -x /usr/bin/google-chrome
-      - name: Full browser regressions (sequential)
-        env:
-          CHROME_BIN: /usr/bin/google-chrome
-        # Compatibility entry point runs the full editor/ suite. Switch this
-        # command after the renamed trusted validator reaches main.
-        run: node --test --test-concurrency=1 editor/*.browser.mjs
-
-  validate:
-    if: always()
-    needs: [publication-plan, site-validation, browser-tests, render-tests]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Fail closed on missing proof or incomplete validation
-        env:
-          KIND: ${{ needs.publication-plan.outputs.kind }}
-          PLAN_RESULT: ${{ needs.publication-plan.result }}
-          SITE_RESULT: ${{ needs.site-validation.result }}
-          BROWSER_RESULT: ${{ needs.browser-tests.result }}
-          RENDER_RESULT: ${{ needs.render-tests.result }}
-        run: |
-          test "$PLAN_RESULT" = "success" && test "$SITE_RESULT" = "success" && test "$RENDER_RESULT" = "success" || exit 1
-          case "$KIND" in
-            cms-snapshot) test "$BROWSER_RESULT" = "skipped" ;;
-            validated-source|full-suite) test "$BROWSER_RESULT" = "success" ;;
-            *) echo "Unknown publication classification; validation blocked."; exit 1 ;;
-          esac

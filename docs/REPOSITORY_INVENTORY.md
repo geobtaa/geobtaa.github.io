@@ -58,7 +58,7 @@ flowchart TD
   Navigation --> Store
   Store --> Drafts[GitHub document draft branches]
   Drafts --> Snapshots[Immutable publication snapshot PRs]
-  Snapshots --> Checks[validate and cms-publication-scope]
+  Snapshots --> Checks[Required build check]
   Checks --> Main
 ```
 
@@ -103,7 +103,7 @@ configuration. Live settings were not inspected for this inventory.
 | Public rendering of generated collection blocks | `src/components/editor-blocks/` |
 | Content types, metadata, serialization and validation | `editor/content*.mjs`, `page.mjs`, `pageMetadata.mjs`, `blog.mjs`, `programUpdates.mjs`, `validateDocument.mjs` |
 | GitHub storage, discovery, history and atomic creation | `editor/draftStorage.mjs`, `draftIdentity.mjs`, `draftCycles.mjs`, `contentDiscovery.mjs`, `gitComparison.mjs`, `blogStorage.mjs`, `articleCreation.mjs`, `imageAssets.mjs` |
-| Immutable publication, policy and deployment verification | `editor/publication*.mjs`, `pullRequestEligibility.mjs`, `sourcePullRequest.mjs`, `unpublishGate.mjs`, `websiteStatus.mjs` |
+| Immutable publication, policy and deployment verification | `editor/publication*.mjs`, `unpublishGate.mjs`, `websiteStatus.mjs` |
 | Local HTTP transport and token-based GitHub adapter | `editor/server.mjs`, `editor/github.mjs` |
 | Hosted HTTP transport, OAuth, encrypted sessions and GitHub adapter | `functions/api/[[path]].js` |
 
@@ -142,7 +142,7 @@ recovery records are operational state, not repository source clutter.
 
 | Category | Files or commands | Classification |
 | --- | --- | --- |
-| PR validation | `validate.yml`, `cms-publication-scope.yml`, `scripts/check-cms-publication.mjs` | Active. Eligibility runs trusted base code and controls whether a CMS snapshot may skip browser tests. |
+| PR validation | `validate.yml` (required `build`), `editor-tests.yml` (optional, CMS changes only) | Active. See [Website tests and when to merge](TESTING_AND_MERGING.md). |
 | Public deployment | `astro.yml`, `scripts/write-cms-deployment.mjs` | Active. Builds main, records rendered-document identities, rejects obsolete builds, and deploys Pages. |
 | Draft-aware link validation | `scripts/draft-link-warnings.mjs` | Active import from `astro.config.ts`; used with publication route rules. |
 | Gallery maintenance | `scripts/optimize-gallery.mjs`, `npm run optimize-gallery` | Documented utility using Sharp. |

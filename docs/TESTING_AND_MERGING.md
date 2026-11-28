@@ -1,90 +1,53 @@
 # Website tests and when to merge
 
-Every pull request to `main`, including a text-only content change, goes through
-automated GitHub checks before it can merge. Wait for both required checks,
-**`validate`** and **`cms-publication-scope`**, to pass for the current version of
-the pull request. After merging, wait for a separate deployment before expecting
-the change on the public website.
+Pull requests into `main` must pass one automated check, **`build`**, before
+they can merge. It usually takes about 2 minutes. It confirms that the website
+still builds and that the editor's content handling still works. After merging,
+the public website updates once **Deploy Astro site to Pages** finishes.
 
 For a short explanation to other editors:
 
-> After you submit content, GitHub checks that the change follows the publishing
-> rules and that the website still builds and works. Wait for `validate` and
-> `cms-publication-scope` to pass before merging. After the merge, GitHub needs
-> additional time to build and deploy the public website.
+> After you submit a change, GitHub checks that the website still builds. When
+> the `build` check is green, the change can merge. The live site updates a few
+> minutes after the merge.
 
 ## When content editors need to wait
 
 | Action | What to wait for |
 | --- | --- |
-| Edit or preview content in the CMS | Review the text and appearance yourself. There is no pull request validation to wait for yet. |
-| Save Draft | Wait for the editor to confirm the save. This preserves working content without publishing it or running the pull request checks. |
-| Publish or Unpublish through the CMS | Wait for GitHub to validate the publication request. If you authorized automatic merging, GitHub merges it when the required conditions pass. If you chose manual merging, wait for both required checks before merging in GitHub. |
-| Open a content pull request directly in GitHub | Wait for `validate` and `cms-publication-scope` before merging, even for a spelling correction or image change. |
-| Add another commit to an open pull request | Wait for checks on the updated version. A green result on the earlier version does not validate the new commit. |
-| Complete a merge | Wait for **Deploy Astro site to Pages** and confirmation that the page is online. A successful merge alone does not mean the public website has updated. |
+| Edit or preview content in the CMS | Nothing. Review the text and appearance yourself. |
+| Save Draft | The editor's save confirmation. Drafts never change the live site. |
+| Publish or Unpublish through the CMS | The CMS status. GitHub runs `build` and merges automatically when it passes. |
+| Open a pull request in GitHub | The `build` check. Then merge. |
+| Commit directly to `main` (trusted editors only) | Nothing before committing. Check **Actions → Deploy Astro site to Pages** afterward. |
+| After any merge or direct commit | **Deploy Astro site to Pages**, then review the public page. |
 
-If `main` changes while a pull request is waiting, GitHub can require the branch
-to be brought up to date and checked again. Follow the pull request's merge
-requirements; do not bypass checks to shorten the wait.
+Your branch doesn't need to be up to date with `main` to merge. GitHub stops you
+only if there is a real merge conflict.
 
-## Main checks and test groups
+## What the checks run
 
-The **Validate Astro site** workflow runs the validation groups below;
-**CMS publication scope** runs independently. Some are tests; others are build
-or policy checks that also have to succeed.
-
-| Check or group | What it checks | When it runs before merging |
+| Workflow | What it checks | Required? |
 | --- | --- | --- |
-| Publication classification (`publication-plan`) | Determines whether the change is a verified CMS publication snapshot or an ordinary source pull request. Branch names and labels alone cannot earn a browser-test skip. | Every pull request to `main`. |
-| Source and configuration (`site-validation`) | Astro source/type checks and the fullview configuration regression test. Helps catch invalid page data, code, and configuration. | Every pull request to `main`. |
-| Editor regression tests (`site-validation`) | Draft saves, concurrent edits, recovery, images, content preservation, publication and unpublishing, authentication, API behavior, and cleanup safeguards. Uses simulated GitHub operations rather than publishing real content. | Every pull request to `main`, including content-only changes. |
-| Site and editor builds (`site-validation`) | Builds the public website, validates internal links, checks built navigation, and verifies that the separate editor build has its required files and starts correctly in a browser. | Every pull request to `main`. |
-| Rendering and unpublishing (`render-tests`) | Builds temporary example pages to check supported cards, buttons, older layouts, and safe links. Checks that unpublished pages stay out of the built site and that affected links are reported. | Every pull request to `main`. |
-| Full browser regressions (`browser-tests`) | Exercises editing, saving, previews, blocks, images, recovery, publication status, navigation, and related filtering behavior in Chrome. | Ordinary source pull requests. Skipped only for independently verified CMS snapshots. |
-| Final validation result (`validate`) | Confirms that all required validation jobs succeeded and that any browser-suite skip was permitted. | Every pull request to `main`. This is one of the two required merge checks. |
-| Publication scope (`cms-publication-scope`) | Independently checks that a CMS snapshot matches its saved publication records and allowed content/assets. For ordinary source pull requests, checks the source-change policy, including protected content and routes. | Every pull request to `main`. This is the other required merge check. |
+| **Validate site** (`build`) | Astro source checks, configuration and navigation tests, editor unit tests (content parsing, saving, publishing logic), a full site build with link validation, and render tests for CMS components. | Yes, on every pull request. |
+| **Editor tests** (`editor`) | Builds the separate CMS application and runs the Chrome browser tests. | No. Runs only when CMS code changes, or when started by hand from the Actions tab. |
+| **Deploy Astro site to Pages** | Builds and deploys `main`. | Runs after every change to `main`. |
 
-A skipped **`browser-tests`** job can be normal for a verified CMS snapshot.
-That snapshot still runs the editor regression suite, rendering tests, source
-checks, builds, and the browser check of the built editor. Look for the final
-**`validate`** result rather than assuming that an individual skipped job means
-the request is ready.
+If a build fails on `main` (for example after a direct commit), the live site
+stays on its last good version. Fix or revert the commit and the next deployment
+replaces it.
 
-## Reading the results in GitHub
+## When a check fails
 
-1. Open the pull request and find its checks near the merge controls. Expand
-   **Show all checks** if needed.
-2. Wait while the required checks are queued or running. Jobs run in parallel,
-   so some can finish while others are still working.
-3. If a required check fails, open **Details** to find the failed job and step.
-   Fix the reported problem or send the pull request link and error message to
-   a maintainer. Repeating the same submission does not fix a content or policy
-   error.
-4. Merge when both required checks pass and GitHub permits merging, or allow
-   the automatic merge you already authorized to complete.
-5. After the merge, follow **Actions → Deploy Astro site to Pages**. In the CMS,
-   wait for the publication status to confirm the page is online, then review
-   the public page.
+1. Open the pull request, find the failed check and choose **Details**.
+2. Read the failed step's error. Fix the problem on the same branch and commit
+   again. The check reruns automatically.
+3. If you're stuck, send a maintainer the pull request link and the error message.
 
-Allow several minutes for validation and additional time for deployment. There
-is no fixed completion time: GitHub queueing, the size of the build, browser
-tests, and checks repeated after an update can extend the wait. Automated tests
-do not replace reviewing the accuracy of the writing and the finished page.
+**Clean up completed CMS branches** is manual maintenance, not a merge check. See
+[cleanup operations](cms-editor/deployment.md#manual-branch-cleanup).
 
-## Other tests and maintenance jobs
-
-The repository also has focused tests for features such as the news archive and
-conference editing. Not every test file is a separate required GitHub job. The
-[developer validation reference](cms-editor/validation.md#command-reference)
-lists the main local commands and their prerequisites.
-
-**Clean up completed CMS branches** is manual maintenance, not a pre-merge
-check. It removes eligible completed CMS branch chains after a recovery window
-and verification of the live page. Content editors do not need to run it or wait
-for it before merging. See [cleanup operations](cms-editor/deployment.md#manual-branch-cleanup).
-
-The workflow definitions are the source for the jobs described here:
+The workflow definitions are the source of truth:
 [validation](../.github/workflows/validate.yml),
-[publication scope](../.github/workflows/cms-publication-scope.yml), and
+[editor tests](../.github/workflows/editor-tests.yml) and
 [deployment](../.github/workflows/astro.yml).
