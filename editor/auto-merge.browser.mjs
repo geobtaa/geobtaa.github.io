@@ -1,3 +1,4 @@
+import { namedLink } from './browserSelectors.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chrome, withEditorBrowser } from './browserHarness.mjs';
@@ -144,7 +145,7 @@ test('a newly merged request never inherits deployment confirmation from a previ
   assert.equal(await evaluate('document.querySelector(".publication-history")?.textContent.includes("website update was verified") || false'),false,'old deployment evidence is cleared before the new read completes');
   assert.match(await evaluate('document.querySelector(".publication-notice").textContent'),/automatically/);
   await evaluate('window.finish(window.next)');
-  await waitFor('document.querySelector(".publication-status a").href.endsWith("/41")');
+  await waitFor(`${namedLink('Publication request #41 on GitHub', 'document.querySelector(".publication-status")')}?.href.endsWith("/41")`);
   assert.equal(await evaluate('document.querySelector(".publication-history")?.textContent.includes("website update was verified") || false'),false);
  });
 });

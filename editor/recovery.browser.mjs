@@ -1,3 +1,4 @@
+import { namedLink } from './browserSelectors.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { answerLeaveDialog, chrome, withEditorBrowser } from './browserHarness.mjs';
@@ -307,7 +308,7 @@ test('Recovery options is unobtrusive, links to help, and restores a downloaded 
   await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'});
   await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
   await waitFor('document.querySelector(".recovery-file-options").open');
-  assert.equal(await evaluate('document.querySelector(".recovery-file-panel > a").href'),new URL('/editor/help/#troubleshooting-and-common-errors', await evaluate('location.origin')).href);
+  assert.equal(await evaluate(`${namedLink('Troubleshooting guide (opens in a new tab)', 'document.querySelector(".recovery-file-panel")')}.href`),new URL('/editor/help/#troubleshooting-and-common-errors', await evaluate('location.origin')).href);
   for(const width of [1280,390,320]){
    await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<500});
    assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);

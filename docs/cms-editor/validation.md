@@ -109,6 +109,25 @@ Use `npm run test:editor:render` for public rendering/publication changes,
 `npm run test:editor:build` for editor packaging. Targeted checks shorten the
 feedback loop but do not replace pre-release validation or required CI checks.
 
+### Browser control selectors
+
+Use the helpers in `editor/browserSelectors.mjs` for links, buttons, and form
+fields that have a particular purpose. `namedLink` and `namedButton` select by
+accessible name; `namedField` uses the field label, ignoring the editor's
+Required marker and URL hint text. Pass the containing dialog, form, or panel
+when the same name occurs elsewhere. Ambiguous matches fail rather than
+silently choosing the first control.
+
+For example, a publication test should find **Publication request #12 on
+GitHub**, rather than the first link in Publication details. A Link Card test
+should find the **URL** field, rather than the second input. The helpers return
+expressions for the browser harness's `evaluate` and `waitFor` methods.
+
+Keep positional assertions when order is the behavior being checked, such as
+moving cards or preserving block order. Run the affected browser files while
+editing, then the complete `npm run test:editor:browser` suite before handing
+off a change that affects shared editor controls.
+
 ### Full pre-release validation
 
 Run the following sequentially in one checkout, stopping on unexpected failures:

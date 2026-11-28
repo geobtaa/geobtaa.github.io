@@ -4,7 +4,7 @@ Use this workflow when a page or section cannot be changed in the
 [custom editor](https://gin-editor.pages.dev), such as a custom layout,
 read-only component, navigation configuration, or a data file. These
 instructions use the GitHub website; you do not need to install Git or use a
-terminal.
+terminal. The branch-update section also includes GitHub Desktop and Git commands.
 
 Changes to this repository now go through a branch and pull request instead of
 being pushed directly to `main`. This applies even to small corrections.
@@ -66,7 +66,10 @@ maintainer to identify the correct file if needed; see also
 ## 2. Create a branch from main
 
 Create the branch **before** editing, so you can keep several related file
-changes together.
+changes together. Start each new PR from the latest `main`, rather than reusing
+a branch whose previous PR has already merged. Merging a PR adds a new commit to
+`main`, even if nobody edits another file afterward. The old working branch does
+not automatically receive that commit.
 
 1. In the repository's **Code** tab, open the branch selector and choose
    **View all branches**.
@@ -133,13 +136,89 @@ Allow several minutes; queueing and repeated checks can take longer. See
 - **A check failed:** open **Details**, find the failed step, and read the error.
   Fix the problem on your working branch, commit again, and wait for new results.
   If you need help, send a maintainer the PR link and the error message.
-- **Your branch is behind main:** this repository requires current-main ancestry.
-  Use **Update branch** when GitHub offers it, then wait for checks again. If that
-  option is unavailable or you are unsure what to do, ask a maintainer to help
-  bring `main` into your branch.
+- **Your branch is behind main:** bring the latest `main` into your working
+  branch using one of the methods below, then wait for checks again. This can
+  happen even when another PR changed different files from yours.
 - **There is a merge conflict:** another change overlaps yours. Ask a maintainer
   for help if you are unfamiliar with resolving conflicts. Do not replace
   someone else's work just to make the conflict disappear.
+
+### Update your working branch from main
+
+Use this when GitHub says your branch is out of date, or a check asks you to
+update the PR with current `main`. You are bringing `main` **into your working
+branch**. Your changes reach `main` only when you merge the completed PR later.
+The existing PR stays open and receives the branch update automatically.
+
+Choose **one** of the following methods. Afterward, wait for `validate` and
+`cms-publication-scope` on the updated revision. Rerunning a check without
+updating the branch does not bring in the missing commits.
+
+#### On the GitHub website
+
+1. Open your existing PR and scroll to the merge area near the bottom.
+2. Click **Update branch** when available. If it offers a choice, choose
+   **Update with merge commit**.
+3. Confirm the update if prompted, then wait for the new checks to finish.
+
+This updates the branch on GitHub. If you also work locally, fetch and pull your
+working branch before making more local changes. If **Update branch** is not
+available, use GitHub Desktop or the commands below, or ask a maintainer for help.
+
+#### In GitHub Desktop
+
+1. Select the `geobtaa.github.io` repository. Commit any current work to your
+   working branch before switching branches; do not discard unsaved changes.
+2. Select **Current Branch → main**, click **Fetch origin**, and then
+   **Pull origin** if offered. This brings your local `main` up to date.
+3. Switch **Current Branch** back to your working branch, such as
+   `update/conference-registration`. Pull any updates to that branch if offered,
+   especially if you used GitHub's website to edit it.
+4. Choose **Branch → Update from main** (the update-from-default-branch option).
+   Alternatively, under **Current Branch**, choose **Choose a branch to merge
+   into your working branch**, select `main`, and confirm **Merge main into
+   your working branch**.
+5. If there are conflicts, resolve them with a maintainer's help before
+   completing the merge. Otherwise, click **Push origin** to send the updated
+   working branch to GitHub.
+6. Return to your existing PR and wait for its checks.
+
+Fetching alone does not merge `main` into your working branch. A local merge
+also needs **Push origin** before GitHub can check it. Use a normal merge here;
+**Squash and merge** is for accepting the completed PR into `main`, not for
+bringing `main` into your working branch.
+
+See GitHub's [Desktop branch-sync instructions](https://docs.github.com/en/desktop/working-with-your-remote-repository-on-github-or-github-enterprise/syncing-your-branch-in-github-desktop)
+for the merge controls and [Desktop keyboard shortcuts](https://docs.github.com/en/desktop/overview/github-desktop-keyboard-shortcuts)
+for the update-from-default-branch shortcut.
+
+#### Using Git in a terminal
+
+Run these commands from your local clone of `geobtaa.github.io`. First use
+`git status` and commit any unfinished work on your working branch. The example
+assumes your PR branch already exists locally and on `origin`; replace
+`update/conference-registration` everywhere with your own branch name.
+
+Run each command separately, and stop if one reports an error or conflict:
+
+```sh
+git switch update/conference-registration
+git fetch origin
+git merge --ff-only origin/update/conference-registration
+git merge origin/main
+git push origin update/conference-registration
+```
+
+`git fetch origin` downloads GitHub's latest branch information. The first merge
+picks up any updates made to your working branch on GitHub. The second merge
+brings the fetched `origin/main` into your working branch; it does not depend on
+whether your local `main` is current. The push updates your existing PR.
+
+If the first merge cannot fast-forward, your local and GitHub working branches
+have diverged; ask a maintainer to help combine them. If merging `origin/main`
+reports conflicts, resolve them before pushing. You can use `git merge --abort`
+to cancel an in-progress conflicted merge and ask for help. Do not use reset or
+force-push to bypass the problem.
 
 ### Read-only editor content can still require a maintainer
 

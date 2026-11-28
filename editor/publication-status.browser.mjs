@@ -1,3 +1,4 @@
+import { namedButton } from './browserSelectors.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chrome, withEditorBrowser } from './browserHarness.mjs';
@@ -29,7 +30,7 @@ createRoot(document.getElementById('root')).render(React.createElement(ProjectEd
 const options = { skip: chrome ? false : 'Chrome/Chromium is required.', timeout: 45000 };
 const title = 'document.querySelector(".editor-fields input[required]")';
 const heading = 'document.querySelector(".publication-heading")?.textContent';
-const refresh = `document.querySelector('.publication-history button').click()`;
+const refresh = `${namedButton('Refresh status', 'document.querySelector(".publication-history")')}.click()`;
 const setup = value => fixture.replace("createRoot(document.getElementById('root'))", `window.setStatus(${value});createRoot(document.getElementById('root'))`);
 test('compact unified status distinguishes drafts and live versions, with secondary technical controls', options, async () => {
  await withEditorBrowser(setup("{state:'none',mainDraft:false,unpublishEnabled:true,deployment:{state:'unknown'},website:{publication:'published',lastPublishedUpdate:'2026-11-20T14:30:00.000Z'}}"),async({evaluate,waitFor,send})=>{

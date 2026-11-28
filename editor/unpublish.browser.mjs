@@ -1,3 +1,4 @@
+import { namedLink } from './browserSelectors.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chrome, withEditorBrowser } from './browserHarness.mjs';
@@ -50,7 +51,7 @@ test('Unpublish confirms only main visibility, preserves working content, and ne
   await waitFor('document.querySelector(".publication-notice").textContent.includes("temporarily unavailable")');
   assert.equal(await evaluate('document.querySelector(".publication-heading").textContent'),'Unpublishing…');
   assert.equal(await evaluate('document.querySelector(".publish-document").disabled'),true);
-  assert.equal(await evaluate('document.querySelector(".publication-status a").href'),'https://github.com/geobtaa/geobtaa.github.io/pull/12');
+  assert.equal(await evaluate(`${namedLink('Publication request #12 on GitHub', 'document.querySelector(".publication-status")')}.href`),'https://github.com/geobtaa/geobtaa.github.io/pull/12');
   await evaluate('window.failRequestStatus=false');
   await evaluate(`window.unpublishState={...window.unpublishState,state:'merged',deployment:{state:'failed'}};${button('Refresh status')}.click()`);
   await waitFor('document.querySelector(".publication-heading").textContent==="Needs attention"');

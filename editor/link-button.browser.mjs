@@ -1,3 +1,4 @@
+import { namedField } from './browserSelectors.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chrome, withEditorBrowser, openNewBlockMenu } from './browserHarness.mjs';
@@ -44,25 +45,25 @@ test('LinkButton inserts, edits without cursor jumps, and saves/reopens with pro
     await waitFor('!!document.querySelector("#link-button-dialog-title")');
     await click('Insert Link Button', 'document.querySelector(".link-card-dialog")');
     await waitFor('document.querySelector(".link-card-dialog [role=alert]")?.textContent.includes("button text")');
-    await fill('document.querySelectorAll(".link-card-dialog input")[0]', 'Canceled');
+    await fill(namedField('Button text', 'document.querySelector(".link-card-dialog")'), 'Canceled');
     await click('Cancel', 'document.querySelector(".link-card-dialog")');
     await waitFor('!document.querySelector(".link-card-dialog")');
     assert.equal(await evaluate('document.querySelectorAll(".structured-link-button").length'), 0);
     await click('Link Button');
     await waitFor('!!document.querySelector(".link-card-dialog input")');
-    await fill('document.querySelectorAll(".link-card-dialog input")[0]', 'Visit the catalog');
-    await fill('document.querySelectorAll(".link-card-dialog input")[1]', '/catalog/');
+    await fill(namedField('Button text', 'document.querySelector(".link-card-dialog")'), 'Visit the catalog');
+    await fill(namedField('URL', 'document.querySelector(".link-card-dialog")'), '/catalog/');
     await evaluate('const select = document.querySelector(".link-card-dialog select"); select.value = "secondary"; select.dispatchEvent(new Event("change", { bubbles: true }))');
     await click('Insert Link Button', 'document.querySelector(".link-card-dialog")');
     await waitFor('!!document.querySelector(".structured-link-button input") && !document.querySelector(".link-card-dialog")');
     assert.equal(await evaluate('document.querySelector(".structured-link-button select").value'), 'secondary');
-    const field = 'document.querySelector(".structured-link-button input")';
+    const field = namedField('Button text', 'document.querySelector(".structured-link-button")');
     await evaluate(`${field}.focus(); ${field}.select()`);
     await arrow('ArrowLeft', 37); await arrow('ArrowRight', 39); await arrow('ArrowRight', 39);
     for (const text of 'xyz') await send('Input.insertText', { text });
     assert.equal(await evaluate(`${field}.value`), 'Vixyzsit the catalog');
     assert.equal(await evaluate(`${field}.selectionStart`), 5);
-    await fill('document.querySelectorAll(".structured-link-button input")[1]', 'https://example.com/maps');
+    await fill(namedField('URL', 'document.querySelector(".structured-link-button")'), 'https://example.com/maps');
     await evaluate('const appearance = document.querySelector(".structured-link-button select"); appearance.value = "minimal"; appearance.dispatchEvent(new Event("change", { bubbles: true }))');
     await waitFor('!!document.querySelector(".link-button-preview.minimal")');
     await click('Save Draft', 'document.querySelector(".editor-navigation")');
@@ -76,7 +77,7 @@ test('LinkButton inserts, edits without cursor jumps, and saves/reopens with pro
     await waitFor('!!document.querySelector(".project-list button")');
     await evaluate('document.querySelector(".project-list button").click()');
     await waitFor('document.querySelector(".structured-link-button input")?.value === "Vixyzsit the catalog"');
-    assert.equal(await evaluate('document.querySelectorAll(".structured-link-button input")[1].value'), 'https://example.com/maps');
+    assert.equal(await evaluate(`${namedField('URL', 'document.querySelector(".structured-link-button")')}.value`), 'https://example.com/maps');
     assert.equal(await evaluate('document.querySelector(".structured-link-button select").value'), 'minimal');
     await evaluate('document.querySelector(".editor-fields input[required]").focus()');
     await send('Input.insertText', {text: 'Updated '});
@@ -100,8 +101,8 @@ for (const first of ['Link Card', 'Link Button']) {
       const insert = async (name) => {
         await click(`${name}`);
         await waitFor('!!document.querySelector(".link-card-dialog input")');
-        for (const [index, value] of [[0, `${name} title`], [1, '/catalog/']]) {
-          await evaluate(`document.querySelectorAll('.link-card-dialog input')[${index}].focus()`);
+        for (const [label, value] of [[name === 'Link Button' ? 'Button text' : 'Title', `${name} title`], ['URL', '/catalog/']]) {
+          await evaluate(`${namedField(label, 'document.querySelector(".link-card-dialog")')}.focus()`);
           await send('Input.insertText', { text: value });
         }
         await click(`Insert ${name}`, 'document.querySelector(".link-card-dialog")');
@@ -170,7 +171,7 @@ test('bare website addresses work for links, cards, and buttons while existing a
     assert.deepEqual(await evaluate('[...document.querySelectorAll(".link-address-field input")].map(input => input.value)'), ['legacy.example.com', 'legacy.example.org']);
     // Focusing and leaving an existing address is not an edit.
     await evaluate('document.querySelector(".link-address-field input").focus(); document.querySelector(".link-address-field input").blur()');
-    await fill('document.querySelector(".structured-link-card input")', 'Legacy title revised');
+    await fill(namedField('Title', 'document.querySelector(".structured-link-card:not(.structured-link-button)")'), 'Legacy title revised');
     await evaluate(`(() => {
       window.prompt = () => 'docs.example.net/help';
       const paragraph = document.querySelector('.rich-editor .tiptap p');
@@ -184,14 +185,14 @@ test('bare website addresses work for links, cards, and buttons while existing a
     for (const [name, address] of [['Link Card', 'example.com/maps'], ['Link Button', 'example.org/contact']]) {
       await click(`${name}`);
       await waitFor('!!document.querySelector(".link-card-dialog input")');
-      await fill('document.querySelectorAll(".link-card-dialog input")[0]', `New ${name}`);
-      await fill('document.querySelectorAll(".link-card-dialog input")[1]', address);
+      await fill(namedField(name === 'Link Button' ? 'Button text' : 'Title', 'document.querySelector(".link-card-dialog")'), `New ${name}`);
+      await fill(namedField('URL', 'document.querySelector(".link-card-dialog")'), address);
       await click(`Insert ${name}`, 'document.querySelector(".link-card-dialog")');
       await waitFor('!document.querySelector(".link-card-dialog")');
     }
     await waitFor('document.querySelectorAll(".link-address-field input").length === 4');
-    const newCard = `document.querySelectorAll('.structured-link-card:not(.structured-link-button) .link-address-field input')[0]`;
-    const newButton = `document.querySelectorAll('.structured-link-button .link-address-field input')[0]`;
+    const newCard = namedField('URL', `[...document.querySelectorAll('.structured-link-card:not(.structured-link-button)')].find(block => ${namedField('Title', 'block')}.value === 'New Link Card')`);
+    const newButton = namedField('URL', `[...document.querySelectorAll('.structured-link-button')].find(block => ${namedField('Button text', 'block')}.value === 'New Link Button')`);
     assert.equal(await evaluate(`${newCard}.value`), 'https://example.com/maps');
     assert.equal(await evaluate(`${newButton}.value`), 'https://example.org/contact');
     await fill(newCard, '/guides/help/');
