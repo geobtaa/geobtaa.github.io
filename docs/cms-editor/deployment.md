@@ -59,62 +59,26 @@ The local Node gateway is separate: `npm run editor` uses `GITHUB_TOKEN` and opt
 
 ## Release and rollback checks
 
-The legacy compatibility release changes both the browser editor and shared
-validation. Merge the complete reviewed release into `main` before deploying an
-editor version that creates protected-block removal records. Subsequent CMS
-publication checks execute trusted main code and must recognize those records.
-This is an ordinary source PR: it requires the full browser suite and gains no
-CMS snapshot skip. No workflow, OAuth scope, environment flag, or branch-protection
-change is needed for the compatibility/removal feature.
+1. Review the PR from current `main`. Leave test content and uploaded test images out of it.
+2. In the Cloudflare dashboard, check the **gin-editor** project's production branch and build settings. Keep automatic preview builds off, or exclude `cms/drafts/*` from them. CMS commits start with `[CF-Pages-Skip]` so they don't trigger editor builds.
+3. Keep the OAuth callback, credentials, repository identity and recovery workspace unchanged when deploying a new editor version.
+4. After deploying, check: sign-in, opening a page, Save Draft and reopen, image upload, browser recovery, and one Publish of a test page through to the live site.
 
-Qualify this release with an existing disposable MDX page: inspect Page code imports,
-edit a supported legacy block, create replacement content, remove an eligible
-opaque block, undo it, then remove/save/reopen it. Confirm setup and retained
-source stay exact, then verify publication through the normal checks. Local
-mock tests do not establish that hosted qualification.
+Rollback is redeploying the previous editor version in Cloudflare. Don't delete draft branches as part of a rollback: they hold editors' saved work.
 
-1. Review the source PR from current main. Exclude staging saves, test content, and uploaded test assets. Required trusted validation must support the draft and publication protocol before deployed code uses it.
-2. Confirm dashboard settings against the intended project and exact source revision. Keep automatic previews disabled. Exclude `cms/drafts/*`, `cms/publish/*`, and `cms/publication-state/*` from automatic builds in any project that permits previews. Retain `[CF-Pages-Skip]` commit markers; do not suppress real main content builds with broad watch-path exclusions.
-3. Preserve canonical origin, callback, credentials, repository identity, recovery workspace, and legacy staging configuration during cutover. Pause edits and preserve browser backups when changing application versions. Keep publishing disabled during replacement/read-only checks until the designated test is approved.
-4. Verify the served revision, root page, legacy redirects, 404 behavior, same-origin API, OAuth, unauthorized-host rejection, Save Draft/reopen, image reads/uploads, and browser recovery. Inspect any host rules previously restricted to `/editor/` and ensure equivalent coverage at `/`.
-5. Verify no draft/snapshot/coordinator build starts, while normal main updates still build. Complete the runtime and intended-account tests in [validation](validation.md) before widening use.
-6. Confirm the public site and older staging project remain operational. GitHub Pages deploys only main, serializes deployments, and rejects an obsolete build before deploying. The deployment marker supports diagnosis; the editor keeps request state separate and confirms deployment only through matching marker and Pages evidence.
+## Enable auto-merge publishing
 
-Rollback restores gin-editor's previous deployment and its matching build command/output settings. Do not reset content branches, rotate OAuth credentials, or delete drafts as an application rollback. Disabling PR creation does not close an existing PR or undo a merge; inspect outstanding requests separately.
+1. In the GitHub repository, open **Settings → General → Pull Requests**. Turn on **Allow auto-merge**, **Allow squash merging** and **Automatically delete head branches**. The CMS refuses to publish if any of these is off.
+2. In **Settings → Branches**, protect `main` with the required **`build`** check (see [validation](validation.md#required-publication-checks)).
+3. In the **gin-editor** Cloudflare project, set `CMS_PUBLISH_ENABLED=true` and `CMS_AUTO_MERGE_ENABLED=true`. To allow unpublishing, also set `CMS_UNPUBLISH_ENABLED=true`; `editor/publication-capabilities.json` on `main` must list `unpublish`.
+4. Test with a disposable page: Save Draft, Publish, and confirm GitHub merges the PR, deletes the `cms/drafts/...` branch, and the page goes live. Then Unpublish it the same way.
 
-An older validator cannot publish drafts that intentionally removed protected
-content. Retain those drafts and their commit metadata during rollback; use a
-matching reviewed validator/editor release before resuming publication. Do not
-drop removal records or weaken preservation checks to force a publication.
+To pause publishing, set the flags to `false`. That doesn't cancel a request already waiting to merge: cancel it from the page's publication details first.
 
-These are maintenance requirements, not a record of current live dashboard state. Verify actual deployed settings and platform limits at the time of release.
+## Branch cleanup
 
-## Enable and qualify native auto-merge
+No cleanup workflow is needed. GitHub deletes each page's working branch when its PR merges. Branches that remain are pages with unpublished saved work.
 
-Keep `CMS_AUTO_MERGE_ENABLED` unset or false until the reviewed backend, progress UI, tests and documentation are on main and the intended editor release has been deployed. These are two reviewable implementation stages: guarded authorization/cancellation and API tests first; editor/Library progress, confirmation and browser tests second. The immutable snapshot/coordinator format and trusted required checks do not change. Do not enable only the backend for editors.
+A branch can be deleted by hand from the repository's **Branches** page when a draft is abandoned, or when its page was changed on the website and the editor says the draft can no longer be saved. Ask the editor to download a backup of their edits first.
 
-1. In the GitHub repository, open **Settings → General → Pull Requests**. Enable **Allow auto-merge** and ensure **Allow squash merging** is enabled. Leave **Automatically delete head branches** off so CMS snapshots remain available until verified maintenance cleanup; automatic authorization rejects that setting when it is enabled or cannot be verified. See [GitHub's auto-merge setting instructions](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-auto-merge-for-pull-requests-in-your-repository).
-2. In **Settings → Branches**, protect `main` with a required **`build`** check. Don't require branches to be up to date. Keep force pushes and deletion disabled. Trusted maintainers can be added to the pull request bypass list for direct commits. The CMS doesn't verify these settings.
-3. In the production **gin-editor** Cloudflare Pages project, set `CMS_AUTO_MERGE_ENABLED=true` alongside `CMS_PUBLISH_ENABLED=true`. Retain `CMS_UNPUBLISH_ENABLED=true` and the trusted main capability if automatic unpublishing is to be tested. Apply runtime variable changes using that project's normal release process. Do not add an Actions merge token or broaden OAuth scope; authorization uses the signed-in editor's existing server-held token.
-4. Sign in as an intended editor, including a non-administrator account if it will be supported. Use a designated disposable CMS test document. Save/reopen it, then choose **Publish**, check the saved version in the confirmation, and confirm **Publish**. Confirm the CMS reports authorization waiting for checks, the PR passes both required checks, GitHub squash-merges it, and the normal main push triggers **Deploy Astro site to Pages**. The test is successful only when the CMS verifies the website update and the public page contains the selected content. No GitHub merge click should be needed.
-5. Submit another test update and cancel automatic publication while checks are pending. Confirm cancellation in the CMS and confirm the request remains open for manual review. A merge may win the race; in that case the CMS must report merged/pending deployment, never successful cancellation.
-6. Submit two different test documents close together. After the first merge, the second should show that the website changed and offer **Update and publish**. Opening that action must not create or authorize a replacement yet. Review the saved version, confirm **Publish**, and verify that only then is the replacement created and authorized. Verify both deployed contents.
-7. Qualify the retained administrative manual API separately: read-only prepare, then ordinary authenticated snapshot submission without auto-merge authorization. It must not enable auto-merge; normal editors have no manual submission controls. For the disposable published test page, confirm **Unpublish** separately, verify the CMS eventually says Unpublished, and confirm the page is absent from the public build while saved editorial work remains available. Republish through Publish.
-8. Check document and Library progress, a failed/blocked request, sign-in expiration, unavailable deployment evidence and subsequent Check again recovery. Record the tested editor account, request/run URLs, source revision and verified outcome with the release.
-
-Turning the runtime flag or repository auto-merge setting off is not a substitute for cancelling outstanding authorized requests. Inspect and cancel each pending request first; the CMS cancellation route intentionally remains available when creation/authorization flags are off. A completed merge cannot be cancelled or rolled back by that action.
-
-## Manual branch cleanup
-
-**Clean up completed CMS branches** runs only when manually triggered; it has no cron schedule. When run with **dry_run** unchecked, it removes each eligible page's full `cms/drafts/*`, `cms/publication-state/*`, and `cms/publish/*` chain plus its publication-lock tags. Eligibility requires a verified live deployment, merged and closed publication history, at least 24 hours since every merge, no newer saved edits, and no uploads that exist only in the draft. An active page's older branches remain until the whole chain can be removed safely.
-
-In **Actions → Clean up completed CMS branches → Run workflow**, choose main. Leave **dry_run** checked to inspect eligibility; uncheck it to apply the same verified cleanup immediately. The workflow summary gives page and error counts; step logs list each page's result, retained-state reason, and eligible/deleted reference names. Per-page errors stop work on that page, allow other pages to be checked, and mark the run failed for inspection. A lost deletion response is confirmed by reading the references back; unavailable readback is reported as an error. An interrupted deletion is safe to rerun: all reference deletions for a page are atomic, with expected OIDs checked by GitHub's [updateRefs API](https://docs.github.com/en/graphql/reference/git#updaterefs).
-
-The workflow uses the repository's built-in `GITHUB_TOKEN` with contents write, pull-request read, Actions read, and deployments read permissions. It has no PR trigger, checks out main with persisted credentials disabled, and never merges or modifies main. It preserves files, published images, PR records, and route reservations. GitHub's automatic head-branch deletion must remain off.
-
-`GITHUB_TOKEN` is an installation token, so cleanup does not require the user-specific `permissions.push` field in the repository response. GitHub enforces the token's write permission on the atomic deletion mutation. Requiring that user field previously caused eligible pages to fail with “Repository write permission could not be verified” before any deletion was attempted.
-
-Chains over 100 reference updates, missing/corrupt evidence, unpublished uploads, and orphaned branches require separate inspection; cleanup logs explain why a discovered page was retained. This workflow does not discard unpublished work. If an editor left a page open across cleanup, reopening refreshes its saved revision before the next save.
-
-
-Ordinary development PRs are never automatically opted in by this integration. GitHub's repository-wide setting also lets repository writers opt other PRs into auto-merge directly; it does not enforce a repository-wide ban on automatic code merges.
+Branches and tags created by the older CMS design (`cms/publish/*`, `cms/publication-state/*`, `cms/drafts/...-<hash>` names, and `cms-publication-locks/*` and `cms-draft-routes/*` tags) are no longer used. Check that none holds unpublished work you need, then delete them.

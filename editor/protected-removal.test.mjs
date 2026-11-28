@@ -29,28 +29,6 @@ test('only explicit complete eligible blocks may be removed; retained source and
   await assert.rejects(validateDocument(wrap(next), { filename: 'page.md', originalBody: body, protectedRemovals: [blocks[0].content] }));
 });
 
-test('removal records survive multiple drafts, reopen and independently verified publication', async () => {
-  const filename = 'removal.mdx', path = `src/content/docs/library/${filename}`;
-  const repo = await draftTestRepository({ [path]: wrap(body) });
-  const store = () => publicationTestClient({ request: repo.request });
-  let file = await store().getContent('library', filename);
-  const input = extra => ({ ...file, ...parsePage(file.content), ...extra });
-  await assert.rejects(savePage(store(), 'library', filename, input({ body: body.replace(blocks[0].content, '') })));
-  file = await savePage(store(), 'library', filename, input({ body: body.replace(blocks[0].content, 'Replacement.\n'), protectedRemovals: [blocks[0].content] }));
-  file = await store().getContent('library', filename);
-  file = await savePage(store(), 'library', filename, input({ title: 'Metadata edit' }));
-  const oldSha = file.sha;
-  file = await savePage(store(), 'library', filename, input({ body: parsePage(file.content).body.replace(blocks[1].content, ''), protectedRemovals: [blocks[1].content] }));
-  await assert.rejects(savePage(store(), 'library', filename, { ...input({}), sha: oldSha }), { status: 409 });
-  await store().publishContent({ area: 'library', filename, head: file.head });
-  const pr = repo.pulls[0];
-  await store().verifyPublication(pr.head.ref, pr.head.sha);
-  const content = new TextDecoder().decode(repo.objects.get(repo.filesAt(pr.head.sha).get(path).sha));
-  assert.ok(content.includes("import Widget from './Widget.astro';"));
-  assert.ok(content.includes('Replacement.'));
-  assert.ok(!content.includes('<Widget>') && !content.includes('<Other'));
-});
-
 test('replacing an HTML formatting list with ordinary numeric aspect ratios is a supported explicit removal', async () => {
   const setup = '{/* Previous submission deadline: March 24, 2025. */}\n';
   const list = '1. <strong>Aspect Ratio</strong>: Recommended between 4:3 and 16:9.\n1. <strong>File Name</strong>: `lastname_firstname_YYYY-MM-DD.jpg`.\n';

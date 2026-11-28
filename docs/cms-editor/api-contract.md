@@ -43,8 +43,8 @@ independent document schemas:
   `metadata` supports `year`, `committee`, `lead`, `members`, `dates_active`,
   `sidebar`, `tableOfContents`, `template`, `hidePageTitle`, `pagefind`, `banner`,
   and `head`, with validation and protected-value restrictions.
-- `sha`, `head`, and optional `resumeHead` identify the loaded document/revision
-  and publication continuation. Stale identities return 409. Browser-supplied
+- `sha` and `head` identify the loaded document revision. Stale identities
+  return 409. `resumeHead` is accepted and ignored. Browser-supplied
   `originalContent` does not replace authoritative repository source.
 - Existing MDX saves may include `protectedRemovals`, an array of original source
   strings for explicitly removed opaque content blocks. Omit it when nothing is
@@ -55,9 +55,9 @@ independent document schemas:
   or uncertain-source removal requests return 400; they do not authorize editing
   or moving retained source. Markdown (`.md`) component removal is not enabled.
   Imports, wrappers containing page code, and compatibility-editor wrappers stay
-  locked. Saved removal records accumulate in draft commit metadata, bound to
-  the base document revision, for independent publication verification. They are
-  not page frontmatter, public content, or instructions to prune unused imports.
+  locked. Removal records are not stored: each save is validated against the
+  saved draft. They are not page frontmatter, public content, or instructions to
+  prune unused imports.
   Subsequent saves submit only newly requested removals, not the saved history.
 - `assets` contains pending image descriptors. Shared storage validates ownership,
   digest, references, individual size, aggregate size, and count. Only referenced
@@ -87,11 +87,11 @@ as client errors.
 
 | Operation on publication POST | Inputs | Shared call and result | Gates |
 | --- | --- | --- | --- |
-| Prepare | `head`, optional `action`, `prepare: true` | `preparePublication`; immutable saved content/assets and selected head | `CMS_PUBLISH_ENABLED === 'true'`; unpublish additionally needs its flag and main capability. Read-only with respect to GitHub state. |
-| Submit | `head`, optional `action`, `candidate` | `publishContent`; publication state and PR/snapshot identities | Same publish/unpublish gates plus domain authorization, policy, scope and identity verification. |
-| Initialize unpublish | `action: 'unpublish'`, `initialize: true`, `expectedSha`, `expectedHead`, optional `resumeHead` | `initializeUnpublish`; `{ head, document }` | Same unpublish gates. Copies authoritative saved bytes and preserves concurrent work; does not itself create a PR. |
-| Authorize automatic completion | Boolean `autoMerge: true`, `head`, `snapshotHead`, optional `action` | `setPublicationAutoMerge`; verified publication state | Both publish and auto-merge flags; unpublish also needs the unpublish gate. |
-| Cancel automatic completion | Boolean `autoMerge: false`, same immutable identities | Same call with `enabled: false` | Cancellation remains possible with all publication flags disabled; authentication, origin and domain checks remain. |
+| Prepare | `head`, optional `action`, `prepare: true` | `preparePublication`; the saved content to be published and its head | `CMS_PUBLISH_ENABLED === 'true'`; unpublish additionally needs its flag and main capability. Read-only with respect to GitHub state. |
+| Submit | `head`, optional `action` (`candidate` is ignored) | `publishContent`; commits the draft flag if needed and opens or reuses the page's PR | Same publish/unpublish gates plus repository write permission and merge settings. |
+| Initialize unpublish | `action: 'unpublish'`, `initialize: true`, `expectedSha`, `expectedHead`, optional `resumeHead` | `initializeUnpublish`; `{ head, document }` | Same unpublish gates. Creates the page's working branch from main; refuses if the page has saved edits; does not itself create a PR. |
+| Authorize automatic completion | Boolean `autoMerge: true`, `snapshotHead` (the PR head), optional `action` | `setPublicationAutoMerge`; publication state | Both publish and auto-merge flags; unpublish also needs the unpublish gate. |
+| Cancel automatic completion | Boolean `autoMerge: false`, same `snapshotHead` | Same call with `enabled: false` | Cancellation remains possible with all publication flags disabled; authentication, origin and domain checks remain. |
 
 Only the exact string `true` enables flags. `action` defaults through the shared
 publication implementation to publish; unpublish is explicitly action-bound.

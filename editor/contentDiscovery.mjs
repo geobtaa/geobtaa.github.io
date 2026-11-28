@@ -1,5 +1,5 @@
-import { CONTENT_ROOT, contentDirectory, contentArea, validateContentPath } from './contentAreas.mjs';
-import { draftBranch, draftMetadata } from './draftIdentity.mjs';
+import { contentDirectory, validateContentPath } from './contentAreas.mjs';
+import { draftDocument } from './draftIdentity.mjs';
 import { isMap, parseDocument } from 'yaml';
 const oid = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 const unavailable = message => Object.assign(new Error(message), { status: 503 });
@@ -26,21 +26,16 @@ export async function discoverContent({ request, owner, repo }, area) {
   };
   const candidates = [], cursors = new Set(); let after = null, mainHead, count = 0, uncertain = false;
   do {
-    const result = await query('query CMSContentDiscovery($owner:String!,$repo:String!,$after:String){repository(owner:$owner,name:$repo){ref(qualifiedName:"refs/heads/main"){target{oid}} refs(refPrefix:"refs/heads/cms/drafts/",first:100,after:$after){nodes{name prefix target{oid ...on Commit{message}}} pageInfo{hasNextPage endCursor}}}}',{after});
+    const result = await query('query CMSContentDiscovery($owner:String!,$repo:String!,$after:String){repository(owner:$owner,name:$repo){ref(qualifiedName:"refs/heads/main"){target{oid}} refs(refPrefix:"refs/heads/cms/drafts/",first:100,after:$after){nodes{name prefix target{oid}} pageInfo{hasNextPage endCursor}}}}',{after});
     mainHead ||= result.ref?.target?.oid;
     if (!oid(mainHead)) throw unavailable('The main content baseline is unavailable.');
     const page = result.refs;
     if (!Array.isArray(page?.nodes) || typeof page.pageInfo?.hasNextPage !== 'boolean') throw unavailable('Saved-work discovery is incomplete. Refresh before relying on list indicators.');
     for (const item of page.nodes) {
       count++;
-      try {
-        if (item?.prefix !== 'refs/heads/cms/drafts/' || typeof item.name !== 'string' || !item.name || !oid(item.target?.oid)) throw new Error();
-        const meta = draftMetadata(item.target);
-        if (![1,2].includes(meta.version) || typeof meta.path !== 'string' || !meta.path.startsWith(CONTENT_ROOT+'/')) throw new Error();
-        const [candidateArea,...parts] = meta.path.slice(CONTENT_ROOT.length+1).split('/'), filename = parts.join('/');
-        if (!contentArea(candidateArea) || validateContentPath(filename) !== filename || filename.split('/').at(-1).startsWith('_') || await draftBranch(candidateArea,filename,meta) !== 'cms/drafts/'+item.name) throw new Error();
-        if (candidateArea === area) candidates.push({path:meta.path,name:filename,head:item.target.oid,retired:!!meta.retiredTo});
-      } catch { uncertain = true; }
+      // The branch name identifies the page; branches from older CMS versions are skipped.
+      const document = item?.prefix === 'refs/heads/cms/drafts/' && oid(item.target?.oid) ? draftDocument('cms/drafts/' + item.name) : null;
+      if (document?.area === area) candidates.push({path:document.path,name:document.filename,head:item.target.oid,retired:false});
     }
     if (!page.pageInfo.hasNextPage) break;
     const cursor = page.pageInfo.endCursor;

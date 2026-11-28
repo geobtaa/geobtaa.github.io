@@ -188,13 +188,15 @@ Ordinary confirmations omit filenames, timestamps, and version codes. If recover
 
 The editor confirms completion only after the submitted version is verified on the website. When there are no newer edits, the status becomes **Published**. Use **View published page** to review the result.
 
-### Continue editing during publication
+### Editing during publication
 
-You can keep editing after publication has been authorized. You can also save newer edits without changing the version already submitted. The status explains whether newer unsaved or saved changes are excluded from that publication.
+While **Publishing…** is waiting for GitHub's check, **Save Draft** is paused, so a new change can't slip into the version being published. You can keep typing; save once the page shows **Published** (or after the website update, if that takes a while), and publish again when ready.
 
-Only one publication request can be active for a page. Wait for the earlier request to finish before publishing the next saved version. Completion of an earlier request does not mark newer changes as published.
+If the check fails and the page shows **Needs attention**, you can fix the problem and choose **Save Draft**. The fix joins the same publish request and GitHub tries again.
 
-If an earlier publication finishes at the same moment you save, the editor may reject that save to protect both versions. Your unsaved edits remain in the editor. Try **Save Draft** again. If the error persists or another editor changed the page, keep your work and ask a maintainer for help.
+If two editors save the same page at the same moment, the second save is rejected and their edits stay in the editor. Reopen the page to see the other person's version, then reapply your edits. If both create new pages with the same address at nearly the same time, one of them gets an error; rename that page.
+
+If you see an error while publishing, open **Recovery options** and choose **Save backup file** to keep a copy of your work. You or a maintainer can restore it later.
 
 ### Automatic progress and Publication details
 
@@ -214,7 +216,7 @@ Open **Publication details** and choose **Cancel publishing** or **Cancel unpubl
 
 Read the explanation beside **Needs attention**. Your saved draft is safe. Ask a maintainer for help with failed checks, changed website content, or repeated errors.
 
-For an incomplete or outdated publish request, **Publish** may offer a confirmation for the previously selected version. For unpublishing, **Resume unpublishing** may appear under **Publication details**. Review any earlier-version warning before confirming. These actions do not silently substitute newer edits.
+If the editor says the page was also changed on the website, your draft can no longer be saved or published. Save a backup file and ask a maintainer to discard the old draft; then reopen the page and restore your backup.
 
 If publishing is unavailable, keep your draft saved and contact the maintainer. You do not need to manage GitHub requests or website deployments yourself.
 
@@ -227,7 +229,7 @@ If publishing is unavailable, keep your draft saved and contact the maintainer. 
 
 **Unpublished** confirms removal from the website. A temporary verification problem does not mean the page is offline; the editor continues checking automatically.
 
-Unpublishing acts on the version currently on the website. It keeps the page, its images, and any separate saved editorial work in the editor. Site search and Navigation visibility settings are also kept. To put the page online again, open it, save any changes, and use **Publish**.
+Unpublishing acts on the version currently on the website. If the page has saved draft edits, publish them first (or ask a maintainer to discard them); Unpublish refuses rather than replacing saved work. The page and its images stay in the repository. Site search and Navigation visibility settings are also kept. To put the page online again, open it, save any changes, and use **Publish**.
 
 If navigation settings prevent removal or Unpublish is unavailable, ask a maintainer for help. Cancellation and any relevant recovery controls are under **Publication details**.
 

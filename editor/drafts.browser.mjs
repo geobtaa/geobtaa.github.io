@@ -48,41 +48,6 @@ const title = `document.querySelector('.editor-fields input[required]')`;
 const button = text => `[...document.querySelectorAll('button')].find(button=>button.textContent===${JSON.stringify(text)})`;
 async function fill(browser, value) { await browser.evaluate(`${title}.focus();${title}.select()`); await browser.send('Input.insertText', {text:value}); }
 
-test('retained matching generations have no chip; newer editorial work shows Unpublished changes; authoritative opening distinguishes published content from newer saved work',options,async()=>{
-  for(const later of [false,true]){
-    const setup=`
-    import {publicationTestClient} from './publicationTestHelpers.mjs';
-    const saveTitle=async title=>{const file=await window.store.getContent('library','report.mdx');return savePage(window.store,'library','report.mdx',{...file,...parsePage(file.content),title});};
-    const submit=async saved=>{await publicationTestClient({request:window.repo.request}).publishContent({area:'library',filename:'report.mdx',head:saved.head});return window.repo.pulls.at(-1);};
-    const merge=async pr=>{const file=window.repo.filesAt(pr.head.sha).get(path);pr.merge_commit_sha=await window.repo.put(path,new TextDecoder().decode(window.repo.objects.get(file.sha)));pr.state='closed';pr.merged_at='2026-11-19T21:47:35Z';};
-    await merge(await submit(await saveTitle('First generation')));
-    const pr=await submit(await saveTitle('Selected revision'));
-    ${later?"await saveTitle('Newer saved revision');":''}
-    await merge(pr);persist();
-    window.beforeRefs=JSON.stringify([...window.repo.refs]);
-    `;
-    const scenario=fixture.replace('window.store.listContent(area)','window.store.discoverContent(area)').replace("createRoot(document.getElementById('root'))",setup+"createRoot(document.getElementById('root'))");
-    await withEditorBrowser(scenario,async browser=>{
-      const {evaluate,waitFor}=browser;
-      await waitFor('!!document.querySelector(".project-list button")');
-      assert.deepEqual(await evaluate('[...document.querySelectorAll(".project-list .visibility-badge")].map(b=>b.textContent)'),later?['Unpublished changes']:[]);
-      assert.equal(await evaluate('document.querySelector(".project-list").textContent.includes("Saved draft")'),false);
-      await evaluate('document.querySelector(".project-list button").click()');await waitFor(`!!${title}`);
-      assert.equal(await evaluate('document.querySelector(".top-save").disabled'),!later);
-      assert.equal(await evaluate(`${title}.value`),later?'Newer saved revision':'Selected revision');
-      assert.equal(await evaluate('document.querySelector(".top-save").disabled'),!later,'continuation saves stay available for preserved revisions');
-      const text=await evaluate('document.body.textContent');
-      if(later){assert.match(text,/Publishing…/);assert.doesNotMatch(text,/editing the current published page/);}
-      else {assert.match(text,/Publishing…/);assert.doesNotMatch(text,/previous PR merged|no saved draft/);}
-      assert.equal(await evaluate('JSON.stringify([...window.repo.refs])===window.beforeRefs'),true,'listing and opening never alter retained generations');
-      assert.equal(await evaluate('document.querySelector(".publish-document").disabled'),true,'continuation still requires Save Draft');
-      await fill(browser,'Browser-only change');
-      await waitFor('!document.querySelector(".top-save").disabled');
-      assert.equal(await evaluate('document.querySelector(".draft-status").textContent'),'Publishing…','earlier publication remains separate from newer edits');
-    },{initialSearch:'?area=library'});
-  }
-});
-
 test('real draft store saves, reloads under another account, and rejects a concurrent save while preserving the live form and undo', options, async () => {
   await withEditorBrowser(fixture, async browser => {
     const { evaluate, waitFor, send } = browser;
@@ -158,7 +123,7 @@ test('Publish is separate from Save Draft, requires a clean saved revision, and 
   }, {initialSearch:'?area=library&file=report.mdx'});
 });
 
-test('after manual merge, reopening and saving another edit works without branch instructions or losing unsaved browser recovery', options, async () => {
+test('after the merge, reopening and saving another edit works without branch instructions or losing unsaved browser recovery', options, async () => {
   await withEditorBrowser(fixture, async browser => {
     const {evaluate,waitFor,send}=browser;
     await waitFor(`!!${title}`);await fill(browser,'First round');
@@ -169,7 +134,7 @@ test('after manual merge, reopening and saving another edit works without branch
     await waitFor('window.repo.pulls[0]?.auto_merge===true && !document.querySelector(".editor-navigation .back").disabled');
     // Keep a browser-only edit made after submission but before the manual merge.
     await fill(browser,'Keep unsaved second round');
-    await evaluate(`(async()=>{window.mergeSubmitted=async()=>{const pr=window.repo.pulls.at(-1),file=window.repo.filesAt(pr.head.sha).get('src/content/docs/library/report.mdx');const main=await window.repo.put('src/content/docs/library/report.mdx',new TextDecoder().decode(window.repo.objects.get(file.sha)));pr.state='closed';pr.merged_at='2026-11-19T12:00:00Z';pr.merge_commit_sha=main;};await window.mergeSubmitted();await window.fetch('/api/publish/library/report.mdx');window.dispatchEvent(new Event('pagehide'));})()`);
+    await evaluate(`(async()=>{window.mergeSubmitted=async()=>{await window.repo.merge(window.repo.pulls.at(-1).number);};await window.mergeSubmitted();await window.fetch('/api/publish/library/report.mdx');window.dispatchEvent(new Event('pagehide'));})()`);
     await send('Page.enable'); browser.onEvent('Page.javascriptDialogOpening',()=>{void send('Page.handleJavaScriptDialog',{accept:true})});
     await send('Page.reload');
     await waitFor(`!!${title} && !!${button('Restore changes')}`);

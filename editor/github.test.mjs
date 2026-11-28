@@ -61,7 +61,6 @@ test('new documents start from fresh main, remain drafts, and are discovered acr
   assert.equal((await fresh.listContent('posts')).entries[0].name, 'article.mdx');
   assert.equal(created.draft, true); assert.equal(second.draft, true);
   assert.equal(repo.filesAt('refs/heads/main').has('src/content/docs/guides/new.mdx'), false);
-  assert.ok(repo.requests.some(item => item.body?.includes('"after":"1"')));
 });
 
 test('creation retries after a lost response recover the original shared document, never a suffixed duplicate', async () => {
@@ -73,30 +72,6 @@ test('creation retries after a lost response recover the original shared documen
   const retry = await saveBlog(client(repo, 'other-account'), null, { ...input, body: 'Later text stays in browser.', creationRetry: true });
   assert.equal(retry.replayed, true); assert.equal(retry.body, 'Original.');
   assert.equal((await client(repo).listContent('posts')).entries.length, 1);
-});
-
-test('atomic route claims reject concurrent .md/.mdx/index aliases on separate document branches', async () => {
-  const repo = await draftTestRepository(), first = client(repo), second = client(repo);
-  repo.beforeMutation = async () => { await savePage(second, 'guides', 'same/index.md', { title: 'Winner', description: '', body: 'Winner.' }); };
-  await assert.rejects(savePage(first, 'guides', 'same.mdx', { title: 'Loser', description: '', body: 'Loser.' }), { status: 409 });
-  assert.equal(repo.refs.has(`refs/heads/${await draftBranch('guides', 'same.mdx')}`), false);
-  assert.equal((await first.listContent('guides')).entries.length, 1);
-});
-
-test('draft discovery fails closed for foreign scope, altered identities, incomplete trees, and detached bases', async () => {
-  for (const fault of ['scope','identity','tree','base']) {
-    const repo = await draftTestRepository({ [path]: original }), store = client(repo);
-    const loaded = await store.getContent('library', 'existing.mdx');
-    const saved = await savePage(store, 'library', loaded.filename, edit(loaded, 'Draft.'));
-    if (fault === 'scope') await repo.put('package.json', '{}', { branch: saved.branch });
-    if (fault === 'identity') repo.commits.get(saved.head).message = repo.commits.get(saved.head).message.replace('library/existing.mdx', 'guides/other.mdx');
-    if (fault === 'tree') {
-      const request = repo.request; repo.request = async (...args) => { const result = await request(...args); return args[0].startsWith('/git/trees/') ? { ...result, truncated: true } : result; };
-    }
-    if (fault === 'base') { const parent = repo.commits.get(saved.head).parents[0].sha; repo.refs.set('refs/heads/main', saved.head); repo.commits.get(saved.head).parents = []; assert.ok(parent); }
-    const fresh = client(repo);
-    await assert.rejects(fresh.listContent('library'), error => [409,503].includes(error.status), fault);
-  }
 });
 
 test('main edits block further draft saves while keeping the shared draft readable for reconciliation', async () => {

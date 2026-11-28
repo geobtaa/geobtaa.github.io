@@ -53,7 +53,7 @@ test('hosted Publish requires canonical origin, same-origin POST, an authorized 
   } finally { globalThis.fetch = previous; }
 });
 
-test('hosted Unpublish is independently gated by enabled flag and trusted main capability and preserves working content', async () => {
+test('hosted Unpublish is independently gated by enabled flag and trusted main capability', async () => {
   const path = 'src/content/docs/library/report.mdx', content = '---\ntitle: Report\npagefind: false\n---\n\nPublic content.';
   const repo = await draftTestRepository({ [path]: content, 'navigation.groups.json': '[]' });
   const env = { EDITOR_ORIGIN: origin, GITHUB_CLIENT_ID: 'client', GITHUB_CLIENT_SECRET: 'secret', SESSION_SECRET: 'this-test-secret-has-at-least-thirty-two-characters', ALLOWED_GITHUB_USERS: 'editor', CMS_PUBLISH_ENABLED: 'true' };
@@ -65,7 +65,7 @@ test('hosted Unpublish is independently gated by enabled flag and trusted main c
     const callback = await onRequest({ request: new Request(origin + `/api/auth/callback?code=test&state=${state}`, { headers: { Cookie: login.headers.getSetCookie().map(value => value.split(';')[0]).join('; ') } }), env });
     const cookie = callback.headers.getSetCookie().find(value => value.startsWith('editor_session=')).split(';')[0];
     const store = createDraftStore({ request: repo.request }), file = await store.getContent('library', 'report.mdx');
-    const saved = await savePage(store, 'library', 'report.mdx', { ...file, ...parsePage(file.content), body: 'Keep this independent draft.' });
+    const saved = await store.initializeUnpublish({ area: 'library', filename: 'report.mdx', expectedSha: file.sha });
     const call = (config, input, headers = { Cookie: cookie, Origin: origin }) => onRequest({ request: new Request(origin + '/api/publish/library/report.mdx', { method: 'POST', headers, body: JSON.stringify({ head: saved.head, action: 'unpublish', ...input }) }), env: config });
     const enabled = { ...env, CMS_UNPUBLISH_ENABLED: 'true' };
     assert.equal((await call(env, { prepare: true })).status, 403);
@@ -91,9 +91,8 @@ test('hosted Unpublish is independently gated by enabled flag and trusted main c
     assert.equal(repo.pulls[0].auto_merge, true);
     assert.equal((await call({ ...env, CMS_PUBLISH_ENABLED: 'false' }, { ...authorization, autoMerge: false })).status, 200, 'unpublish cancellation remains available with all write flags off');
     assert.equal(repo.pulls[0].auto_merge, false);
-    const pr = repo.pulls[0]; await store.verifyPublication(pr.head.ref, pr.head.sha);
-    assert.equal(repo.refs.get(`refs/heads/${saved.branch}`), saved.head);
-    assert.match((await store.getContent('library', 'report.mdx')).content, /Keep this independent draft/);
+    assert.match((await store.getContent('library', 'report.mdx')).content, /draft: true/);
+    assert.match(repo.filesAt('refs/heads/main').get(path) && new TextDecoder().decode(repo.objects.get(repo.filesAt('refs/heads/main').get(path).sha)), /Public content/, 'main is unchanged until the PR merges');
     assert.equal((await call(enabled, { candidate })).status, 200); assert.equal(repo.pulls.length, 1);
   } finally { globalThis.fetch = previous; }
 });

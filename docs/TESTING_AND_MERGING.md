@@ -44,8 +44,8 @@ replaces it.
    again. The check reruns automatically.
 3. If you're stuck, send a maintainer the pull request link and the error message.
 
-**Clean up completed CMS branches** is manual maintenance, not a merge check. See
-[cleanup operations](cms-editor/deployment.md#manual-branch-cleanup).
+GitHub deletes each CMS page branch automatically when its publish request merges. See
+[branch cleanup](cms-editor/deployment.md#branch-cleanup).
 
 The workflow definitions are the source of truth:
 [validation](../.github/workflows/validate.yml),

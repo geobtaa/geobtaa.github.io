@@ -16,7 +16,7 @@ window.path='src/content/docs/library/report.mdx';
 window.repo=await draftTestRepository({...(${newPage}?{}:{[window.path]:${JSON.stringify('---\ntitle: Report\n'+(publication==='unpublished'?'draft: true\n':'')+'---\n\nOriginal text.')}}),'navigation.groups.json':'[]'});
 window.store=createDraftStore({request:window.repo.request});window.deployed=false;window.writes=[];window.reads=[];
 if(!${unchanged}){const opened=${newPage}?{title:'Report',description:''}:await window.store.getContent('library','report.mdx');await savePage(window.store,'library','report.mdx',{...opened,...(opened.content?parsePage(opened.content):{}),body:'Saved selected work.'});}
-window.complete=async()=>{const pr=window.repo.pulls.at(-1);await window.store.verifyPublication(pr.head.ref,pr.head.sha);const file=window.repo.filesAt(pr.head.sha).get(window.path),content=new TextDecoder().decode(window.repo.objects.get(file.sha));const sha=await window.repo.put(window.path,content);Object.assign(pr,{state:'closed',merged_at:'2026-11-20T00:00:00Z',merge_commit_sha:sha,auto_merge:false});};
+window.complete=async()=>{await window.repo.merge(window.repo.pulls.at(-1).number);};
 if(${initialRequest}){const document=await window.store.getContent('library','report.mdx'),input={area:'library',filename:'report.mdx',head:document.head};const prepared=await window.store.preparePublication(input),request=await window.store.publishContent({...input,candidate:preparePublicationCandidate(prepared,'report.mdx')});await window.store.setPublicationAutoMerge({...input,snapshotHead:request.snapshotHead,enabled:true});}
 const nativeTimeout=window.setTimeout.bind(window);window.pause=delay=>new Promise(resolve=>nativeTimeout(resolve,delay));
 window.setTimeout=(fn,delay,...args)=>nativeTimeout(fn,delay>=20000?60:delay,...args);
@@ -39,7 +39,7 @@ window.fetch=async(url,options={})=>{
  }catch(error){return Response.json({error:error.message},{status:error.status||500});}
 };
 createRoot(document.getElementById('root')).render(React.createElement(ProjectEditor));`;}
-test('confirmed publication, cancellation, outdated recovery and verified deployment preserve the form',options,async()=>{
+test('confirmed publication, cancellation and verified deployment preserve the form',options,async()=>{
  await withEditorBrowser(fixture(),async({evaluate,waitFor,send})=>{
   // Status reads can render the action before publication becomes available.
   await waitFor('document.querySelector(".publish-document")?.textContent==="Publish" && document.querySelector(".publish-document").disabled===false');
@@ -60,16 +60,6 @@ test('confirmed publication, cancellation, outdated recovery and verified deploy
   await evaluate('window.repo.pulls[0].checksFailed=false');
   await waitFor('document.querySelector(".publish-document").disabled===false');
   await evaluate(`${button('Publish')}.click()`);await waitFor('document.querySelector("dialog")?.open');await evaluate('document.querySelector(".confirm-publication").click()');await waitFor('window.repo.pulls[0].auto_merge===true');
-  await evaluate("window.repo.put('unrelated.txt','Other website change')");
-  await waitFor('document.querySelector(".publication-status").dataset.state==="conflict"');
-  assert.match(await evaluate('document.querySelector(".publication-notice").textContent'),/Your draft is safe/);
-  await waitFor('document.querySelector(".publish-document").disabled===false');
-  await evaluate(`${button('Publish')}.click()`);
-  await waitFor('document.querySelector("dialog")?.open');
-  assert.equal(await evaluate('window.repo.pulls.length'),1,'replacement is not submitted without confirmation');
-  await evaluate('document.querySelector(".confirm-publication").click()');
-  await waitFor('window.repo.pulls.length===2 && window.repo.pulls[0].state==="closed"');
-  await waitFor('window.repo.pulls[1].auto_merge===true');
   await evaluate('window.complete()');
   await waitFor('document.querySelector(".publication-notice").textContent.includes("automatically")');
   await evaluate('document.querySelector(".publication-history").open=false');
@@ -235,50 +225,6 @@ test('disabled automatic publishing has no manual fallback in the normal interfa
   assert.equal(await evaluate('!!document.querySelector("dialog")'),false);assert.equal(await evaluate('window.writes.length'),0);
  },{initialSearch:'?area=library&file=report.mdx'});
 });
-test('authorizing an earlier selection clearly identifies it and excludes newer saved work',options,async()=>{
- const scenario=fixture({initialRequest:true}).replace("createRoot(document.getElementById('root'))",`window.repo.pulls[0].auto_merge=false;const selected=await window.store.getContent('library','report.mdx');window.earlierHead=selected.head;await window.store.saveContent({area:'library',filename:'report.mdx',head:selected.head,sha:selected.sha,content:selected.content.replace('Saved selected work.','Newer saved work.')});createRoot(document.getElementById('root'))`);
- await withEditorBrowser(scenario,async({evaluate,waitFor})=>{
-  await waitFor('document.querySelector(".publication-heading")?.textContent==="Needs attention"');
-  await evaluate('document.querySelector(".publish-document").click()');await waitFor('document.querySelector("dialog")?.open');
-  assert.equal(await evaluate('document.querySelector("dialog code").textContent===window.earlierHead.slice(0,12)'),true);
-  assert.match(await evaluate('document.querySelector("dialog").textContent'),/earlier saved version.*Newer saved changes are not included/);
-  await evaluate('document.querySelector(".confirm-publication").click()');await waitFor('window.repo.pulls[0].auto_merge===true');
-  assert.equal(await evaluate('window.repo.pulls.length'),1);
-  assert.equal(await evaluate('window.writes.at(-1).head===window.earlierHead'),true);
- },{initialSearch:'?area=library&file=report.mdx'});
-});
-
-for (const mergeDuringSave of [false, true]) test(`newer edits survive publication and the continuation boundary (merge during save: ${mergeDuringSave})`,options,async()=>{
- const scenario=fixture({initialRequest:true}).replace("const input=JSON.parse(options.body);window.writes.push(input);return Response.json(await savePage", "const input=JSON.parse(options.body);window.writes.push(input);if(window.mergeOnSave){window.mergeOnSave=false;await window.complete();}return Response.json(await savePage");
- await withEditorBrowser(scenario,async({evaluate,waitFor,send})=>{
-  await waitFor('document.querySelector(".publication-heading")?.textContent==="Publishing…"');
-  const edit=async text=>{await evaluate('{const input=document.querySelector(".editor-fields input[required]");input.focus();input.select();}');await send('Input.insertText',{text});};
-  await evaluate('window.editorBefore=document.querySelector(".tiptap");true');
-  await edit('Newer saved draft');await evaluate('document.querySelector(".top-save").click()');
-  await waitFor('document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent==="Save Draft"');
-  assert.equal(await evaluate('document.querySelector(".publish-document").disabled'),true);
-  const frozen=await evaluate('window.repo.pulls[0].head.sha');
-  await edit('Keep local edits across merge');
-  if(mergeDuringSave) await evaluate('window.mergeOnSave=true');
-  else await evaluate('window.complete()');
-  await evaluate('document.querySelector(".top-save").click()');
-  if(mergeDuringSave){
-   await waitFor('!!document.querySelector(".message.error") && !document.querySelector(".top-save").disabled');
-   assert.equal(await evaluate('document.querySelector(".editor-fields input[required]").value'),'Keep local edits across merge');
-   await evaluate('document.querySelector(".top-save").click()');
-  }
-  await waitFor('document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent==="Save Draft"');
-  const result=await evaluate('(async()=>{const file=await window.store.getContent("library","report.mdx");return {content:file.content,head:file.head,snapshot:window.repo.pulls[0].head.sha}})()');
-  assert.match(result.content,/Keep local edits across merge/);assert.equal(result.snapshot,frozen);
-  assert.equal(await evaluate('document.querySelector(".tiptap")===window.editorBefore'),true);
-  assert.equal(await evaluate('document.querySelector(".publish-document").disabled'),true,'no overlapping request during deployment');
-  await evaluate('window.deployed=true');await waitFor('document.querySelector(".publication-heading").textContent==="Draft saved"');
-  await waitFor('document.querySelector(".publish-document").disabled===false');
-  await evaluate('document.querySelector(".publish-document").click()');await waitFor('document.querySelector("dialog")?.open');
-  await evaluate('document.querySelector(".confirm-publication").click()');await waitFor('window.repo.pulls.length===2 && window.repo.pulls[1].auto_merge===true');
- },{initialSearch:'?area=library&file=report.mdx'});
-});
-
 test('an authorized publication continues on the content dashboard and is rediscovered on reopening',options,async()=>{
  await withEditorBrowser(fixture(),async({evaluate,waitFor,send})=>{
   // List polling is deliberately visibility-gated. Exercise a viewport where
