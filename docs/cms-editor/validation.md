@@ -5,30 +5,22 @@ before and after merging, see [Website tests and when to merge](../TESTING_AND_M
 
 ## Required publication checks
 
-The chosen policy requires PRs to main and strict, up-to-date `validate` and `cms-publication-scope` checks from GitHub Actions. Administrators are included; bypasses, force pushes, and deletion are disallowed. Required human, code-owner, and last-push approvals are not part of the chosen routine-publication policy. Native auto-merge is opt-in per verified CMS request. An authenticated editor explicitly authorizes it, or retains manual merging. Repository protection and both required checks remain unchanged.
+Pull requests into `main` need one required check, **`build`**, from
+`.github/workflows/validate.yml`. Branch protection doesn't require branches to
+be up to date, and trusted maintainers may bypass the pull request requirement
+for small direct commits. Force pushes and deletion of `main` stay disabled.
 
-The verifier requires effective PR protection, not retained review preferences from a separate endpoint. An earlier missing-effective-protection diagnosis was subsequently resolved by the maintainer; that old failure is not a standing finding. Recheck the effective policy using each intended editor's own OAuth session. Administrator-token success does not prove non-admin policy-read access.
+The CMS doesn't read or enforce branch protection. Before publishing it checks
+only the repository settings it depends on (`editor/publicationPolicy.mjs`):
+squash merging enabled, auto-merge enabled, and automatic head-branch deletion
+off. GitHub's own protection decides when a publication PR can merge.
 
-Repository writers remain trusted to change application code through ordinary PRs. CMS restrictions do not create content-only GitHub permissions. Automated source inspection and advisory reviews do not prove arbitrary code safe against a malicious repository writer.
-
-The independent scope checker runs trusted base code with read-only credentials and treats PR content as data. It reconstructs exact main-based snapshots and checks ancestry, metadata, routes, protected source, document bytes, asset closure/signatures/digests, coordinator, and lock identity. Names, labels, PR descriptions, and client manifests cannot authorize a browser-test skip.
-
-`validate` must fail on missing/failed classification, missing required jobs, unknown outputs, or an unauthorized browser skip. Full browsers run on ordinary source PRs; only a completely verified CMS snapshot can skip them. The current workflow has an isolated render-test job in addition to classification, site validation, and browsers. Future CI contract changes must reach trusted main before relying on them. Inspect the checked-in workflows for the active job graph.
-
-Changes to opaque MDX components, imports, executable source, and sensitive frontmatter can fail source policy even when editorially harmless. Do not rename branches, add approvals, or weaken the checker to bypass that boundary. Deliberate policy extensions require a reviewed technical change.
-
-Ordinary source PRs preserve protected-source authority across a byte-identical
-Markdown or MDX rename when the original path is deleted and the format stays
-the same. Copying a page, editing its source during the move, or changing formats
-does not gain this authority.
-
-The Conference landing-page migration has a bounded exception in
-`reviewedSourceMdxBaseline`: it requires the exact previous Git blob and permits
-only the named imports, layout-wrapper export, and archive component. Ordinary
-Markdown and supported Editor blocks remain editable; other executable changes
-still fail. This exception must reach trusted `main` before the dependent source
-PR can use it. CMS saves and publication snapshots retain their existing
-protected-source checks without this exception.
+This policy was simplified in 2026. It replaced a trusted-base source checker
+(`cms-publication-scope`), strict up-to-date checks and a runtime branch-policy
+verifier. Those defended against a hostile repository writer, which doesn't
+match this site's small team of trusted editors. Content safety is still
+enforced at save time by the editor and by the unit and render tests in `build`.
+See [AGENTS.md](../../AGENTS.md).
 
 ### Legacy compatibility and intentional removals
 
@@ -196,36 +188,18 @@ qualification procedure below for those separate claims.
 
 ## CI and deployment boundaries
 
-PR validation uses the existing `.github/workflows/validate.yml` job graph:
-`site-validation` runs sync/check, config and unit/API tests, a clean site build,
-navigation checks, and editor artifact tests. `render-tests` runs the render suite
-in a separate checkout. `browser-tests` requires Chrome and runs the full browser
-suite for ordinary source PRs; only trusted, verified CMS snapshots can skip it.
-
-CI deliberately retains the literal
-`node --test --test-concurrency=1 editor/*.browser.mjs` command with
-`CHROME_BIN=/usr/bin/google-chrome`. The local npm command now matches its execution
-policy. The trusted source validator checks that literal command as well as job
-IDs, dependencies, and skip conditions; replacing it with an npm alias would
-require a separate trusted-policy change. Do not make that substitution as a
-command cleanup.
-
-`publication-plan` and the independent `cms-publication-scope` check execute
-trusted base code with read-only credentials. The final `validate` job aggregates
-all required results and fails closed. Preserve the required `validate` and
-`cms-publication-scope` names, GitHub Actions binding, strict branch protection,
-and authorized-skip rules. The classifier script expects GitHub event context;
-it is not a general-purpose local test command.
-
-Public-site deployment is separate from PR validation. `.github/workflows/astro.yml`
-rebuilds protected main, writes the production deployment marker, and deploys to
-GitHub Pages with its existing source-identity and deployment guards. A build
-command or passing test suite does not trigger deployment by itself.
+- `validate.yml` (`build`, required): `astro check`, config, editor unit/API and
+  navigation tests, a full site build, then the render tests (run after the
+  build because they add temporary fixture pages).
+- `editor-tests.yml` (`editor`, optional): the editor build artifact test and the
+  full Chrome browser suite. Runs on PRs that change CMS code, or by hand. Run it
+  before deploying a significant editor change.
+- `astro.yml`: builds and deploys `main` to GitHub Pages, and writes the
+  production deployment marker the CMS uses to confirm a page is live.
 
 The dedicated editor is deployed separately by the Cloudflare Pages Git integration
 using `npm run build:editor` and `dist-editor`, with project settings maintained in
-its dashboard. `test:editor:build` verifies the artifact locally; it does not deploy
-it. See [hosting and deployment](deployment.md) before release operations.
+its dashboard. See [hosting and deployment](deployment.md).
 
 ## Application bounds
 

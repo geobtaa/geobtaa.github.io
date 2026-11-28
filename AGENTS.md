@@ -78,8 +78,7 @@ Protect these properties. Most other complexity is optional.
 ## Working with the maintainer
 
 - Explain changes in plain language. Note anything an editor will notice.
-- `main` is protected. Make changes on a branch and open a PR, unless the
-  maintainer says otherwise.
+- Make changes on a branch and open a PR unless the maintainer says otherwise.
 - Never commit secrets. The editor's OAuth and Cloudflare settings live in the
   Cloudflare dashboard, not in the repository.
 
@@ -100,23 +99,17 @@ Protect these properties. Most other complexity is optional.
 | `.github/workflows/` | CI and GitHub Pages deployment |
 | `public/admin/` | Old Decap CMS (legacy, likely to be removed) |
 
-## Planned simplification (in progress)
+## CI and branch policy
 
-The maintainer plans to:
-
-- Reduce required CI to one fast `build` check.
-- Drop the "branch must be up to date" requirement.
-- Allow trusted editors to commit directly to `main`.
-- Retire `cms-publication-scope`, the source PR checker
-  (`editor/sourcePullRequest.mjs`, `editor/pullRequestEligibility.mjs`,
-  `scripts/check-cms-publication.mjs`) and the runtime branch-policy check
-  (`editor/publicationPolicy.mjs`).
-
-Until that migration lands, the current workflows and `publicationPolicy.mjs`
-still enforce the old strict policy. Changing GitHub settings alone breaks the
-editor's **Publish** button, so code and settings must change together. Some
-documents in `docs/cms-editor/` say not to weaken these checks. That guidance
-is being retired; follow this file instead.
+- The only required check on `main` is **`build`** (`.github/workflows/validate.yml`).
+  It doesn't require branches to be up to date.
+- `.github/workflows/editor-tests.yml` runs the editor build and the Chrome
+  browser suite. It is optional and runs only when CMS code changes.
+- Trusted maintainers may commit directly to `main`. Force pushes and branch
+  deletion stay disabled.
+- The CMS checks only the repository's merge settings before publishing
+  (`editor/publicationPolicy.mjs`). It doesn't read or enforce branch protection.
+  Keep it that way.
 
 ## Useful commands
 
@@ -128,4 +121,5 @@ npm run build             # build the public site
 npm run build:editor      # build the CMS
 npm run test:editor       # CMS unit/API tests
 npm run test:editor:render  # CMS render tests
+npm run test:editor:browser # Chrome browser tests (slow; editor UI changes only)
 ```

@@ -1,0 +1,42 @@
+# Optional (not required) checks for changes to the CMS itself. Runs the editor
+# build and the Chrome browser suite. Start it by hand from the Actions tab
+# before deploying a significant editor change.
+name: Editor tests
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "editor/**"
+      - "src/components/editor/**"
+      - "src/pages/editor/**"
+      - "functions/**"
+      - "astro.editor.config.ts"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editor-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  editor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:editor:build
+      - name: Browser tests
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+        run: npm run test:editor:browser

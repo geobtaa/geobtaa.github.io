@@ -43,10 +43,9 @@ test('changed main, another editor, authorization, and navigation blockers stop 
  const before = [...other.repo.refs]; await assert.rejects(other.store().initializeUnpublish(other.input), /another editor/);
  assert.deepEqual([...other.repo.refs], before); assert.match((await other.store().getContent(area, filename)).content, /Other editor work/);
  assert.equal(other.repo.refs.get(`refs/heads/${saved.branch}`), saved.head);
- for (const blocked of ['permission', 'policy', 'navigation']) {
+ for (const blocked of ['permission', 'navigation']) {
   const f = await fixture();
   if (blocked === 'permission') f.repo.push = false;
-  if (blocked === 'policy') f.repo.protection = {};
   if (blocked === 'navigation') await f.repo.put('navigation.groups.json', JSON.stringify([{ sidebar: [{ kind: 'link', label: 'Old page', link: '/library/old/' }] }]));
   const refs = [...f.repo.refs]; await assert.rejects(f.store().initializeUnpublish(f.input)); assert.deepEqual([...f.repo.refs], refs); assert.equal(f.repo.pulls.length, 0);
  }

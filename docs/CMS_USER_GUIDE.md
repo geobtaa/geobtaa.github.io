@@ -250,12 +250,12 @@ Some older updates use a layout that is partly read-only. To make supported cont
 Some pages and sections use custom layouts, read-only components, or data files
 that the editor cannot change. For those updates, use GitHub to create a new
 branch from `main`, edit and commit the relevant files on that branch, and open
-a pull request into `main`. Wait for `validate` and `cms-publication-scope`, then
-merge and wait for the website deployment. Do not push directly to `main`.
+a pull request into `main`. Wait for the `build` check, then merge and wait for
+the website deployment. Trusted editors may commit small fixes directly to `main`.
 
 Save or download any unsaved editor work first and coordinate with other editors.
-Source changes to protected content may still need a maintainer's help to pass
-the repository's checks.
+Changes to custom layouts or components can break the build. Ask a maintainer
+if you're unsure.
 
 Follow [Edit this website with a GitHub branch and pull request](GITHUB_WORKFLOW.md)
 for the step-by-step instructions in GitHub. The full guide is maintained in the

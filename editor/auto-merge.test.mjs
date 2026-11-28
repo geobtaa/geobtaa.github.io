@@ -28,10 +28,9 @@ test('authorization is explicit, bound to a CMS snapshot, idempotent, read back,
  await f.store().verifyPublication(f.pr.head.ref,f.pr.head.sha);
 });
 test('permission, policy, action, revision and snapshot tampering cannot authorize publication',async()=>{
- for(const fault of ['permission','policy','disabled','cleanup','snapshot','head','action','branch','marker']) {
+ for(const fault of ['permission','disabled','cleanup','snapshot','head','action','branch','marker']) {
   const f=await fixture();let input={...f.input,enabled:true};
   if(fault==='permission')f.repo.push=false;
-  if(fault==='policy')f.repo.protection={};
   if(fault==='disabled')f.repo.allowAutoMerge=false;
   if(fault==='cleanup')f.repo.deleteBranchesOnMerge=true;
   if(fault==='snapshot')input.snapshotHead='0'.repeat(40);
@@ -47,7 +46,7 @@ test('permission, policy, action, revision and snapshot tampering cannot authori
 test('lost enable/cancel responses recover from readback; rejected authorization preserves the manual request',async()=>{
  const f=await fixture();f.repo.loseAuthorizationResponse=true;
  assert.equal((await f.store().setPublicationAutoMerge({...f.input,enabled:true})).autoMerge,true);
- f.repo.loseAuthorizationResponse=true;f.repo.allowAutoMerge=false;f.repo.protection={};
+ f.repo.loseAuthorizationResponse=true;f.repo.allowAutoMerge=false;
  assert.equal((await f.store().setPublicationAutoMerge({...f.input,enabled:false})).autoMerge,false,'cancellation does not need publishing policy to remain enabled');
  const g=await fixture();g.repo.autoMergeFailure=true;
  await assert.rejects(g.store().setPublicationAutoMerge({...g.input,enabled:true}),{status:403});

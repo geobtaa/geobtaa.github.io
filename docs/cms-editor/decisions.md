@@ -40,7 +40,7 @@ Submission operates on one exact saved head, never unsaved form contents:
 
 1. Preparation reads the immutable saved document and asset manifest. The browser prepares the publication transformation and proposed image references. Publishing sets `draft: false` on the selected saved content. Unpublishing sets `draft: true` on the current main document only; it cannot include independent editorial edits or uploads.
 2. The server treats the proposal as untrusted, verifies document/revision/asset identities, compares the current main document, and constructs a separate snapshot from current main plus one document and permitted new image blobs.
-3. Required trusted-base CI independently reconstructs and validates the full result. Creating a PR does not certify it as safe to merge.
+3. The required `build` check validates the merged result: the site builds and the CMS's content tests pass. Creating a PR doesn't certify it as safe to merge.
 
 The working draft is never merged directly. Later draft saves cannot change an open publication request. A coordinator under `cms/publication-state/*`, an immutable snapshot under `cms/publish/*`, and a retained `cms/publication-locks/*` tag bind publication to the selected revision. Initial reservation is atomic; subsequent attempts append history without rewriting earlier attempts.
 

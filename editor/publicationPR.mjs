@@ -114,7 +114,7 @@ export function createPublicationPRClient({ request, owner, repo, documentPath, 
     return { ask, reserve, commit, ref, files, selected, coordinator, pullRequests, verifyPR };
   }
   const response = (pr, head) => ({ state: pr.merged_at ? 'merged' : pr.state === 'closed' ? 'closed' : 'pr-open', number: pr.number, url: pr.html_url, selectedHead: head, ...(typeof pr.autoMerge === 'boolean' ? { autoMerge: pr.autoMerge } : {}), ...(pr.mergeState ? { mergeState: pr.mergeState, reviewDecision: pr.reviewDecision, checksState: pr.checksState } : {}),
-    message: pr.merged_at ? 'PR merged. GitHub Pages handles deployment; deployment is not verified here.' : pr.state === 'closed' ? 'Publication PR closed without merging.' : 'Publication PR created. Wait for validate and cms-publication-scope to pass, then merge it in GitHub.' });
+    message: pr.merged_at ? 'PR merged. GitHub Pages handles deployment; deployment is not verified here.' : pr.state === 'closed' ? 'Publication PR closed without merging.' : 'Publication PR created. Wait for the build check to pass, then merge it in GitHub.' });
   return {
     async preparePublication({ area, filename, head, action = 'publish' }) {
       publicationAction(action);
