@@ -82,15 +82,36 @@ test('open, closed-unmerged and reserved requests never authorize cleanup', asyn
   }
 });
 
-test('cleanup needs no administration permission and only deletes verified CMS references', async () => {
+test('cleanup accepts installation tokens without user permissions and only deletes verified CMS references', async () => {
   const f = await fixture(), pr = await f.publish(); await f.merge(pr);
   const store = createDraftStore({ fetchPublic: f.fetchPublic, request: (url, options) => {
     assert.equal(url.includes('/protection') || url.startsWith('/rules/'), false, 'GITHUB_TOKEN has no administration permission');
+    if (url === '') return f.request(url, options).then(({ permissions, ...repository }) => repository);
     return f.request(url, options);
   } });
   assert.equal((await store.cleanupPublishedDrafts({ area, filename, dryRun: false, now })).state, 'deleted');
   const mutation = JSON.parse(f.repo.requests.at(-1).body);
   assert.ok(mutation.variables.input.refUpdates.every(update => /^refs\/(?:heads\/cms\/(?:drafts|publish|publication-state)\/|tags\/cms-publication-locks\/)/.test(update.name) && update.afterOid === '0'.repeat(40) && update.force === false));
+});
+
+test('GitHub denies cleanup with a read-only installation token without deleting references', async () => {
+  const f = await fixture(), pr = await f.publish(); await f.merge(pr);
+  const before = [...f.repo.refs];
+  let attempted = false;
+  const store = createDraftStore({ fetchPublic: f.fetchPublic, request: async (url, options) => {
+    if (url === '') {
+      const { permissions, ...repository } = await f.request(url, options);
+      return repository;
+    }
+    if (url === '/graphql' && JSON.parse(options.body).query.includes('mutation CMSSaveDraft')) {
+      attempted = true;
+      return { errors: [{ type: 'FORBIDDEN', message: 'Resource not accessible by integration' }] };
+    }
+    return f.request(url, options);
+  } });
+  await assert.rejects(store.cleanupPublishedDrafts({ area, filename, dryRun: false, now }), { status: 403 });
+  assert.equal(attempted, true);
+  assert.deepEqual([...f.repo.refs], before);
 });
 
 test('newer text and unpublished uploads survive an earlier revision merging', async () => {
@@ -221,9 +242,9 @@ test('unpublish cleanup preserves editorial work and permits later republishing'
   }
 });
 
-test('maintenance workflow uses trusted main, daily scheduling and manual dry run by default', async () => {
+test('maintenance workflow uses trusted main and only manual runs with dry run by default', async () => {
   const workflow = parse(await readFile(new URL('../.github/workflows/cms-branch-cleanup.yml', import.meta.url), 'utf8'));
-  assert.ok(workflow.on.schedule.length);
+  assert.deepEqual(Object.keys(workflow.on), ['workflow_dispatch']);
   assert.equal(workflow.on.workflow_dispatch.inputs.dry_run.default, true);
   assert.equal(workflow.on.pull_request, undefined);
   assert.equal(workflow.permissions.contents, 'write');

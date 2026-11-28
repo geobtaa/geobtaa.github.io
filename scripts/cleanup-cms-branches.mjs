@@ -7,7 +7,7 @@ import { CONTENT_ROOT } from '../editor/contentAreas.mjs';
 
 const apply = process.argv.includes('--apply');
 if (process.argv.slice(2).some(arg => arg !== '--apply')) throw new Error('Usage: node scripts/cleanup-cms-branches.mjs [--apply]');
-if (apply && (process.env.GITHUB_REF !== 'refs/heads/main' || !['schedule', 'workflow_dispatch'].includes(process.env.GITHUB_EVENT_NAME))) throw new Error('Apply cleanup only from a scheduled or manual main workflow.');
+if (apply && (process.env.GITHUB_REF !== 'refs/heads/main' || process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch')) throw new Error('Apply cleanup only from a manual main workflow.');
 const [owner, repo, extra] = (process.env.GITHUB_REPOSITORY || '').split('/');
 if (!owner || !repo || extra || !process.env.GITHUB_TOKEN) throw new Error('GITHUB_REPOSITORY and GITHUB_TOKEN are required.');
 const request = async (path, options = {}) => {
