@@ -15,6 +15,7 @@ export default defineConfig({
   vite: {
     define: {
       'import.meta.env.PUBLIC_PROJECT_EDITOR_API_URL': JSON.stringify(''),
+      'import.meta.env.PUBLIC_PROJECT_EDITOR_HELP_URL': JSON.stringify('/help/'),
       'import.meta.env.PUBLIC_PROJECT_EDITOR_SITE_URL': JSON.stringify('https://gin.btaa.org'),
     },
   },
@@ -26,7 +27,11 @@ export default defineConfig({
         'astro:config:setup': ({ injectRoute }) => {
           injectRoute({
             pattern: '/',
-            entrypoint: new URL('./src/pages/editor/index.astro', import.meta.url),
+            entrypoint: new URL('./src/components/editor/EditorPage.astro', import.meta.url),
+          });
+          injectRoute({
+            pattern: '/help/[...slug]',
+            entrypoint: new URL('./src/pages/editor/help/[...slug].astro', import.meta.url),
           });
         },
         'astro:build:done': async ({ dir }) => {

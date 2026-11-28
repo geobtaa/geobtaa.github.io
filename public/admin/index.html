@@ -8,6 +8,18 @@
     <link rel="stylesheet" href="/admin/admin.css" />
   </head>
   <body>
+    <aside id="legacy-editor-notice" aria-label="Legacy editor notice">
+      <strong>Decap is the legacy editor for this site.</strong>
+      Please use the <a href="https://gin-editor.pages.dev" target="_blank" rel="noopener noreferrer">new custom editor (opens in a new tab)</a>.
+      To get started, sign in with GitHub, choose a content area, and open a page.
+      Decap remains available while we transition.
+    </aside>
+    <script>
+      const legacyNotice = document.getElementById("legacy-editor-notice");
+      new ResizeObserver(() => {
+        document.documentElement.style.setProperty("--legacy-notice-height", `${legacyNotice.getBoundingClientRect().height}px`);
+      }).observe(legacyNotice);
+    </script>
     <!-- Retry a publish when a just-saved editorial-workflow branch has a newer head. -->
     <script src="/admin/github-publish-retry.js"></script>
     <!-- Include the script that builds the page and powers Decap CMS -->

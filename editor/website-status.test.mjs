@@ -53,6 +53,37 @@ test('newer deployed content does not certify an older selected request', async 
  const result = await websiteStatus({ request, path, fetchPublic: async () => Response.json(f.marker), publicationRequest: { state: 'merged', mergeHead: merge, snapshotHead: snapshot } });
  assert.equal(result.publication, 'unpublished'); assert.equal(result.requestApplied, false);
 });
+test('publication history uses the file at the verified live revision, not latest main or site deployment time', async () => {
+ const f = fixture(), date = '2026-11-20T14:30:00Z';
+ const historyUrl = `/commits?path=${encodeURIComponent(path)}&sha=${sha}&per_page=1`;
+ let reads = 0;
+ const request = async url => {
+  if (url === historyUrl) { reads++; return [{ sha: merge, commit: { committer: { date } } }]; }
+  return f.request(url);
+ };
+ const check = () => websiteStatus({ request, path, fetchPublic: async () => Response.json(f.marker), includeHistory: true });
+ assert.equal((await check()).lastPublishedUpdate, '2026-11-20T14:30:00.000Z');
+ assert.equal(reads, 1);
+ f.run.conclusion = 'failure';
+ assert.equal((await check()).lastPublishedUpdate, undefined);
+ assert.equal(reads, 1, 'Unverified deployment never supplies publication history');
+});
+test('missing or invalid publication history preserves live status, and unpublished pages do not claim a date', async () => {
+ for (const history of [[], {}, [{ sha: merge, commit: { committer: { date: 'invalid' } } }], [{ sha: 'bad', commit: { committer: { date: '2026-11-20T14:30:00Z' } } }], null]) {
+  const f = fixture();
+  const result = await websiteStatus({ path, includeHistory: true, fetchPublic: async () => Response.json(f.marker), request: url => {
+   if (url.startsWith('/commits?')) { if (history === null) throw Error('History unavailable'); return history; }
+   return f.request(url);
+  } });
+  assert.equal(result.publication, 'published');
+  assert.equal(result.lastPublishedUpdate, undefined);
+ }
+ const f = fixture(true);
+ const result = await websiteStatus({ path, includeHistory: true, fetchPublic: async () => Response.json(f.marker), request: f.request });
+ assert.equal(result.publication, 'unpublished');
+ assert.equal(result.lastPublishedUpdate, undefined);
+ assert.ok(f.calls.every(url => !url.startsWith('/commits?')));
+});
 test('failed deployment messages require a run containing the merge; uncertainty remains unverified', async () => {
  let run = { id: 12, head_sha: sha, status: 'completed', conclusion: 'failure' };
  const request = async url => url.startsWith('/actions/') ? { workflow_runs: [run] } : { status: 'ahead', merge_base_commit: { sha: merge } };

@@ -8,9 +8,34 @@ import { chrome, withEditorBrowser } from '../editor/browserHarness.mjs';
 
 const directory = resolve('dist-editor');
 
+test('help is static, includes all guides, and preserves section and documentation links', async () => {
+  for (const page of ['help/', 'help/blocks/', 'help/testing-and-merging/']) {
+    const { document } = parseHTML(await readFile(`${directory}/${page}index.html`, 'utf8'));
+    assert.ok(document.querySelector('main article h1'));
+    assert.equal(document.querySelector('astro-island'), null, 'Help must work without the React editor or sign-in');
+    assert.ok(document.querySelector('table'), 'Markdown tables are rendered');
+    for (const anchor of document.querySelectorAll('a[href]')) {
+      const url = new URL(anchor.getAttribute('href'), `https://gin-editor.pages.dev/${page}`);
+      if (url.origin !== 'https://gin-editor.pages.dev' || url.pathname === '/') continue;
+      assert.ok(url.pathname.startsWith('/help/'), `Unexpected local link: ${url}`);
+      const { document: target } = parseHTML(await readFile(`${directory}${url.pathname}index.html`, 'utf8'));
+      if (url.hash) assert.ok(target.getElementById(decodeURIComponent(url.hash.slice(1))), `Missing section: ${url}`);
+    }
+  }
+  const { document } = parseHTML(await readFile(`${directory}/help/index.html`, 'utf8'));
+  assert.ok(document.getElementById('troubleshooting-and-common-errors'));
+  assert.ok(document.querySelector('a[href="/help/testing-and-merging/"]'));
+  assert.ok(document.querySelector('a[href="/help/blocks/"]'));
+  assert.equal(document.getElementById('block-types'), null, 'Detailed block documentation lives on its own page');
+  const { document: blocks } = parseHTML(await readFile(`${directory}/help/blocks/index.html`, 'utf8'));
+  assert.deepEqual([...blocks.querySelectorAll('[data-block-example]')].map(node => node.getAttribute('data-block-example')), ['text', 'link-card', 'link-button', 'badge', 'callout', 'card', 'chip-list', 'card-grid', 'metrics']);
+  assert.ok(blocks.getElementById('add-move-or-remove-blocks'));
+  assert.ok(blocks.getElementById('protected-blocks-on-existing-pages'));
+});
+
 test('CMS artifact contains only the editor and support files, with its complete local dependency graph', async () => {
   const files = await readdir(directory);
-  const expected = ['404.html', '_astro', '_redirects', '_routes.json', 'index.html'];
+  const expected = ['404.html', '_astro', 'help', '_redirects', '_routes.json', 'index.html'];
   try { await readFile('public/_headers'); expected.push('_headers'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
   assert.deepEqual(files.sort(), expected.sort());
   assert.equal(await readFile(directory + '/_routes.json', 'utf8'), await readFile('public/_routes.json', 'utf8'));
@@ -43,6 +68,7 @@ test('built CMS hydrates at root, preserves OAuth deep links, images and public 
   await withEditorBrowser(fixture, async ({ evaluate, waitFor }) => {
     await waitFor('!!document.querySelector(".body-editor .tiptap")');
     assert.equal(await evaluate('location.pathname'), '/');
+    assert.deepEqual(await evaluate(`(() => { const a = document.querySelector('.application-header a[aria-label="User guide (opens in a new tab)"]'); return { path: new URL(a.href).pathname, target: a.target, rel: a.rel }; })()`), { path: '/help/', target: '_blank', rel: 'noopener noreferrer' });
     await evaluate(`[...document.querySelectorAll('.editor-mode-toggle button')].find(button => button.textContent === 'Preview').click()`);
     await waitFor('document.querySelectorAll(".cms-preview a[href]").length === 3');
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.cms-preview a[href]')].map(a => ({href: a.href, target: a.target, rel: a.rel}))`), [
@@ -64,6 +90,12 @@ test('built CMS hydrates at root, preserves OAuth deep links, images and public 
 
   await withEditorBrowser(`window.fetch = async () => Response.json({authenticated: false});`, async ({ evaluate, waitFor }) => {
     await waitFor('!!document.querySelector("a.button.primary")');
+    assert.equal(await evaluate(`document.querySelector('.application-header a[aria-label="User guide (opens in a new tab)"]').getAttribute('href')`), '/help/');
     assert.equal(await evaluate(`new URL(document.querySelector('a.button.primary').href).searchParams.get('returnTo')`), '/?area=library&file=example.mdx#body');
+    await evaluate(`document.querySelector('.application-header a[aria-label="User guide (opens in a new tab)"]').setAttribute('target', '_self'); document.querySelector('.application-header a[aria-label="User guide (opens in a new tab)"]').click()`);
+    await waitFor('!!document.querySelector("main article #sign-in-and-find-a-page")');
+    assert.equal(await evaluate('location.pathname'), '/help/');
+    assert.equal(await evaluate('document.querySelector("astro-island")'), null);
+    assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true);
   }, { builtDirectory: 'dist-editor', chromeStartupTimeout: 45_000, initialSearch: '?area=library&file=example.mdx#body' });
 });

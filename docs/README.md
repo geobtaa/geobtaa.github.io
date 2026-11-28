@@ -11,6 +11,13 @@ content and is processed by Astro and Starlight into published pages.
 
 - [Custom CMS user guide](CMS_USER_GUIDE.md): sign in, write with blocks, save
   drafts, submit pages for publication, and resolve common errors
+- [Editor Blocks guide](CMS_BLOCKS_GUIDE.md): block types, formatting, and block
+  operations, with rendered examples in editor help
+- [Website tests and when to merge](TESTING_AND_MERGING.md): main automated
+  checks, when content editors need to wait, and the deployment after merging
+
+- [Basic GitHub workflow](GITHUB_WORKFLOW.md): create a branch, edit files, open
+  a pull request, pass checks, and merge changes the custom editor cannot make
 
 ## Setup and development
 

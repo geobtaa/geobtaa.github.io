@@ -1,0 +1,92 @@
+---
+import BlockExample from '../../../components/editor/BlockExample.astro';
+import { helpDocuments, renderHelp } from '../../../../editor/helpContent.mjs';
+export function getStaticPaths() {
+  return helpDocuments.map(document => ({ params: { slug: document.slug }, props: { document } }));
+}
+const { document } = Astro.props;
+const editorRoot = Astro.url.pathname.startsWith('/editor/') ? '/editor/' : '/';
+const base = `${editorRoot}help/`;
+const rendered = await renderHelp(document, base);
+const parts = document.slug === 'blocks' ? rendered.code.split(/<!-- block-example:([a-z-]+) -->/) : [rendered.code];
+const sections = rendered.metadata.headings.filter(heading => heading.depth === 2);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{document.label} · BTAA-GIN Website Editor</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#guide">Skip to guide</a>
+    <header>
+      <a class="brand" href={editorRoot}>BTAA-GIN Website Editor</a>
+      <nav aria-label="Help navigation">
+        {helpDocuments.map(item => <a href={`${base}${item.slug ? item.slug + '/' : ''}`} aria-current={item.file === document.file ? 'page' : undefined}>{item.label}</a>)}
+        <a href={editorRoot}>Open editor</a>
+      </nav>
+    </header>
+    <div class="help-layout">
+      <aside>
+        <nav aria-label="On this page">
+          <h2>On this page</h2>
+          <ul>{sections.map(section => <li><a href={`#${section.slug}`}>{section.text}</a></li>)}</ul>
+        </nav>
+      </aside>
+      <main id="guide" tabindex="-1">
+        <article class:list={{ 'blocks-guide': document.slug === 'blocks' }}>{parts.map((part, index) => index % 2 ? <BlockExample kind={part} helpBase={base} /> : <Fragment set:html={part} />)}</article>
+        <footer>Source: <a href={`https://github.com/geobtaa/geobtaa.github.io/blob/main/${document.file}`}>View this guide on GitHub</a>. Guide updates appear when the editor is deployed.</footer>
+      </main>
+    </div>
+  </body>
+</html>
+<style is:global>
+  :root { font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif; color: #17324d; background: #f4f7fb; line-height: 1.65; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  a { color: #005d8f; text-underline-offset: .2em; }
+  a:focus-visible { outline: 3px solid #005d8f; outline-offset: 4px; }
+  body > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 2rem; background: white; border-bottom: 1px solid #ccd7e3; }
+  .brand { font-weight: 700; color: #17324d; text-decoration: none; }
+  body > header nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+  body > header nav a { padding-block: .5rem; }
+  [aria-current="page"] { font-weight: 700; }
+  .help-layout { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 3rem; max-width: 80rem; margin: auto; padding: 2rem; }
+  aside nav { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
+  aside h2 { font-size: 1rem; margin-top: 0; }
+  aside ul { list-style: none; padding: 0; }
+  aside a { display: block; padding: .4rem 0; }
+  main { min-width: 0; padding: 2rem; background: white; border: 1px solid #ccd7e3; border-radius: .75rem; }
+  h1, h2, h3, h4 { line-height: 1.3; color: #0f2740; scroll-margin-top: 1.5rem; }
+  h1 { font-size: 2rem; margin-top: 0; }
+  h2 { margin-top: 2.5rem; }
+  .quick-guide { margin-block: 2rem; padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid #8aa2bc; border-left: 5px solid #005d8f; border-radius: .75rem; background: #eef6fc; }
+  .quick-guide-label { margin: 0 0 .5rem; font-size: .875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #005d8f; }
+  .quick-guide h2 { margin-top: 0; }
+  .quick-guide > :last-child { margin-bottom: 0; }
+  .quick-guide li + li { margin-top: .65rem; }
+  p, li { overflow-wrap: anywhere; }
+  table { display: block; overflow-x: auto; border-collapse: collapse; margin-block: 1.5rem; }
+  th, td { padding: .65rem .8rem; text-align: left; border: 1px solid #ccd7e3; vertical-align: top; min-width: 9rem; }
+  th { background: #eef3f8; }
+  code { background: #eef3f8; padding: .1rem .25rem; border-radius: .2rem; }
+  pre { overflow: auto; padding: 1rem; }
+  blockquote { border-left: 4px solid #005d8f; margin-inline: 0; padding: .25rem 1rem; background: #eef3f8; }
+  img { max-width: 100%; }
+  footer { border-top: 1px solid #ccd7e3; padding-top: 1rem; margin-top: 3rem; color: #4a6279; }
+  .skip-link { position: absolute; left: 1rem; top: -5rem; background: white; padding: .75rem; }
+  .skip-link:focus { top: 1rem; }
+  @media (max-width: 850px) { .help-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem; } aside nav { position: static; max-height: none; } aside ul { columns: 2; } main { padding: 1.25rem; } header { padding: 1rem; } }
+  @media (max-width: 600px) {
+    .blocks-guide table, .blocks-guide tbody, .blocks-guide tr, .blocks-guide td { display: block; width: 100%; min-width: 0; }
+    .blocks-guide thead { display: none; }
+    .blocks-guide tr { margin-bottom: 1rem; border: 1px solid #ccd7e3; }
+    .blocks-guide td { border: 0; }
+    .blocks-guide td:first-child { font-weight: 700; background: #eef3f8; }
+    .blocks-guide td:nth-child(2)::before { content: "What it does: "; font-weight: 700; }
+    .blocks-guide td:nth-child(3)::before { content: "When to use it: "; font-weight: 700; }
+  }
+  @media (max-width: 480px) { aside ul { columns: 1; } h1 { font-size: 1.65rem; } }
+</style>

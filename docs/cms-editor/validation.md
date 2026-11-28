@@ -1,5 +1,8 @@
 # CMS editor validation and operational limits
 
+For a content-editor summary of the main tests, required checks, and the wait
+before and after merging, see [Website tests and when to merge](../TESTING_AND_MERGING.md).
+
 ## Required publication checks
 
 The chosen policy requires PRs to main and strict, up-to-date `validate` and `cms-publication-scope` checks from GitHub Actions. Administrators are included; bypasses, force pushes, and deletion are disallowed. Required human, code-owner, and last-push approvals are not part of the chosen routine-publication policy. Native auto-merge is opt-in per verified CMS request. An authenticated editor explicitly authorizes it, or retains manual merging. Repository protection and both required checks remain unchanged.

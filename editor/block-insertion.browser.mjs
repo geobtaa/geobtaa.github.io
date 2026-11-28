@@ -95,7 +95,7 @@ test('side menus add blocks after their owner, keep text intact, and fit desktop
     assert.equal(await evaluate('document.querySelector(".rich-editor .tiptap").textContent'), 'First paragraph.Second paragraph.');
     const overlap = await evaluate(`(() => {
       const rows = [...document.querySelectorAll('.block-row')];
-      // Imports now live in Page setup. Test overlap from the first content row.
+      // Imports now live in Page code imports. Test overlap from the first content row.
       const index = 0;
       const menu = rows[index].querySelector('.block-inserter-menu');
       menu.querySelector('summary').scrollIntoView({ block: 'center' });

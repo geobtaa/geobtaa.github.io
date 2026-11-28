@@ -12,7 +12,7 @@ export function PageSetup({ segments }: { segments: BodySegment[] }) {
   const setup = segments.filter(segment => segment.protectedType === 'setup');
   if (!setup.length) return null;
   return <details className="page-setup">
-    <summary>Page setup <span className="source-lock">Locked · {setup.length} source {setup.length === 1 ? 'block' : 'blocks'}</span></summary>
+    <summary>Page code imports <span className="source-lock">Locked · {setup.length} source {setup.length === 1 ? 'block' : 'blocks'}</span></summary>
     <p className="source-explanation">Imports and page code are preserved automatically in their original source positions. Inspect them here; editing, moving, and removal are unavailable.</p>
     <div className="page-setup-sources">{setup.map(segment => <ProtectedSource key={segment.id} segment={segment} />)}</div>
   </details>;
