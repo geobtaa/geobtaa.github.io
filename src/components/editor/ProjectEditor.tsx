@@ -20,7 +20,7 @@ import { ToolbarButton } from './ToolbarButton';
 import { useEditor, useEditorState, EditorContent } from '@tiptap/react';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SimpleComponentFields } from './SimpleComponentBlock';
-import { SIMPLE_COMPONENTS, SIMPLE_KINDS, createSimpleComponentMdx, emptySimpleFields, ensureSimpleComponentImport, simpleKindForNode, type SimpleKind } from './simpleComponents';
+import { SIMPLE_COMPONENTS, createSimpleComponentMdx, emptySimpleFields, ensureSimpleComponentImport, simpleKindForNode, type SimpleKind } from './simpleComponents';
 import { LinkAddressField } from './LinkAddressField';
 import { normalizeLinkAddress } from './linkAddress';
 import { COMPONENT_LINK_ERROR, isSafeComponentHref } from './componentLinkSafety';
@@ -35,6 +35,7 @@ import { parseContent } from '../../../editor/content.mjs';
 import { encodeContentPath, CONTENT_AREAS } from '../../../editor/contentAreas.mjs';
 import { documentRoute, routeConflictMessage } from '../../../editor/contentRoutes.mjs';
 import { PROGRAM_UPDATE_OUTLINE } from '../../../editor/programUpdates.mjs';
+import { HIGHLIGHT_NODE, ensureHighlightImports, newHighlightMdx, parseHighlightMarker } from './highlightMarkers.ts';
 import { COLLECTION_BLOCKS, COLLECTION_KINDS, collectionKindForNode, createCollectionMdx, emptyCollectionData, ensureCollectionImport, type CollectionKind } from './collectionMdx';
 
 const API = import.meta.env.PUBLIC_PROJECT_EDITOR_API_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8787' : '');
@@ -224,7 +225,7 @@ function RepositoryImagePicker({ initialImage, showCaption = true, onSelect, onC
   );
 }
 
-type InsertedComponent = 'LinkCard' | 'LinkButton' | SimpleKind | CollectionKind;
+type InsertedComponent = 'LinkCard' | 'LinkButton' | 'Highlight' | SimpleKind | CollectionKind;
 
 function BlockInserter({ onInsert, onAddText, mdx }: { onInsert: (component: InsertedComponent, raw: string) => string | undefined; onAddText: (heading?: boolean) => void; mdx: boolean }) {
   const menuRef = useRef<HTMLDetailsElement>(null);
@@ -279,6 +280,9 @@ function BlockInserter({ onInsert, onAddText, mdx }: { onInsert: (component: Ins
     if (error) return setLinkCardError(error);
     setLinkCardDialog(false); setLinkCardTitle(''); setLinkCardDescription(''); setLinkCardHref(''); setLinkCardError('');
   };
+  const menuButton = (label: string, open: () => void) => <button type="button" disabled={!mdx} onClick={() => { closeMenu(); open(); }}>{label}</button>;
+  const simpleButton = (kind: SimpleKind) => menuButton(SIMPLE_COMPONENTS[kind].label, () => { setSimpleDialog(kind); setSimpleFields(emptySimpleFields()); setSimpleError(''); });
+  const collectionButton = (kind: CollectionKind) => menuButton(COLLECTION_BLOCKS[kind].label, () => setCollectionError(onInsert(kind, createCollectionMdx(kind, emptyCollectionData(kind))) || ''));
   return <aside className="block-inserter" aria-label="Add a new block after this block">
     <details ref={menuRef} name="add-content-block" className="block-inserter-menu" onKeyDown={(event) => {
       if (event.key === 'Escape') { event.preventDefault(); closeMenu(); restoreFocus(); }
@@ -292,14 +296,21 @@ function BlockInserter({ onInsert, onAddText, mdx }: { onInsert: (component: Ins
         <button type="button" onClick={() => { closeMenu(); onAddText(); }}>Text</button>
         <button type="button" onClick={() => { closeMenu(); onAddText(true); }}>Heading</button>
         {!mdx && <p>{MDX_COMPONENT_MESSAGE}</p>}
-        <button type="button" disabled={!mdx} onClick={() => { closeMenu(); setLinkCardDialog(true); setLinkCardError(''); }}>Link Card</button>
-        <button type="button" disabled={!mdx} onClick={() => { closeMenu(); setLinkButtonDialog(true); setLinkButtonError(''); }}>Link Button</button>
-        {SIMPLE_KINDS.map((kind) => <button key={kind} type="button" disabled={!mdx} onClick={() => { closeMenu(); setSimpleDialog(kind); setSimpleFields(emptySimpleFields()); setSimpleError(''); }}>{SIMPLE_COMPONENTS[kind].label}</button>)}
-        {COLLECTION_KINDS.map(kind => <button key={kind} type="button" disabled={!mdx} onClick={() => {
-          closeMenu();
-          const data = emptyCollectionData(kind);
-          setCollectionError(onInsert(kind, createCollectionMdx(kind, data)) || '');
-        }}>{COLLECTION_BLOCKS[kind].label}</button>)}
+        {/* Grouped by purpose: set apart, links and galleries, lists and figures. */}
+        <hr />
+        {menuButton('Highlight', () => setCollectionError(onInsert('Highlight', newHighlightMdx()) || ''))}
+        {simpleButton('callout')}
+        {simpleButton('card')}
+        {collectionButton('cardGrid')}
+        <hr />
+        {menuButton('Link Card', () => { setLinkCardDialog(true); setLinkCardError(''); })}
+        {menuButton('Link Button', () => { setLinkButtonDialog(true); setLinkButtonError(''); })}
+        {collectionButton('linkShowcase')}
+        {collectionButton('imageShowcase')}
+        <hr />
+        {collectionButton('chipList')}
+        {collectionButton('metrics')}
+        {simpleButton('badge')}
       </div>
     </details>
       {collectionError && <p className="message error" role="alert">{collectionError}</p>}
@@ -444,7 +455,7 @@ function RichTextEditor({ initialValue, onChange, structured = false, onRemove, 
       {!structured && <div className="text-block-footer">
         <button type="button" className="link-button component-remove" title="Remove this Text block and all its content" onClick={onRemove}>Remove Text block</button>
       </div>}
-      {structured && onRemove && <button type="button" className="link-button component-remove" onClick={onRemove}>Remove {collectionKind ? COLLECTION_BLOCKS[collectionKind].label : simpleKind ? SIMPLE_COMPONENTS[simpleKind].label : editor.state.doc.firstChild?.type.name === 'linkButtonBlock' ? 'Link Button' : 'Link Card'}</button>}
+      {structured && onRemove && <button type="button" className="link-button component-remove" onClick={onRemove}>Remove {editor.state.doc.firstChild?.type.name === HIGHLIGHT_NODE ? 'highlight marker' : collectionKind ? COLLECTION_BLOCKS[collectionKind].label : simpleKind ? SIMPLE_COMPONENTS[simpleKind].label : editor.state.doc.firstChild?.type.name === 'linkButtonBlock' ? 'Link Button' : 'Link Card'}</button>}
       {imagePicker && <RepositoryImagePicker initialImage={imagePicker.image} showCaption={!imagePicker.select} onClose={() => setImagePicker(null)} onSelect={(src, alt, title) => {
         if (imagePicker.select) imagePicker.select(src);
         else if (imagePicker.position !== undefined) editor.chain().focus().setNodeSelection(imagePicker.position).updateAttributes('image', { src, alt, title }).run();
@@ -518,7 +529,7 @@ function BodyEditor({ initialValue, onChange, format = 'mdx' }: { initialValue: 
     const prefix = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
     const suffix = after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n';
     const body = `${before}${prefix}${raw}${suffix}${after}`;
-    const ensured = COLLECTION_KINDS.includes(component as CollectionKind) ? ensureCollectionImport(body, component as CollectionKind) : component === 'LinkButton' ? ensureLinkButtonImport(body) : component === 'LinkCard' ? ensureLinkCardImport(body) : ensureSimpleComponentImport(body, component as SimpleKind);
+    const ensured = component === 'Highlight' ? ensureHighlightImports(body) : COLLECTION_KINDS.includes(component as CollectionKind) ? ensureCollectionImport(body, component as CollectionKind) : component === 'LinkButton' ? ensureLinkButtonImport(body) : component === 'LinkCard' ? ensureLinkCardImport(body) : ensureSimpleComponentImport(body, component as SimpleKind);
     if ('error' in ensured && typeof ensured.error === 'string') return ensured.error;
     setRemovedBlock(null);
     const next = splitBody(ensured.content, { format });
@@ -571,15 +582,25 @@ function BodyEditor({ initialValue, onChange, format = 'mdx' }: { initialValue: 
   const visibleSegments = visibleBodySegments(segments, emptyEditorId);
   const contentSegments = visibleSegments.filter(segment => segment.protectedType !== 'setup');
   const lastSegmentId = segments.at(-1)?.id ?? -1;
+  // Tint the blocks between highlight markers so editors can see what the box holds.
+  const inHighlight = new Set<number>();
+  let openHighlight: number | null = null;
+  for (const segment of visibleSegments) {
+    const marker = segment.kind === 'structured' ? parseHighlightMarker(segment.content) : null;
+    if (marker?.marker === 'start') openHighlight = segment.id;
+    else if (marker?.marker === 'end') openHighlight = null;
+    else if (openHighlight !== null) inHighlight.add(segment.id);
+  }
   return <div className="body-editor" ref={bodyRoot}>
     <PageSetup segments={segments} />
     <p className="block-move-note">Move blocks with the arrow buttons. Adjacent text blocks may merge into one text block when you reopen the page; their content stays in order. Read-only blocks stay in place.</p>
     <p className="block-move-status" role="status">{moveNotice}</p>
+    {openHighlight !== null && <p className="message error" role="status">A highlight on this page has no "Highlight ends" bar, so it runs to the end of the page. Undo the removal, or add a new Highlight and remove its extra start bar.</p>}
     {removedBlock && <div className="block-removal-notice">
       <span>{removedBlock.segment.kind === 'markdown' ? 'Text block' : 'Block'} removed.</span>
       <button type="button" onClick={undoRemoval}>Undo removal</button>
     </div>}
-    {visibleSegments.map((segment, index) => segment.protectedType === 'setup' ? null : <div className="block-row" tabIndex={-1} ref={(row) => { if (row) blockRows.current.set(segment.id, row); else blockRows.current.delete(segment.id); }} key={`${segmentSession}:${segment.id}`}>
+    {visibleSegments.map((segment, index) => segment.protectedType === 'setup' ? null : <div className={`block-row${inHighlight.has(segment.id) ? ' in-highlight' : ''}`} tabIndex={-1} ref={(row) => { if (row) blockRows.current.set(segment.id, row); else blockRows.current.delete(segment.id); }} key={`${segmentSession}:${segment.id}`}>
       {segment.kind === 'protected'
         ? segment.legacyChipList || segment.legacyCardGrid
           ? <RichTextEditor structured initialValue={segment.content} onChange={content => update(segment.id, content)} />

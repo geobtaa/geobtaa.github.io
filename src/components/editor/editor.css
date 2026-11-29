@@ -98,10 +98,14 @@ input, textarea, .page-settings select { width: 100%; padding: .7rem; border: 1p
 .block-inserter-menu summary { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem; border: 1px solid var(--editor-accent-border); border-radius: .35rem; background: var(--editor-accent-soft); color: var(--editor-accent-hover); font-weight: 650; cursor: pointer; list-style: none; }
 .block-inserter-menu summary::-webkit-details-marker { display: none; }
 .block-inserter-menu summary:focus-visible { outline: 3px solid var(--editor-accent); outline-offset: 3px; }
-.block-menu-list { position: absolute; z-index: 6; top: calc(100% + .35rem); right: 0; display: grid; width: 10rem; padding: .35rem; border: 1px solid var(--editor-border-strong); border-radius: .35rem; background: var(--editor-surface); box-shadow: 0 6px 16px rgb(15 23 42 / 15%); }
+.block-menu-list { position: absolute; z-index: 6; top: calc(100% + .35rem); right: 0; display: grid; width: 11rem; padding: .35rem; border: 1px solid var(--editor-border-strong); border-radius: .35rem; background: var(--editor-surface); box-shadow: 0 6px 16px rgb(15 23 42 / 15%); }
 .block-menu-list button { min-height: 44px; padding: .55rem .75rem; border: 0; border-radius: .25rem; background: var(--editor-surface); color: var(--editor-accent); text-align: left; }
 .block-menu-list button:hover { background: var(--editor-accent-soft); color: var(--editor-accent-hover); }
 .block-menu-list { max-height: min(26rem, 60vh); overflow-y: auto; }
+.block-menu-list hr { width: 100%; margin: .25rem 0; border: 0; border-top: 1px solid var(--editor-border); }
+/* With a mouse, compact options let the whole menu fit without scrolling (in windows tall enough);
+   it never runs past the bottom of the window. Touch screens keep 44px targets. */
+@media (pointer: fine) { .block-menu-list { max-height: min(36rem, calc(100vh - 14rem)); } .block-menu-list button { min-height: 2rem; padding: .35rem .75rem; } }
 .collection-block { padding: 1rem; border: 1px solid var(--editor-border); border-radius: .5rem; background: var(--editor-subtle); min-width: 0; }
 .collection-heading { display: block; color: var(--editor-muted); }
 .collection-status { min-height: 1.2em; margin: .35rem 0; font-size: .85rem; color: var(--editor-muted); }
@@ -405,3 +409,11 @@ code { font-size: .9em; }
 .recovery-file-hint { color: var(--editor-muted); }
 .recovery-file-error { color: var(--editor-error-text); overflow-wrap: anywhere; }
 .backup-restore-dialog p { overflow-wrap: anywhere; }
+
+/* Highlight markers: start and end bars, with a stripe on the blocks between them. */
+.highlight-marker { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; padding: .6rem .9rem; border: 1px solid #c9a227; border-radius: .4rem; background: #fdf6dc; color: #5c4a0c; }
+.highlight-marker-monthly { border-color: #5d8fb5; background: #e8f1f8; color: #003c5b; }
+.highlight-marker label { display: inline-flex; align-items: center; gap: .4rem; margin: 0; font-size: .85rem; }
+.highlight-marker small { flex-basis: 100%; font-size: .8rem; }
+.highlight-marker-end small { display: none; }
+.block-row.in-highlight > :first-child { box-shadow: -.6rem 0 0 -.35rem #5d8fb5; }

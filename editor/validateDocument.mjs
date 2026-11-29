@@ -4,6 +4,7 @@ import { LINK_CARD_IMPORT } from '../src/components/editor/linkCardMdx.ts';
 import { LINK_BUTTON_IMPORT } from '../src/components/editor/linkButtonMdx.ts';
 import { SIMPLE_COMPONENTS } from '../src/components/editor/simpleComponents.ts';
 import { COLLECTION_BLOCKS } from '../src/components/editor/collectionMdx.ts';
+import { HIGHLIGHT_START, HIGHLIGHT_END } from '../src/components/editor/highlightMarkers.ts';
 import { parseBodySyntax, mdxOnlyMarkdownNode, MDX_COMPONENT_MESSAGE } from '../src/components/editor/contentSyntax.ts';
 import { parseContainedLinkCards } from '../src/components/editor/containedLinkCards.ts';
 import { parseLegacyChipList } from '../src/components/editor/legacyChipList.ts';
@@ -12,7 +13,7 @@ import { parseLegacyCardGrid } from '../src/components/editor/legacyCardGrid.ts'
 const generatedImports = new Set([
   LINK_CARD_IMPORT, LINK_BUTTON_IMPORT,
   ...Object.values(SIMPLE_COMPONENTS).map(({ component, binding }) => `import { ${component} as ${binding} } from '@astrojs/starlight/components';`),
-  ...Object.values(COLLECTION_BLOCKS).map(({ binding, path }) => `import ${binding} from '${path}';`),
+  ...[...Object.values(COLLECTION_BLOCKS), HIGHLIGHT_START, HIGHLIGHT_END].map(({ binding, path }) => `import ${binding} from '${path}';`),
 ]);
 const invalid = message => Object.assign(new Error(message), { status: 400 });
 const key = source => source.replace(/\r?\n$/, '');

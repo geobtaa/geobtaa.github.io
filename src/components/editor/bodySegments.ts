@@ -5,6 +5,7 @@ import { parseSimpleComponentMdx } from './simpleComponents.ts';
 import { parseLinkButtonMdx } from './linkButtonMdx.ts';
 import { parseLinkCardMdx } from './linkCardMdx.ts';
 import { parseCollectionMdx } from './collectionMdx.ts';
+import { parseHighlightMarker } from './highlightMarkers.ts';
 import { parseContainedLinkCards } from './containedLinkCards.ts';
 import { parseLegacyChipList } from './legacyChipList.ts';
 import { parseLegacyCardGrid } from './legacyCardGrid.ts';
@@ -98,7 +99,7 @@ export function splitBody(body: string, { format = 'mdx' }: { mergeProtected?: b
     } else if (format === 'mdx' && (parseLegacyChipList(raw) || parseLegacyCardGrid(raw))) {
       // The collection fields are editable; its legacy component/layout stays anchored.
       push('protected', raw, protection);
-    } else if (parseLinkCardMdx(raw) || parseLinkButtonMdx(raw) || parseSimpleComponentMdx(raw) || parseCollectionMdx(raw)) {
+    } else if (parseLinkCardMdx(raw) || parseLinkButtonMdx(raw) || parseSimpleComponentMdx(raw) || parseCollectionMdx(raw) || parseHighlightMarker(raw)) {
       push('structured', raw);
     } else if (matchFormattedImage(raw)?.raw === raw.replace(/\r?\n$/, '') || supportedMarkdownNode(node)) {
       push('markdown', raw);

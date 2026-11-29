@@ -9,6 +9,7 @@ import { SimpleComponentBlocks } from './SimpleComponentBlock.ts';
 import { LinkButtonBlock } from './LinkButtonBlock.ts';
 import { LinkCardBlock } from './LinkCardBlock.ts';
 import { CollectionBlocks } from './CollectionBlockViews.ts';
+import { HighlightMarkerBlock } from './HighlightMarkerBlock.ts';
 import { PreviewLink } from './previewLinks.ts';
 
 type EditImage = (position: number, image: { src: string; alt: string; title: string }) => void;
@@ -201,7 +202,7 @@ export type ChooseImage = (current: string, select: (source: string) => void) =>
 export function richTextEditorOptions(initialContent: string, onChange: (markdown: string) => void, previewBase = '', onEditImage?: EditImage, readOnlyPreview = false, articlePreview = true, onChooseImage?: ChooseImage): Partial<EditorOptions> {
   return {
     extensions: [
-      StarterKit.configure({ codeBlock: false, link: false, undoRedo: readOnlyPreview ? false : {}, trailingNode: { notAfter: ['linkCardBlock', 'linkButtonBlock', ...SimpleComponentBlocks.map((block) => block.name), ...CollectionBlocks.map(block => block.name)] } }),
+      StarterKit.configure({ codeBlock: false, link: false, undoRedo: readOnlyPreview ? false : {}, trailingNode: { notAfter: ['linkCardBlock', 'linkButtonBlock', ...SimpleComponentBlocks.map((block) => block.name), ...CollectionBlocks.map(block => block.name), HighlightMarkerBlock.name] } }),
       SafeCodeBlock,
       (readOnlyPreview ? PreviewLink : SafeLink).configure({ openOnClick: false }),
       TableKit,
@@ -210,6 +211,7 @@ export function richTextEditorOptions(initialContent: string, onChange: (markdow
       LinkButtonBlock.configure({ readOnly: readOnlyPreview }),
       ...SimpleComponentBlocks.map(block => block.configure({ readOnly: readOnlyPreview })),
       ...CollectionBlocks.map(block => block.configure({ readOnly: readOnlyPreview, imageUrl: (source: string) => imagePreviewUrl(source, previewBase), chooseImage: onChooseImage })),
+      HighlightMarkerBlock.configure({ readOnly: readOnlyPreview }),
       LiteralEntities,
       MdxMarkdown.configure({ markedOptions: { gfm: true } }),
     ],
