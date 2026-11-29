@@ -78,9 +78,10 @@ Protect these properties. Most other complexity is optional.
 ## Working with the maintainer
 
 - Explain changes in plain language. Note anything an editor will notice.
-- Make changes on a branch and open a PR unless the maintainer says otherwise.
+- Make changes on a branch unless the maintainer says otherwise.
 - Never commit secrets. The editor's OAuth and Cloudflare settings live in the
   Cloudflare dashboard, not in the repository.
+- Do not perform commits or open PRs on behalf of the maintainer.
 
 ## Repository map
 
