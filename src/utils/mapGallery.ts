@@ -16,6 +16,10 @@ export interface GalleryMap {
   publication_status?: string;
 }
 
+const GALLERY_FIELDS: (keyof GalleryMap)[] = [
+  'year', 'title', 'name', 'institution', 'other_authors', 'abstract', 'link', 'image', 'kind', 'publish_status', 'publication_status',
+];
+
 const csvPath = path.join(process.cwd(), 'src/content/docs/conference/map-gallery/submissions.csv');
 
 export async function loadGalleryMaps(): Promise<GalleryMap[]> {
@@ -25,7 +29,13 @@ export async function loadGalleryMaps(): Promise<GalleryMap[]> {
     skipEmptyLines: true,
   });
 
-  return parseResult.data as GalleryMap[];
+  // Only pass on the columns the gallery displays. The page and preview.json
+  // are public, so extra columns from a form export (such as email) stay out.
+  return (parseResult.data as Record<string, string>[]).map((row) => {
+    const map: Partial<GalleryMap> = {};
+    for (const field of GALLERY_FIELDS) if (row[field] !== undefined) map[field] = row[field];
+    return map as GalleryMap;
+  });
 }
 
 export function isPublished(map: GalleryMap): boolean {
