@@ -3,7 +3,7 @@ import ChipList from '../editor-blocks/ChipList.astro';
 import Metrics from '../editor-blocks/Metrics.astro';
 interface Props { kind: string; helpBase: string; }
 const { kind, helpBase } = Astro.props;
-const names: Record<string, string> = { text: 'Text', 'link-card': 'Link Card', 'link-button': 'Link Button', badge: 'Badge', callout: 'Callout', card: 'Card', 'chip-list': 'Chip List', 'card-grid': 'Card Grid', metrics: 'Metrics' };
+const names: Record<string, string> = { text: 'Text', 'link-card': 'Link Card', 'link-button': 'Link Button', badge: 'Badge', callout: 'Callout', card: 'Card', 'chip-list': 'Chip List', 'card-grid': 'Card Grid', metrics: 'Metrics', 'image-showcase': 'Image Showcase', 'link-showcase': 'Link Showcase' };
 if (!(kind in names)) throw new Error(`Unknown help block example: ${kind}`);
 ---
 <section class="block-example" aria-label={`${names[kind]} example`} data-block-example={kind}>
@@ -17,6 +17,8 @@ if (!(kind in names)) throw new Error(`Unknown help block example: ${kind}`);
   {kind === 'chip-list' && <ChipList items={JSON.stringify(['Historical maps', 'Imagery', 'Open data'])} />}
   {kind === 'card-grid' && <div class="example-card-grid"><div class="example-card"><strong>Find maps</strong><p>Explore the collections by topic or location.</p></div><div class="example-card"><strong>Use spatial data</strong><p>Find resources for your next research project.</p></div></div>}
   {kind === 'metrics' && <Metrics items={JSON.stringify([{ label: 'New records', value: '1,250' }, { label: 'Partner libraries', value: '15' }])} />}
+  {kind === 'image-showcase' && <div class="example-showcase"><a class="example-showcase-card" href={`${helpBase}#images`}><span class="example-thumbnail" aria-hidden="true"></span><strong>Mapping Our Collections (2025)</strong></a><a class="example-showcase-card" href={`${helpBase}#images`}><span class="example-thumbnail alt" aria-hidden="true"></span><strong>Open Data at Ten (2024)</strong></a></div>}
+  {kind === 'link-showcase' && <div class="example-card-grid"><a class="example-link-card" href={`${helpBase}#publish-a-page`}><strong>Publish a page</strong><span>Save a draft, review it, and publish.</span></a><a class="example-link-card" href={`${helpBase}#images`}><strong>Add images</strong><span>Choose or upload images for your page.</span></a></div>}
 </section>
 <style is:global>
   .block-example { margin-block: 1rem 2rem; padding: 1.25rem; border: 1px solid var(--gin-border); border-radius: .75rem; background: var(--gin-surface); }
@@ -36,6 +38,12 @@ if (!(kind in names)) throw new Error(`Unknown help block example: ${kind}`);
   .block-example .example-card { padding: 1.25rem; border: 1px solid var(--gin-border); }
   .block-example .example-card strong { font-size: 1.125rem; }
   .block-example .example-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
+  .block-example .example-showcase { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; }
+  .block-example a.example-showcase-card { display: flex; flex-direction: column; border: 1px solid var(--gin-border); border-radius: .5rem; overflow: hidden; text-decoration: none; box-shadow: 0 1px 3px rgb(15 23 42 / 8%); }
+  .block-example a.example-showcase-card strong { padding: .75rem; }
+  .block-example .example-thumbnail { aspect-ratio: 4 / 3; background: linear-gradient(135deg, #dbe7f3, #9fb9d6); }
+  .block-example .example-thumbnail.alt { background: linear-gradient(135deg, #e8eedf, #a9c08f); }
+  .block-example .example-card-grid a.example-link-card { height: 100%; box-sizing: border-box; }
   .block-example .chip-list { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; }
   .block-example .chip-list > li { padding: .4rem 1rem; background: #eef3f8; border-radius: .35rem; }
   .block-example h3 { margin-top: 0; }
