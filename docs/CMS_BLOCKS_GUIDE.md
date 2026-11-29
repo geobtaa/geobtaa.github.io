@@ -6,7 +6,7 @@ Return to the [user guide](CMS_USER_GUIDE.md) for saving, images, and publishing
 
 ## Block types
 
-Choose **Add block** to insert one of these blocks. Each has fields or controls for its content.
+Choose **Add block below** to insert one of these blocks. Each has fields or controls for its content.
 
 | Block | What it does | When to use it |
 | --- | --- | --- |
@@ -127,8 +127,8 @@ Click inside a Text block to write. Select text, then use the toolbar to format 
 
 ## Add, move, or remove blocks
 
-- Click **Add block** beside a block to insert another block after it. This adds a whole block; it does not insert one at the typing cursor inside your text.
-- Use **Move up** or **Move down** to change a block's position. Blocks cannot move across protected content.
+- Click **Add block below** beside a block to insert another block after it. To put a block between two others, use the button on the upper one. The buttons stay in view as you scroll through a long block. This adds a whole block; it does not insert one at the typing cursor inside your text.
+- Use the small **↑** and **↓** arrows under **Add block below** to change a block's position. Blocks cannot move across protected content.
 - Use **Remove Text block**, or the matching Remove button for another block, to remove the whole block. Removing a Text block also removes the images and tables inside it.
 - **Undo removal** restores the most recently removed block. Use it before adding, moving, or removing another block, since those actions clear or replace this undo option.
 - Click **Save draft** to save block changes.

@@ -82,7 +82,7 @@ Some pages have a **Page code imports** panel. It shows imports and other page c
 
 ## Blocks
 
-A block is a section of page content. Choose **Add block** to insert text, links,
+A block is a section of page content. Choose **Add block below** to insert text, links,
 cards, callouts, and other supported layouts.
 
 See the [Blocks guide](CMS_BLOCKS_GUIDE.md) for the block types, a visual example

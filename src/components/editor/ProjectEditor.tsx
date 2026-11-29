@@ -283,7 +283,7 @@ function BlockInserter({ onInsert, onAddText, mdx }: { onInsert: (component: Ins
     <details ref={menuRef} name="add-content-block" className="block-inserter-menu" onKeyDown={(event) => {
       if (event.key === 'Escape') { event.preventDefault(); closeMenu(); restoreFocus(); }
     }} onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as globalThis.Node)) closeMenu(); }}>
-      <summary>＋ Add block</summary>
+      <summary>＋ Add block below</summary>
       <div className="block-menu-list" onMouseDown={(event) => {
         // WebKit can return focus to the text editor before an option's click.
         // Keep focus here so onBlur does not close the menu before activation.
@@ -577,13 +577,13 @@ function BodyEditor({ initialValue, onChange, format = 'mdx' }: { initialValue: 
           ? <ContainedLinkCardsEditor source={segment.content} onChange={content => update(segment.id, content)} />
           : <div><ProtectedSource segment={segment} />{canRemoveProtected(segment, format) && <button type="button" className="remove-protected" onClick={() => removeBlock(segment.id)}>Remove original block</button>}</div>
         : <RichTextEditor onRemove={() => removeBlock(segment.id)} structured={segment.kind === 'structured'} initialValue={segment.content} onChange={(content) => update(segment.id, content)} />}
-      <div className="block-controls">
-        {segment.kind !== 'protected' && <div className="block-move-buttons" role="group" aria-label={`Move block ${index + 1}`}>
-          <button type="button" data-move="-1" disabled={!visibleSegments[index - 1] || visibleSegments[index - 1].kind === 'protected'} onClick={() => move(segment.id, -1)}>↑ Move up</button>
-          <button type="button" data-move="1" disabled={!visibleSegments[index + 1] || visibleSegments[index + 1].kind === 'protected'} onClick={() => move(segment.id, 1)}>↓ Move down</button>
-        </div>}
+      <div className="block-controls"><div className="block-controls-sticky">
         <BlockInserter mdx={format === 'mdx'} onInsert={(component, raw) => insertComponent(segment.id, component, raw)} onAddText={() => addTextBlock(segment.id)} />
-      </div>
+        {segment.kind !== 'protected' && <div className="block-move-buttons" role="group" aria-label={`Move block ${index + 1}`}>
+          <button type="button" data-move="-1" aria-label="Move block up" title="Move block up" disabled={!visibleSegments[index - 1] || visibleSegments[index - 1].kind === 'protected'} onClick={() => move(segment.id, -1)}>↑</button>
+          <button type="button" data-move="1" aria-label="Move block down" title="Move block down" disabled={!visibleSegments[index + 1] || visibleSegments[index + 1].kind === 'protected'} onClick={() => move(segment.id, 1)}>↓</button>
+        </div>}
+      </div></div>
     </div>)}
     {!contentSegments.length && <div className="empty-body">
       <p>No content blocks. Add a block to continue.</p>
