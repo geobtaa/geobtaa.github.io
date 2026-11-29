@@ -19,6 +19,10 @@ import { Card as CmsCard } from '@astrojs/starlight/components';
 import CmsChipList from 'src/components/editor-blocks/ChipList.astro';
 import CmsMetrics from 'src/components/editor-blocks/Metrics.astro';
 import { LinkCard } from '@astrojs/starlight/components';
+import CmsHighlight from 'src/components/editor-blocks/Highlight.astro';
+import CmsHighlightEnd from 'src/components/editor-blocks/HighlightEnd.astro';
+
+<CmsHighlight style="monthly" />
 
 ## BTAA-GIN Work Featured at Fall Conferences
 
@@ -32,11 +36,17 @@ In fall of 2026, BTAA-GIN members presented the network's work at regional and n
 - **Data Citation Generator**: Innocensia Achieng Owuor (Purdue University) demonstrated the BTAA-GIN Data Citation Generator and discussed how the tool helps address challenges in citing geospatial data accurately and consistently at the *Midwest Data Librarian Symposium*.
 - **BTAA BIG Map Collection**: Theresa Quill (Indiana University), Heather Ross (Penn State University), and Kathleen Weessies (Michigan State University) shared an update on the initiative and ongoing collaborative efforts to improve access to cartographic resources at the *Western Association of Map Libraries (WAML) Conference*.
 
+<CmsHighlightEnd />
+
+
 ## Program Activities
 
 ### Committees
 
+
+
 <CmsCardGrid cards="[{&quot;title&quot;:&quot;Technology&quot;,&quot;body&quot;:&quot;- Collaborated with CEC on Geoportal demo\n- Set charge for the Collections sub-group\n\n&quot;},{&quot;title&quot;:&quot;Community Engagement&quot;,&quot;body&quot;:&quot;- Live Geoportal Demo Webinar went well with 76 attendees and 206 registrants\n- Planning is kicking off for the Big Ten GIS Conference\n\n&quot;},{&quot;title&quot;:&quot;Knowledge&quot;,&quot;body&quot;:&quot;- Continued conversations on the potential of research/interest groups around research survey results\n- Shared out what people are doing at their own libraries with AI\n\n&quot;},{&quot;title&quot;:&quot;Coordination&quot;,&quot;body&quot;:&quot;- Committee gave feedback on first draft of 2026 Impact Report\n- Held discussion on Geoportal Metadata Planning\n\n&quot;}]" />
+
 
 <CmsCard title="Workgroups">
 
@@ -75,7 +85,17 @@ Multiple conference presentations of the Data Citation Generator&#58; CMPASS Edu
 />
 
 
+
+
+
 ### Top Google searches leading to the Geoportal
+
+
+
+
+
+
+
 
 
 <CmsChipList items="[&quot;btaa geoportal&quot;,&quot;sanborn maps nyc&quot;,&quot;abandoned buildings near me&quot;,&quot;central ohio school district map&quot;,&quot;warren county ohio gis&quot;,&quot;sanborn maps&quot;,&quot;columbus school district map&quot;]" />
@@ -90,11 +110,13 @@ Multiple conference presentations of the Data Citation Generator&#58; CMPASS Edu
 
 <CmsMetrics items="[{&quot;label&quot;:&quot;Total records as of Nov 5, 2026:&quot;,&quot;value&quot;:&quot; 149,336&quot;}]" />
 
+
 <LinkCard
   title="Harvesting Activities"
   href="https://gin.btaa.org/harvest-operations/latest/retrospective/"
   description="View Harvest Operations dashboard"
 />
+
 
 <LinkCard
   title="Web developement"
