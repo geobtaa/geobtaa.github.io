@@ -84,7 +84,7 @@ test('routine recovery uses a list indicator and concise editor notice, without 
     assert.equal(await evaluate(`${recoveryKeys}.length`), 1, 'cancel preserves local work');
     await evaluate(`${button('Restore changes')}.click()`);
     await waitFor(`${title}.value === 'Routine unsaved work' && !document.querySelector('.top-save').disabled`);
-    assert.match(await evaluate('document.querySelector(".message.success").textContent'), /restored changes.*not been confirmed saved/s);
+    assert.match(await evaluate('document.querySelector(".message.success").textContent'), /restored changes.*not saved yet/s);
     await evaluate('document.querySelector(".editor-navigation .back").click()'); await answerLeaveDialog(browser);
     await waitFor('!!document.querySelector(".project-list")');
     await evaluate('document.querySelector(".editor-navigation .back").click()');

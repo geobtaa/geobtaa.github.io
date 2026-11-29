@@ -67,7 +67,7 @@ test('confirmed publication, cancellation and verified deployment preserve the f
   await waitFor('document.querySelector(".publication-heading").textContent==="Needs attention"');
   await evaluate(`window.deploymentFailed=false;window.deployed=true;${button('Refresh status')}.click()`);
   await waitFor('document.querySelector(".publication-heading").textContent==="Published"');
-  assert.match(await evaluate('document.querySelector(".publication-history").textContent'),/website update was verified/);
+  assert.match(await evaluate('document.querySelector(".publication-history").textContent'),/website update was confirmed/);
   assert.equal(await evaluate('document.querySelector(".publication-heading").textContent'),'Published');
   assert.equal(await evaluate('document.querySelector(".tiptap").textContent'),'Saved selected work.');
   const count=await evaluate('window.reads.length');await evaluate('window.pause(180)');assert.equal(await evaluate('window.reads.length'),count,'polling stops after verified deployment');
@@ -87,7 +87,7 @@ test('unpublish auto-merge is explicitly confirmed, cancellable and never declar
   assert.equal(await evaluate('document.querySelector(".publication-heading").textContent'),'Unpublishing…');
   await evaluate('window.complete();window.websiteUnavailable=true');
   await waitFor('document.querySelector(".publication-notice").textContent.includes("temporarily unavailable")');
-  assert.equal(await evaluate('document.querySelector(".publication-history")?.textContent.includes("website update was verified") || false'),false);
+  assert.equal(await evaluate('document.querySelector(".publication-history")?.textContent.includes("website update was confirmed") || false'),false);
   await evaluate(`window.websiteUnavailable=false;window.deployed=true;${button('Refresh status')}.click()`);
   await waitFor('document.querySelector(".publication-heading").textContent==="Unpublished"');
   assert.match(await evaluate('document.querySelector(".tiptap").textContent'),/Original text/);
@@ -132,11 +132,11 @@ test('a newly merged request never inherits deployment confirmation from a previ
   await waitFor('!!document.querySelector(".publication-history")');await evaluate('window.submit()');
   await waitFor('!!window.finish && !!document.querySelector(".publication-notice")');
   assert.equal(await evaluate('document.querySelector(".publication-heading").textContent'),'Publishing…');
-  assert.equal(await evaluate('document.querySelector(".publication-history")?.textContent.includes("website update was verified") || false'),false,'old deployment evidence is cleared before the new read completes');
+  assert.equal(await evaluate('document.querySelector(".publication-history")?.textContent.includes("website update was confirmed") || false'),false,'old deployment evidence is cleared before the new read completes');
   assert.match(await evaluate('document.querySelector(".publication-notice").textContent'),/automatically/);
   await evaluate('window.finish(window.next)');
   await waitFor(`${namedLink('Publication request #41 on GitHub', 'document.querySelector(".publication-status")')}?.href.endsWith("/41")`);
-  assert.equal(await evaluate('document.querySelector(".publication-history")?.textContent.includes("website update was verified") || false'),false);
+  assert.equal(await evaluate('document.querySelector(".publication-history")?.textContent.includes("website update was confirmed") || false'),false);
  });
 });
 test('Library status reads are limited to two visible rows at a time',options,async()=>{
