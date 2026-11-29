@@ -80,3 +80,20 @@ test('collection blocks move as complete editable blocks without crossing protec
   assert.ok(moved.map(segment => segment.content).join('').indexOf(grid) < moved.map(segment => segment.content).join('').indexOf(chips));
   assert.equal(moved[0].content, '<Unknown />\n');
 });
+
+test('showcases keep literal entry text, one entry per line, and their images are saved with the draft', async () => {
+  const { imageReferences } = await import('./publicationCandidate.mjs');
+  const entries = [{ title: "Maryland's <b>poster</b> & {title}", href: 'https://example.com/?a=1&b=2', image: '@images/poster.png', description: 'Line one\nline two' }, { title: 'Second', href: '/scholarship/', image: '@images/nested/second.webp', description: '' }];
+  const raw = createCollectionMdx('imageShowcase', entries);
+  assert.equal(raw.split('\n').length, entries.length + 2);
+  assert.deepEqual(parseCollectionMdx(raw).data, entries);
+  assert.equal(updateCollectionMdx(raw, entries), raw);
+  assert.deepEqual(parseCollectionMdx(updateCollectionMdx(raw, [...entries].reverse())).data, [...entries].reverse());
+  assert.equal(splitBody(`Intro\n\n${raw}\n`).find(segment => segment.content.includes('CmsImageShowcase')).kind, 'structured');
+  assert.deepEqual([...imageReferences(`---\ntitle: Posters\n---\n\n${raw}\n`, 'posters.mdx')].sort(), ['nested/second.webp', 'poster.png']);
+  // Hand-edited or unfamiliar data stays protected instead of being rewritten.
+  for (const source of [raw.replace('"description":""', '"description":"","extra":"x"'), raw.replace(/\n/g, '\r\n'), createCollectionMdx('linkShowcase', [{ title: 'A', href: '/a', description: '' }]).replace('"href"', '"url"')]) {
+    assert.equal(parseCollectionMdx(source), null);
+    assert.equal(splitBody(source)[0].kind, 'protected');
+  }
+});

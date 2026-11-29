@@ -351,8 +351,10 @@ function BlockInserter({ onInsert, onAddText, mdx }: { onInsert: (component: Ins
 }
 
 function RichTextEditor({ initialValue, onChange, structured = false, onRemove }: { onRemove?: () => void; structured?: boolean; initialValue: string; onChange: (value: string) => void }) {
-  const [imagePicker, setImagePicker] = useState<{ image?: ImageFields; position?: number } | null>(null);
-  const editor = useEditor({ ...richTextEditorOptions(initialValue, onChange, API, (position, image) => setImagePicker({ position, image })), editable: !structured, immediatelyRender: false });
+  const [imagePicker, setImagePicker] = useState<{ image?: ImageFields; position?: number; select?: (source: string) => void } | null>(null);
+  // Image Showcase entries open the same picker; thumbnails need no alt text.
+  const chooseImage = (current: string, select: (source: string) => void) => setImagePicker({ image: { src: current, alt: '' }, select });
+  const editor = useEditor({ ...richTextEditorOptions(initialValue, onChange, API, (position, image) => setImagePicker({ position, image }), false, true, chooseImage), editable: !structured, immediatelyRender: false });
   const active = useEditorState({
     editor,
     selector: ({ editor }) => {
@@ -435,8 +437,9 @@ function RichTextEditor({ initialValue, onChange, structured = false, onRemove }
         <button type="button" className="link-button component-remove" title="Remove this Text block and all its content" onClick={onRemove}>Remove Text block</button>
       </div>}
       {structured && onRemove && <button type="button" className="link-button component-remove" onClick={onRemove}>Remove {collectionKind ? COLLECTION_BLOCKS[collectionKind].label : simpleKind ? SIMPLE_COMPONENTS[simpleKind].label : editor.state.doc.firstChild?.type.name === 'linkButtonBlock' ? 'Link Button' : 'Link Card'}</button>}
-      {imagePicker && <RepositoryImagePicker initialImage={imagePicker.image} onClose={() => setImagePicker(null)} onSelect={(src, alt, title) => {
-        if (imagePicker.position !== undefined) editor.chain().focus().setNodeSelection(imagePicker.position).updateAttributes('image', { src, alt, title }).run();
+      {imagePicker && <RepositoryImagePicker initialImage={imagePicker.image} showCaption={!imagePicker.select} onClose={() => setImagePicker(null)} onSelect={(src, alt, title) => {
+        if (imagePicker.select) imagePicker.select(src);
+        else if (imagePicker.position !== undefined) editor.chain().focus().setNodeSelection(imagePicker.position).updateAttributes('image', { src, alt, title }).run();
         else editor.chain().focus().insertContentAt(editor.state.selection.to, { type: 'image', attrs: { src, alt, title } }).run();
       }} />}
 

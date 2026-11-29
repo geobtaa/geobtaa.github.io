@@ -11,10 +11,10 @@ tags:
 ---
 
 import { LinkCard } from '@astrojs/starlight/components';
-import { ShowcaseText } from 'starlight-showcases';
 import Table from '/src/components/Table.astro';
 import TwoThirdsLayout from '/src/components/TwoThirdsLayout.astro';
 import CenterLayout from 'src/components/CenterLayout.astro';
+import CmsLinkShowcase from 'src/components/editor-blocks/LinkShowcase.astro';
 
 <TwoThirdsLayout>
 <div slot="left">
@@ -64,36 +64,13 @@ If a general search doesn't yield results, you can browse specific collections. 
 These maps are freely available to everyone.
 
 
-<ShowcaseText
-  entries={[
-    {
-      href: 'https://geo.btaa.org/search?include_filters[b1g_localCollectionLabel_sm][]=Sanborn%20Fire%20Insurance%20Maps%3A%20Illinois',
-      title: 'Illinois',
-      description: 'This collection from the University of Illinois contains maps that pre-date 1923.',
-    },
-    {
-      href: 'https://geo.btaa.org/search?include_filters[dct_isPartOf_sm][]=01d-05',
-      title: 'Indiana',
-      description: 'This collection from Indiana University contains over 10,000 maps of Indiana cities and towns, dating from the 1880s to 1925.',
-    },
-    {
-      href: 'https://geo.btaa.org/search?q=Fire+insurance&include_filters%5Bschema_provider_s%5D%5B%5D=University+of+Minnesota',
-      title: 'Minnesota--Minneapolis',
-      description: 'The University of Minnesota has scanned fire insurance maps of Minneapolis from 1912 and the 1925-1930 period',
-    },
-    {
-      href: 'https://geo.btaa.org/search?q=&include_filters%5Bschema_provider_s%5D%5B%5D=Princeton&include_filters%5Bgbl_resourceType_sm%5D%5B%5D=Fire+insurance+maps',
-      title: 'New Jersey',
-      description: 'This collection from Princeton University covers the state of New Jersey for the period between the 1880s and 1924.',
-    },
-    {
-      href: 'https://geo.btaa.org/search?include_filters[dct_isPartOf_sm][]=08d-02',
-      title: 'Pennsylvania',
-      description: 'Penn State University has a near-complete collection of Sanborn maps for Pennsylvania. For items not yet in the Geoportal, the full collection can also be accessed directly at the <a href="https://libraries.psu.edu/about/collections/sanborn-fire-insurance-maps">Penn State University Libraries website</a>.',
-    },
-
-  ]}
-/>
+<CmsLinkShowcase entries='[
+  {"title":"Illinois","href":"https://geo.btaa.org/search?include_filters[b1g_localCollectionLabel_sm][]=Sanborn%20Fire%20Insurance%20Maps%3A%20Illinois","description":"This collection from the University of Illinois contains maps that pre-date 1923."},
+  {"title":"Indiana","href":"https://geo.btaa.org/search?include_filters[dct_isPartOf_sm][]=01d-05","description":"This collection from Indiana University contains over 10,000 maps of Indiana cities and towns, dating from the 1880s to 1925."},
+  {"title":"Minnesota--Minneapolis","href":"https://geo.btaa.org/search?q=Fire+insurance&amp;include_filters%5Bschema_provider_s%5D%5B%5D=University+of+Minnesota","description":"The University of Minnesota has scanned fire insurance maps of Minneapolis from 1912 and the 1925-1930 period"},
+  {"title":"New Jersey","href":"https://geo.btaa.org/search?q=&amp;include_filters%5Bschema_provider_s%5D%5B%5D=Princeton&amp;include_filters%5Bgbl_resourceType_sm%5D%5B%5D=Fire+insurance+maps","description":"This collection from Princeton University covers the state of New Jersey for the period between the 1880s and 1924."},
+  {"title":"Pennsylvania","href":"https://geo.btaa.org/search?include_filters[dct_isPartOf_sm][]=08d-02","description":"Penn State University has a near-complete collection of Sanborn maps for Pennsylvania. For items not yet in the Geoportal, the full collection can also be accessed directly on the Penn State University Libraries website."}
+]' />
 
 
 #### Licensed Collections

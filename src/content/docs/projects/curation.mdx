@@ -7,7 +7,7 @@ tableOfContents: true
 ---
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
-import { ShowcaseText } from 'starlight-showcases'
+import CmsLinkShowcase from 'src/components/editor-blocks/LinkShowcase.astro';
 
 ## Scope
 
@@ -17,32 +17,12 @@ In 2025, BTAA-GIN expanded its scope from metadata aggregation to data stewardsh
 
 ## Collection Plans and Reports
 
-<ShowcaseText
-  entries={[
-      {
-      title: "Follow our Geodata Collection Roadmap",
-      href: "/library/geodata-collection-roadmap",
-      description: "Our roadmap tracks our progress to fully implement the technology, partnerships, and curation strategies."
-    },
-    {
-      title: "Read our Geodata Collection Plan",
-      href: "/library/geodata-collection-strategic-plan",
-      description: "Our 2024 plan includes an overview of the expanded scope and the technology building blocks needed to meet this vision."
-        },
-    {
-      title: "Foundation Phase (3) Report",
-      href: "/library/geodata-collection-foundation-report/",
-      description: "Our Foundation Phase report describes the 2025-2026 phase."
-    },
-    {
-      title: "Framework Phase (4) Plan",
-      href: "/library/geodata-collection-framework-plan",
-      description: "Guidance for our 2026 phase, which includes new curation workflows, enhancements to our tools, communication strategy updates, and outreach plans"
-    },
-
-
-    ]}
-/>
+<CmsLinkShowcase entries='[
+  {"title":"Follow our Geodata Collection Roadmap","href":"/library/geodata-collection-roadmap","description":"Our roadmap tracks our progress to fully implement the technology, partnerships, and curation strategies."},
+  {"title":"Read our Geodata Collection Plan","href":"/library/geodata-collection-strategic-plan","description":"Our 2024 plan includes an overview of the expanded scope and the technology building blocks needed to meet this vision."},
+  {"title":"Foundation Phase (3) Report","href":"/library/geodata-collection-foundation-report/","description":"Our Foundation Phase report describes the 2025-2026 phase."},
+  {"title":"Framework Phase (4) Plan","href":"/library/geodata-collection-framework-plan","description":"Guidance for our 2026 phase, which includes new curation workflows, enhancements to our tools, communication strategy updates, and outreach plans"}
+]' />
 
 
 <div class='gold-highlight'>

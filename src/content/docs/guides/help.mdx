@@ -9,27 +9,12 @@ tags:
 ---
 
 import { LinkCard } from '@astrojs/starlight/components';
-import { ShowcaseText } from 'starlight-showcases';
+import CmsLinkShowcase from 'src/components/editor-blocks/LinkShowcase.astro';
 
 These guides provide help on using the BTAA Geoportal.
 
-<ShowcaseText
-  entries={[
-    {
-      title: 'BTAA Geoportal video tutorials',
-      href: '../../guides/geoportal-video-tutorials',
-      description: 'Step-by-step examples that apply BTAA Geoportal search strategies to real datasets',
-    },
-    {
-      title: 'Allmaps Plugin',
-      href: '../../guides/allmaps',
-      description: 'This page describes the Geoportal Allmaps Plugin and gives instructions for using this tool to create a georeferenced map overlay in the browser.',
-    },
-    {
-      title: 'Citing geospatial data',
-      href: '../../guides/cite-data',
-      description: 'This guide discusses data citation options and how to use the Cite widget in the BTAA Geoportal.',
-    },
-
-  ]}
-/>
+<CmsLinkShowcase entries='[
+  {"title":"BTAA Geoportal video tutorials","href":"../../guides/geoportal-video-tutorials","description":"Step-by-step examples that apply BTAA Geoportal search strategies to real datasets"},
+  {"title":"Allmaps Plugin","href":"../../guides/allmaps","description":"This page describes the Geoportal Allmaps Plugin and gives instructions for using this tool to create a georeferenced map overlay in the browser."},
+  {"title":"Citing geospatial data","href":"../../guides/cite-data","description":"This guide discusses data citation options and how to use the Cite widget in the BTAA Geoportal."}
+]' />

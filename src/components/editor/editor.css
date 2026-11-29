@@ -105,6 +105,12 @@ input, textarea, .page-settings select { width: 100%; padding: .7rem; border: 1p
 .collection-status { min-height: 1.2em; margin: .35rem 0; font-size: .85rem; color: var(--editor-muted); }
 .editor-chip-preview { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; }
 .editor-chip-preview li { padding: .35rem .8rem; border: 1px solid var(--editor-border-strong); border-radius: 999px; background: var(--editor-surface); overflow-wrap: anywhere; }
+.showcase-image-field img, .cms-showcase-entry img { display: block; max-width: 10rem; max-height: 7rem; object-fit: cover; border-radius: .3rem; }
+.cms-showcase { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.cms-showcase-links { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.cms-showcase-entry { padding: .75rem; border: 1px solid var(--editor-border-strong, #ccc); border-radius: .5rem; }
+.cms-showcase-entry img { max-width: 100%; margin-bottom: .5rem; }
+.cms-showcase-entry p { margin: .35rem 0 0; font-size: .9rem; }
 .collection-chip-entries, .collection-card-entries, .collection-metric-entries { display: grid; gap: .75rem; margin: .75rem 0; min-width: 0; }
 .collection-card-entries { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 .collection-entry { min-width: 0; margin: 0; padding: .75rem; border: 1px solid var(--editor-border-strong); border-radius: .4rem; background: var(--editor-surface); }

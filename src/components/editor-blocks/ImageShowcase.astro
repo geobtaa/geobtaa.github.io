@@ -1,0 +1,17 @@
+---
+import { ShowcaseImage } from 'starlight-showcases';
+import { parseCollectionData } from './data.mjs';
+import { isSafeComponentHref } from '../editor/componentLinkSafety.ts';
+
+// Thumbnails are repository images referenced as @images/<path>.
+const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/**/*.{png,jpg,jpeg,gif,webp}');
+const entries = ((parseCollectionData('imageShowcase', Astro.props.entries) || []) as { title: string; href: string; image: string; description: string }[]).filter(entry => Object.values(entry).some(value => value.trim()));
+const cards = entries.map(entry => {
+  const load = images[entry.image.replace(/^@images\//, '/src/assets/images/')];
+  if (!load) throw new Error(`Image Showcase "${entry.title}": image not found: ${entry.image || '(none)'}. Choose a repository image.`);
+  if (!isSafeComponentHref(entry.href)) throw new Error(`Image Showcase "${entry.title}": unsafe link.`);
+  return { title: entry.title, href: entry.href, description: entry.description || undefined, thumbnail: load() };
+});
+---
+
+{cards.length > 0 && <ShowcaseImage entries={cards} />}

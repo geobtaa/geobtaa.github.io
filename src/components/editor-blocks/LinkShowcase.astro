@@ -1,0 +1,14 @@
+---
+import { ShowcaseText } from 'starlight-showcases';
+import { parseCollectionData, escapeHtml } from './data.mjs';
+import { isSafeComponentHref } from '../editor/componentLinkSafety.ts';
+
+const entries = ((parseCollectionData('linkShowcase', Astro.props.entries) || []) as { title: string; href: string; description: string }[]).filter(entry => Object.values(entry).some(value => value.trim()));
+// Starlight's LinkCard renders title and description as HTML; keep them literal.
+const cards = entries.map(entry => {
+  if (!isSafeComponentHref(entry.href)) throw new Error(`Link Showcase "${entry.title}": unsafe link.`);
+  return { title: escapeHtml(entry.title), href: entry.href, description: entry.description ? escapeHtml(entry.description) : undefined };
+});
+---
+
+{cards.length > 0 && <ShowcaseText entries={cards} />}

@@ -14,7 +14,15 @@ export function imageReferences(content, filename, unknown = null) {
     if (match) refs.add(validateImagePath(match[1]));
     else unknown?.add(source);
   };
-  const walk = node => { if (node.type === 'image') add(node.url); for (const child of node.children || []) walk(child); };
+  const showcaseImages = node => {
+    const value = node.attributes?.find(attribute => attribute.type === 'mdxJsxAttribute' && attribute.name === 'entries')?.value;
+    try { for (const entry of JSON.parse(typeof value === 'string' ? value : '[]')) add(entry?.image); } catch { /* Unreadable data stays protected in the editor. */ }
+  };
+  const walk = node => {
+    if (node.type === 'image') add(node.url);
+    if (node.type === 'mdxJsxFlowElement' && node.name === 'CmsImageShowcase') showcaseImages(node);
+    for (const child of node.children || []) walk(child);
+  };
   walk(parseBodySyntax(parseContent(content).body, filename.endsWith('.md') ? 'md' : 'mdx'));
   for (const field of ['image', 'light', 'dark']) add(data.cover?.[field]);
   return refs;

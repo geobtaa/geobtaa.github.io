@@ -196,7 +196,9 @@ export function imagePreviewUrl(source: string, previewBase = ''): string {
   return pendingImagePreview(match[1]) || `${previewBase}/api/images/file/${path}`;
 }
 
-export function richTextEditorOptions(initialContent: string, onChange: (markdown: string) => void, previewBase = '', onEditImage?: EditImage, readOnlyPreview = false, articlePreview = true): Partial<EditorOptions> {
+export type ChooseImage = (current: string, select: (source: string) => void) => void;
+
+export function richTextEditorOptions(initialContent: string, onChange: (markdown: string) => void, previewBase = '', onEditImage?: EditImage, readOnlyPreview = false, articlePreview = true, onChooseImage?: ChooseImage): Partial<EditorOptions> {
   return {
     extensions: [
       StarterKit.configure({ codeBlock: false, link: false, undoRedo: readOnlyPreview ? false : {}, trailingNode: { notAfter: ['linkCardBlock', 'linkButtonBlock', ...SimpleComponentBlocks.map((block) => block.name), ...CollectionBlocks.map(block => block.name)] } }),
@@ -207,7 +209,7 @@ export function richTextEditorOptions(initialContent: string, onChange: (markdow
       LinkCardBlock.configure({ readOnly: readOnlyPreview }),
       LinkButtonBlock.configure({ readOnly: readOnlyPreview }),
       ...SimpleComponentBlocks.map(block => block.configure({ readOnly: readOnlyPreview })),
-      ...CollectionBlocks.map(block => block.configure({ readOnly: readOnlyPreview })),
+      ...CollectionBlocks.map(block => block.configure({ readOnly: readOnlyPreview, imageUrl: (source: string) => imagePreviewUrl(source, previewBase), chooseImage: onChooseImage })),
       LiteralEntities,
       MdxMarkdown.configure({ markedOptions: { gfm: true } }),
     ],
