@@ -31,9 +31,11 @@ export async function loadGalleryMaps(): Promise<GalleryMap[]> {
 
   // Only pass on the columns the gallery displays. The page and preview.json
   // are public, so extra columns from a form export (such as email) stay out.
-  return (parseResult.data as Record<string, string>[]).map((row) =>
-    Object.fromEntries(GALLERY_FIELDS.filter((field) => row[field] !== undefined).map((field) => [field, row[field]])),
-  ) as GalleryMap[];
+  return (parseResult.data as Record<string, string>[]).map((row) => {
+    const map: Partial<GalleryMap> = {};
+    for (const field of GALLERY_FIELDS) if (row[field] !== undefined) map[field] = row[field];
+    return map as GalleryMap;
+  });
 }
 
 export function isPublished(map: GalleryMap): boolean {
