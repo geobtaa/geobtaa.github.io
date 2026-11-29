@@ -79,8 +79,8 @@ input, textarea, .page-settings select { width: 100%; padding: .7rem; border: 1p
 .primary { background: var(--editor-accent) !important; border-color: var(--editor-accent) !important; color: var(--editor-surface) !important; }
 .rich-editor { border: 1px solid var(--editor-border-strong); border-radius: .4rem; overflow: clip; }
 /* Keep the formatting toolbar under the page's top bar (about 5.3rem tall) while scrolling a long
-   text block. On phones the top bar and toolbar wrap and would cover too much of the screen. */
-@media (min-width: 641px) { .rich-editor > .toolbar { position: sticky; top: 5.3rem; z-index: 5; } }
+   text block. On phones and short windows the bars would cover too much of the screen. */
+@media (min-width: 641px) and (min-height: 600px) { .rich-editor > .toolbar { position: sticky; top: 5.3rem; z-index: 5; } }
 .body-editor { display: grid; gap: .75rem; }
 .update-help { color: var(--editor-muted); }
 .update-options, .update-conversion-preview { margin: .75rem 0; padding: 1rem; border: 1px solid var(--editor-border-strong); border-radius: .4rem; background: var(--editor-subtle); }
