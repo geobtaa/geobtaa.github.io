@@ -19,7 +19,7 @@ const SHA = /^[a-f0-9]{40}$/;
 const CREATION_MARKER = 'CMS-Creation: ';
 const write = (data, method = 'POST') => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
 const failure = (status, message) => Object.assign(new Error(message), { status });
-export const draftConflict = () => failure(409, 'This page has changed in GitHub since you opened it. Someone saved a newer draft or the website version changed. Your unsaved edits are still here; download a backup before reopening the page.');
+export const draftConflict = () => failure(409, 'Someone saved a newer version of this page since you opened it. Your unsaved edits are still here; download a backup before reopening the page.');
 const mainChangedError = () => failure(409, 'This page was also changed on the website since your draft began, so the draft can no longer be saved or published safely. Open Recovery options, choose Save backup file, then Discard saved draft. Reopen the page and restore your backup.');
 export function decodeBytes(value) {
   try { return Uint8Array.from(atob(value.replace(/\s/g, '')), char => char.charCodeAt(0)); }

@@ -63,8 +63,8 @@ export function PublicationStatus({ path, filePath, head, sha, dirty, hasDraft =
       {publishedTime && <p className="publication-date-context">Date of the latest file change included in the live website.</p>}
       {fileUrl && <p><a href={fileUrl} target="_blank" rel="noopener noreferrer">View this file in GitHub</a></p>}
       {!idle && <>
-      {applied && <p>The request was merged and its website update was verified.</p>}
-      {current.state === 'closed' && <p>The request was closed. Saved work remains available.</p>}
+      {applied && <p>The website update was confirmed.</p>}
+      {current.state === 'closed' && <p>Publishing stopped before the page went live. Your saved work is still here.</p>}
       <p>Request status: {current.state}. Automatic publication: {current.autoMerge === true ? 'authorized' : current.autoMerge === false ? 'not authorized' : 'unconfirmed'}.</p>
       {(current.checks || current.checksState) && <p>Validation: {current.checks || current.checksState}.</p>}
       {current.reviewDecision && <p>Review: {current.reviewDecision}.</p>}

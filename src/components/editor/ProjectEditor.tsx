@@ -38,7 +38,7 @@ import { PROGRAM_UPDATE_OUTLINE } from '../../../editor/programUpdates.mjs';
 import { COLLECTION_BLOCKS, COLLECTION_KINDS, collectionKindForNode, createCollectionMdx, emptyCollectionData, ensureCollectionImport, type CollectionKind } from './collectionMdx';
 
 const API = import.meta.env.PUBLIC_PROJECT_EDITOR_API_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8787' : '');
-const CONFLICT = 'The saved version changed while you were editing. Your unsaved edits are still here. Download a backup before reopening the page; if an earlier publication just completed, try Save Draft again.';
+const CONFLICT = 'The saved version changed while you were editing. Your unsaved edits are still here. Download a backup before reopening the page; if an earlier publication just completed, try Save draft again.';
 
 const DraftImages = createContext<{ area: string; filename: string; add: (image: PendingImage) => void } | null>(null);
 
@@ -147,7 +147,7 @@ function RepositoryImagePicker({ initialImage, showCaption = true, onSelect, onC
   };
   const uploadImage = async (file?: File) => {
     if (!file) return;
-    if (!draftImages?.filename) { setImageError('Save Draft once before uploading an image. Your current edits will stay here.'); return; }
+    if (!draftImages?.filename) { setImageError('Save draft once before uploading an image. Your current edits will stay here.'); return; }
     const session = pickerSession.current;
     setImageBusy(true); setImageError('');
     try {
@@ -219,7 +219,7 @@ function RepositoryImagePicker({ initialImage, showCaption = true, onSelect, onC
           </section>
         </div>
         {imageError && <p className="message error" role="alert">{imageError}</p>}
-        <div className="actions image-picker-actions"><button type="button" onClick={() => onClose()}>Cancel</button><button className="primary" type="button" disabled={imageBusy} onClick={insertImage}>{initialImage ? 'Apply Changes' : 'Insert image'}</button></div>
+        <div className="actions image-picker-actions"><button type="button" onClick={() => onClose()}>Cancel</button><button className="primary" type="button" disabled={imageBusy} onClick={insertImage}>{initialImage ? 'Apply changes' : 'Insert image'}</button></div>
       </div>
   );
 }
@@ -640,7 +640,7 @@ function BlogMetadata({ project, onChange, fields, blog = false }: { project: Pr
         <label>Cover caption<input value={cover.caption || ''} onChange={(event) => onChange({ ...project, cover: { ...cover, caption: event.target.value } })} /></label>
         <button type="button" onClick={() => onChange({ ...project, cover: null })}>Remove cover</button>
       </> : <button type="button" onClick={() => onChange({ ...project, cover: { image: '', alt: '' } })}>Add cover image</button>}
-      <p>Uploads stay in this browser until Save Draft saves referenced images with this document.</p>
+      <p>Uploads stay in this browser until Save draft saves referenced images with this document.</p>
     </fieldset>}
     {coverPicker && <RepositoryImagePicker showCaption={false} onClose={() => setCoverPicker(null)} onSelect={(image, alt) => { onChange({ ...project, cover: { ...cover, [coverPicker]: image, alt } }); setCoverPicker(null); }} />}
   </>;
@@ -995,14 +995,14 @@ export default function ProjectEditor() {
       navigation.replace(savedRoute); setRoute(savedRoute);
       setProject(next); setBaseline(confirmed); setSavedSnapshot(JSON.stringify(confirmed)); setSuggestedFilename('');
       setShowConversionPreview(false); setShowUpdateStarter(false);
-      setNotice(saved.replayed ? `Original creation confirmed (commit ${saved.commitSha.slice(0, 7)}). Any later edits remain here for review and saving.` : '');
+      setNotice(saved.replayed ? 'Your page was already created. Any later edits are still here. Review them, then choose Save draft.' : '');
       await loadList(area);
     } catch (err) {
       const failure = err as ApiError;
       if (attempt && failure.creationState === 'not-created') { const pending = { ...project, creationAttempt: undefined }; setProject(pending); recovery.flush(pending); }
       setSuggestedFilename(attempt && failure.creationState !== 'not-created' ? '' : failure.suggestedFilename || '');
       const message = (err as Error).message;
-      setError(attempt && failure.creationState !== 'not-created' ? `${message} Creation is not confirmed. Use Retry creation safely to check the original request; do not create another article.` : !isArticle && message.includes('changed in GitHub') ? CONFLICT : message);
+      setError(attempt && failure.creationState !== 'not-created' ? `${message} Creation is not confirmed. Use Retry creation safely to check the original request; do not create another article.` : !isArticle && message.includes('since you opened it') ? CONFLICT : message);
     } finally { setSaving(false); setBusy(false); }
   };
 
@@ -1044,7 +1044,7 @@ export default function ProjectEditor() {
       if (prepared.head !== selectedHead || (prepared.action || 'publish') !== action) throw new Error('The selected saved revision changed. Your edits remain here.');
       const candidate = preparePublicationCandidate(prepared, project.filename);
       const result = await api<PublicationState>(path, { method: 'POST', body: JSON.stringify({ head: selectedHead, action, candidate }) });
-      if (!Number.isInteger(result.number) || !['pr-open', 'closed', 'merged'].includes(result.state)) throw new Error('PR creation could not be confirmed. Wait for status verification before retrying; your saved draft is intact.');
+      if (!Number.isInteger(result.number) || !['pr-open', 'closed', 'merged'].includes(result.state)) throw new Error('Publishing could not be confirmed. Your saved draft is safe. Wait for the status to update before trying again.');
       recentPublications.current.add(path);
       setSubmittedPR({ path, status: { ...result, autoMerge: result.autoMerge ?? null } });
       if (automatically && result.state === 'pr-open') {
@@ -1092,14 +1092,14 @@ export default function ProjectEditor() {
       if (!recoveryMatches(fresh, copy)) {
         if (fromFile) throw new Error('The saved page has changed since this backup was made. Your current page has not been replaced. Keep the file and ask a maintainer to help compare the versions.');
         setProject(fresh); setBaseline(fresh); setSavedSnapshot(JSON.stringify(fresh)); setBodyEditorSession(session => session + 1);
-        throw new Error('This page changed in GitHub. The latest saved version is open below. Your unsaved changes have been kept separately. Download a backup to compare and copy your edits into the latest version.');
+        throw new Error('Someone saved a newer version of this page. The latest version is open below. Your unsaved changes have been kept separately. Download a backup to compare and copy your edits into the latest version.');
       }
       const recovered = restoreRecovery(fresh, route, copy);
       setPendingImagePreviews(recovered.assets);
       if (!fromFile) recovery.restored(copy);
       setBaseline(fresh); setSavedSnapshot(fresh.sha ? JSON.stringify(fresh) : ''); setProject(recovered);
       setShowUpdateStarter(false); setShowConversionPreview(false); setBodyEditorSession(session => session + 1);
-      setNotice('Your restored changes are now displayed below. They have not been confirmed saved to GitHub. Review them, then choose Save Draft.');
+      setNotice('Your restored changes are shown below but are not saved yet. Review them, then choose Save draft.');
     } catch (error) { if (fromFile) throw error; setError((error as Error).message); }
     finally { setRestoringChanges(false); setBusy(false); }
   };
@@ -1118,7 +1118,7 @@ export default function ProjectEditor() {
     }
   };
   const discardRecovery = (copy: RecoveryCopy) => {
-    if (window.confirm(`Discard unsaved changes for “${copy.fields.title || copy.route.filename || 'Untitled page'}” kept on ${new Date(copy.savedAt).toLocaleString()}? This permanently removes only this local version of these edits. You cannot undo this. Other unsaved versions are kept. The page saved in GitHub will not change, and the published document will not change.`)) recovery.discard(copy);
+    if (window.confirm(`Discard unsaved changes for “${copy.fields.title || copy.route.filename || 'Untitled page'}” kept on ${new Date(copy.savedAt).toLocaleString()}? This permanently removes only this local version of these edits. You cannot undo this. Other unsaved versions are kept. Your saved draft and the published page will not change.`)) recovery.discard(copy);
   };
   const storageWarning = recovery.storageError && <p className="message error" role="alert">{recovery.storageError}{recovery.hasChanges && <button type="button" className="link-button" onClick={() => { const copy = recovery.currentCopy(); if (copy) downloadRecovery(copy); }}>Download unsaved edits</button>}</p>;
   const manageRecovery = (reason: string) => setRecoveryManager(reason);
@@ -1133,24 +1133,24 @@ export default function ProjectEditor() {
     {recovery.hasChanges && <p className="recovery-status" role="status">{recovery.status === 'saved' ? 'Unsaved changes kept in this browser only.' : recovery.status === 'error' ? 'Browser backup is unavailable.' : 'Keeping unsaved changes in this browser…'}</p>}
     {candidate && <aside className="recovery-notice" aria-label="Recover unsaved edits">
       <h2>Unsaved changes available</h2>
-      <p>You have changes from an earlier editing session that weren't saved to GitHub.</p>
+      <p>You have changes from an earlier editing session that weren't saved.</p>
       <div className="actions">
         <button type="button" className="primary" disabled={busy || !!authIssue} onClick={() => {
-          if (staleRecovery) manageRecovery('The GitHub version has changed. Your local changes have not been applied. Export a version to compare with the saved document.');
+          if (staleRecovery) manageRecovery('Someone saved a newer version of this page. Your changes have not been applied. Export a version to compare with the saved document.');
           else if (recovery.hasChanges) manageRecovery('You already have unsaved edits open. Export an earlier version to compare, or reopen the page before restoring it.');
           else if (groupRecoveryCopies(entryCopies)[0]?.needsChoice) manageRecovery('These stored versions differ. Choose which work to restore. No version will be selected or merged automatically.');
           else void restore(candidate);
         }}>Restore changes</button>
-        <button type="button" className="destructive" disabled={busy} onClick={() => entryCopies.length > 1 ? manageRecovery('Choose the specific version to discard. Other versions and GitHub will not change.') : discardRecovery(candidate)}>Discard</button>
+        <button type="button" className="destructive" disabled={busy} onClick={() => entryCopies.length > 1 ? manageRecovery('Choose the specific version to discard. Other versions and the saved page will not change.') : discardRecovery(candidate)}>Discard</button>
       </div>
     </aside>}
   </>;
 
-  if (viewer === undefined) return <><ApplicationHeader /><main className="editor-shell"><p>Checking GitHub sign-in…</p></main></>;
+  if (viewer === undefined) return <><ApplicationHeader /><main className="editor-shell"><p>Checking sign-in…</p></main></>;
   if (viewer === null) return (<>
     <ApplicationHeader />
     <main className="editor-shell">
-      <p>Sign in with a GitHub account that can write to <code>geobtaa/geobtaa.github.io</code>.</p>
+      <p>Sign in with the GitHub account you use to edit the website.</p>
       {error && <p className="message error" role="alert">{error}</p>}
       <a className="button primary" href={`${API}/api/auth/login?returnTo=${encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}`}>Sign in with GitHub</a>
     </main>
@@ -1188,7 +1188,7 @@ export default function ProjectEditor() {
       {error && <p className="message error" role="alert">{error}</p>}
       {authenticationPanel}
       {error && (route.filename || route.draftId) && <button type="button" disabled={busy || !!authIssue} onClick={() => { void activateRoute(route); }}>Retry opening entry</button>}
-      <div className="list-heading"><h2>{config.label}</h2>{config.create && <button className="primary" type="button" disabled={busy} onClick={create}>New {config.itemLabel}</button>}</div>
+      <div className="list-heading"><h2>{config.label}</h2>{config.create && <button className="primary" type="button" disabled={busy} onClick={create}>New {config.itemLabel.toLowerCase()}</button>}</div>
       <p className="list-discovery-note">Choose a page to edit, or continue working on a saved draft. Changes won't appear on the public website until they're published.</p>
       {listRefreshing ? <p role="status">Refreshing content list… Showing the previous list while checking for changes.</p> : listStale && !route.filename && <p role="status">This list may be out of date. Open an entry to check its current editing state.</p>}
       {listWarnings.map((warning,index)=><p className="message" role="status" key={index}>{warning}</p>)}
@@ -1244,7 +1244,7 @@ export default function ProjectEditor() {
     <DraftImages.Provider value={{ area, filename: project.sha ? project.filename : '', add: image => {
       // Accepted uploads belong to this open document, not the picker UI.
       // Closing a picker must not clear these assets; recovery retains them,
-      // and Save Draft sends them with the document for reference validation.
+      // and Save draft sends them with the document for reference validation.
       const assets = [...(project.assets || []).filter(asset => asset.path !== image.path), image];
       setPendingImagePreviews(assets);
       setProject(current => current ? { ...current, assets } : current);
@@ -1264,7 +1264,7 @@ export default function ProjectEditor() {
         onConfirm={confirmPublication} />)}
       <nav className="editor-navigation" aria-label="Editor navigation">
         <button className="back" type="button" disabled={busy} onClick={backToList}>← Back to {config.label}</button>
-        <div className="navigation-actions"><button className="top-save" data-unsaved={needsSave} title={publishingNow ? "Saving is paused while this page is being published." : needsSave ? "Save your changes as a draft." : "Draft saved."} type="button" disabled={busy || !!authIssue || !needsSave || publishingNow} onClick={() => save()}>{restoringChanges ? 'Restoring changes…' : saving ? 'Saving…' : project.creationAttempt ? 'Retry creation safely' : 'Save Draft'}</button><button className="publish-document" type="button" disabled={busy || dirty || (!project.hasDraft && !resumePublication) || !!authIssue || publicationBlocked || !!alreadyPublished || !autoMergeAvailable} title={dirty ? 'Save your changes before publishing.' : !autoMergeAvailable ? 'Publishing is not enabled yet. Ask a maintainer.' : undefined} onClick={primaryPublish}>Publish</button><span className="publication-action-slot" ref={setPublicationActionTarget}>{!project.sha && <button className="unpublish-document" type="button" disabled>Unpublish</button>}</span></div>
+        <div className="navigation-actions"><button className="top-save" aria-busy={saving || restoringChanges || undefined} data-unsaved={needsSave} title={publishingNow ? "Saving is paused while this page is being published." : needsSave ? "Save your changes as a draft." : "Draft saved."} type="button" disabled={busy || !!authIssue || !needsSave || publishingNow} onClick={() => save()}>{restoringChanges ? 'Restoring changes…' : saving ? 'Saving…' : project.creationAttempt ? 'Retry creation safely' : 'Save draft'}</button><button className="publish-document" type="button" disabled={busy || dirty || (!project.hasDraft && !resumePublication) || !!authIssue || publicationBlocked || !!alreadyPublished || !autoMergeAvailable} title={dirty ? 'Save your changes before publishing.' : !autoMergeAvailable ? 'Publishing is not enabled yet. Ask a maintainer.' : undefined} onClick={primaryPublish}>Publish</button><span className="publication-action-slot" ref={setPublicationActionTarget}>{!project.sha && <button className="unpublish-document" type="button" disabled>Unpublish</button>}</span></div>
       </nav>
       <div className="recovery-options-row"><RecoveryFileOptions
         key={`${recoveryScope}:${routeKey(route)}`}
@@ -1281,7 +1281,7 @@ export default function ProjectEditor() {
       /></div>
       <h1>{project.title.trim() || 'Untitled page'}</h1>
       {!project.sha && <section className="publication-status"><div className="publication-summary"><div className="document-status-row"><strong className="publication-heading save-state draft-status visibility-badge status-draft">Unsaved changes</strong></div><p className="publication-notice">This page has not been published.</p></div></section>}
-      {project.sha && <PublicationStatus filePath={`src/content/docs/${area}/${project.filename}`} onAutoMergeAvailable={setAutoMergeAvailable} onStatus={setPublicationInfo} technicalError={publicationIssue} technicalDetails={project.mainChanged ? <p>This draft's main document changed. For repeat editing, <a href={`https://github.com/geobtaa/geobtaa.github.io/edit/main/src/content/docs/${area}/${encodeContentPath(project.filename)}`} target="_blank" rel="noopener noreferrer">edit the current source on GitHub</a> and propose a PR, or ask a maintainer. Do not delete drafts or locks.</p> : undefined} onAutoMerge={(status, enabled) => { if (enabled) requestPublicationConfirmation(status.action || 'publish', status.selectedHead, status); else void setAutomaticPublication(status, false); }} actionTarget={publicationActionTarget} saveStatus={saveStatus} key={`${area}/${project.filename}`} path={`/api/publish/${area}/${encodeContentPath(project.filename)}`} head={project.head} sha={project.sha} dirty={dirty} hasDraft={!!project.hasDraft} preservedEdits={!!project.preservedEdits} newPage={project.baselineExists === false} onUnpublish={() => requestPublicationConfirmation('unpublish')} refreshVersion={publicationVersion} disabled={busy || !!authIssue} load={loadPublicationStatus} submitted={submittedPR?.path === `/api/publish/${area}/${encodeContentPath(project.filename)}` ? submittedPR.status : undefined} onRetry={(head, action) => requestPublicationConfirmation(action || 'publish', head)} />}
+      {project.sha && <PublicationStatus filePath={`src/content/docs/${area}/${project.filename}`} onAutoMergeAvailable={setAutoMergeAvailable} onStatus={setPublicationInfo} technicalError={publicationIssue} technicalDetails={project.mainChanged ? <p>This page was changed outside the editor while you had a draft. Ask a maintainer to combine the changes.</p> : undefined} onAutoMerge={(status, enabled) => { if (enabled) requestPublicationConfirmation(status.action || 'publish', status.selectedHead, status); else void setAutomaticPublication(status, false); }} actionTarget={publicationActionTarget} saveStatus={saveStatus} key={`${area}/${project.filename}`} path={`/api/publish/${area}/${encodeContentPath(project.filename)}`} head={project.head} sha={project.sha} dirty={dirty} hasDraft={!!project.hasDraft} preservedEdits={!!project.preservedEdits} newPage={project.baselineExists === false} onUnpublish={() => requestPublicationConfirmation('unpublish')} refreshVersion={publicationVersion} disabled={busy || !!authIssue} load={loadPublicationStatus} submitted={submittedPR?.path === `/api/publish/${area}/${encodeContentPath(project.filename)}` ? submittedPR.status : undefined} onRetry={(head, action) => requestPublicationConfirmation(action || 'publish', head)} />}
       {project.mainChanged && <p className="message error">This saved version is based on an older website version. Saving is blocked to protect the current page. Keep or download your changes and ask a maintainer for help.</p>}
       {recoveryPanel}
       {notice && <p className="message success" role="status">{notice}</p>}
@@ -1330,10 +1330,10 @@ export default function ProjectEditor() {
           }}>Use editable version</button><button type="button" onClick={() => setShowConversionPreview(false)}>Cancel preview</button></div>
           <fieldset disabled className="conversion-preview-content cms-preview" aria-label="Read-only converted content">{splitBody(project.conversion.body).filter((segment) => segment.content.trim() && segment.protectedType !== 'setup').map((segment) => <ConversionPreviewBlock key={segment.id} segment={segment} />)}</fieldset>
         </section> : <>
-          {project.convertProgramUpdate && <p className="message" role="status">The editable version is ready. Choose Save Draft to keep this conversion.</p>}
+          {project.convertProgramUpdate && <p className="message" role="status">The editable version is ready. Choose Save draft to keep this conversion.</p>}
           {!!project.protectedRemovals?.length && <details className="pending-removals">
             <summary>{project.protectedRemovals.length} original content block(s) marked for removal</summary>
-            <p>Save Draft to keep these changes. The removed source remains available here until saved.</p>
+            <p>Save draft to keep these changes. The removed source remains available here until saved.</p>
             {project.protectedRemovals.map((source, index) => <ProtectedSource key={index} segment={{ ...splitBody(source)[0], content: source }} />)}
           </details>}
           <div inert={busy}><BodyEditor key={bodyEditorSession} initialValue={project.body} format={project.filename.endsWith('.md') ? 'md' : 'mdx'} onChange={(body, removal) => { setShowUpdateStarter(false); setProject((current) => {

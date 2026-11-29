@@ -110,11 +110,11 @@ test('draft metadata is read-only, navigation visibility stays separate, and sav
     await evaluate('[...document.querySelectorAll(".project-list button")].find(button => button.querySelector(".content-name").textContent === "draft").click()');
     await waitFor('!!document.querySelector(".draft-status")');
     assert.equal(await evaluate('document.querySelectorAll("[data-publication-state]").length'), 0);
-    assert.equal(await evaluate('[...document.querySelectorAll(".top-save, .editor-actions .primary")].every(button => button.textContent === "Save Draft")'), true);
+    assert.equal(await evaluate('[...document.querySelectorAll(".top-save, .editor-actions .primary")].every(button => button.textContent === "Save draft")'), true);
     await evaluate('document.querySelector("form input[required]").focus();document.querySelector("form input[required]").select()');
     await send('Input.insertText', { text: 'Edited draft' });
     await evaluate('document.querySelector(".top-save").click()');
-    await waitFor('window.writes.length === 1 && document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
+    await waitFor('window.writes.length === 1 && document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
     assert.equal(await evaluate('window.writes[0].input.draft'), true);
     assert.equal(await evaluate('window.writes[0].input.publish'), undefined);
     await evaluate('document.querySelector(".top-save").click()');

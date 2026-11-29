@@ -16,7 +16,7 @@ window.fetch=async(url,options={})=>{
  }
  if(path==='/api/content/library/one.mdx'){
   if(options.method==='PUT'){
-   if(window.stale)return Response.json({error:'This page has changed in GitHub since you opened it.'},{status:409});
+   if(window.stale)return Response.json({error:'Someone saved a newer version of this page since you opened it.'},{status:409});
    const input=JSON.parse(options.body);window.record={...window.record,...input,sha:'saved',commitSha:'${'b'.repeat(40)}',head:'${'b'.repeat(40)}',content:'---\\ntitle: '+input.title+'\\n---\\n\\n'+input.body};
   }return Response.json(window.record);
  }
@@ -39,7 +39,7 @@ test('opening/reopening a document skips list reads; return and Save Draft refre
   await evaluate("document.querySelector('#document-edit input[required]').focus()");
   await send('Input.insertText',{text:' edited'});
   await evaluate('document.querySelector(".top-save").click()');
-  await waitFor('window.record.sha === "saved" && document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
+  await waitFor('window.record.sha === "saved" && document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
   assert.equal(await listCount(),3);
  },{initialSearch:'?area=library'});
 });

@@ -214,7 +214,7 @@ export async function saveProgramUpdate(github, filename, input) {
   } else {
     if (!input.sha) throw invalid('An existing update SHA is required. Create new updates through the Program Updates collection.');
     const loaded = await github.getContent('updates', filename);
-    if (loaded.sha !== input.sha) throw Object.assign(new Error('This page has changed in GitHub since you opened it. Your edits are still here; copy them before reloading.'), { status: 409 });
+    if (loaded.sha !== input.sha) throw Object.assign(new Error('Someone saved a newer version of this page since you opened it. Your edits are still here; copy them before reloading.'), { status: 409 });
     content = serializeProgramUpdate(loaded.content, { ...input, ...(github.drafts ? { draft: parsePage(loaded.content).draft } : {}) });
     const originalBody = input.convertProgramUpdate === true ? programUpdateConversion(loaded.content).body : parsePage(loaded.content).body;
     await validateDocument(content, { filename, originalBody, protectedRemovals: input.protectedRemovals });

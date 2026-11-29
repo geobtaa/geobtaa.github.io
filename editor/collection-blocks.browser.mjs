@@ -49,7 +49,7 @@ async function insert(browser, label, row) {
 }
 async function save(browser, count) {
   await browser.evaluate('document.querySelector(".top-save").click()');
-  await browser.waitFor(`window.writes.length === ${count} && document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"`);
+  await browser.waitFor(`window.writes.length === ${count} && document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")`);
 }
 
 async function cardState(browser, card) {

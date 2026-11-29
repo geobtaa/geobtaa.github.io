@@ -213,7 +213,7 @@ Browser storage can be smaller than the upload limits.
 
 ## Publishing tests
 
-`editor/publishing.test.mjs` covers the whole life of a page: Save Draft, stale saves, Publish, auto-merge, the merge and branch deletion, editing again afterwards, new pages, Unpublish, and pages changed on the website during a draft. It runs against the in-memory GitHub in `editor/draftTestRepository.mjs`; `repo.merge(number)` does what GitHub does when a PR's check passes.
+`editor/publishing.test.mjs` covers the whole life of a page: Save draft, stale saves, Publish, auto-merge, the merge and branch deletion, editing again afterwards, new pages, Unpublish, and pages changed on the website during a draft. It runs against the in-memory GitHub in `editor/draftTestRepository.mjs`; `repo.merge(number)` does what GitHub does when a PR's check passes.
 
 ## Editor source directory
 

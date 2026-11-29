@@ -122,10 +122,10 @@ test('a lost internal-copy response retries initialization; a later submission f
   await waitFor(`${button('Unpublish')}?.disabled===false`);
   const confirm=async()=>{await evaluate(`${button('Unpublish')}.click()`);await waitFor('document.querySelector("dialog")?.open');await evaluate(`document.querySelector('.confirm-publication').click()`);};
   await evaluate('window.loseCopyResponse=true');await confirm();
-  await waitFor('document.querySelector(".publication-heading")?.textContent==="Needs attention" && document.querySelector(".top-save").textContent==="Save Draft"');
+  await waitFor('document.querySelector(".publication-heading")?.textContent==="Needs attention" && !document.querySelector(".top-save").hasAttribute("aria-busy")');
   assert.equal(await evaluate('window.copyExists'),true);
   await evaluate('window.failSubmit=true');await confirm();
-  await waitFor('document.querySelector(".publication-heading")?.textContent==="Needs attention" && document.querySelector(".top-save").textContent==="Save Draft"');
+  await waitFor('document.querySelector(".publication-heading")?.textContent==="Needs attention" && !document.querySelector(".top-save").hasAttribute("aria-busy")');
   assert.equal(await evaluate('document.querySelector(".draft-status").textContent'),'Needs attention');
   assert.equal(await evaluate('document.querySelector("#document-edit input[required]").value'),'Main page');
   await confirm();await waitFor('document.querySelector(".publication-status").dataset.state==="pr-open"');

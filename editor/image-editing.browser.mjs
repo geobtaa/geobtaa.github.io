@@ -104,7 +104,7 @@ test('image controls insert, edit, cancel, render real images, and preserve Mark
     await fill('Image source', '@images/replacement.png');
     await fill('Alt text', 'Replacement alt');
     await fill('Caption', 'Replacement "caption"');
-    await click('Apply Changes', 'document.querySelector(".image-picker")');
+    await click('Apply changes', 'document.querySelector(".image-picker")');
     await waitFor('document.querySelector(".editor-image img")?.naturalWidth > 0 && document.querySelector(".editor-image img").alt === "Replacement alt"');
     assert.equal(await evaluate('document.querySelector(".editor-image figcaption").textContent'), 'Replacement "caption"');
     // Nearby presets apply only to this image and preserve its ratio.
@@ -117,7 +117,7 @@ test('image controls insert, edit, cancel, render real images, and preserve Mark
     assert.ok(Math.abs(ratio - 1.6) < .02, 'resizing preserves the image aspect ratio');
     await click('Right', 'document.querySelector(".ProseMirror-selectednode")');
     await waitFor('document.querySelector(".editor-image").dataset.align === "right" && document.querySelector(".editor-image").style.width === "240px"');
-    await click('Save Draft', 'document.querySelector(".editor-navigation")');
+    await waitFor('!document.querySelector(".top-save").disabled'); await evaluate('document.querySelector(".top-save").click()');
     await waitFor('window.writes.length === 1');
     assert.ok((await evaluate('window.record.body')).includes(legacy));
     assert.match(await evaluate('window.record.body'), /!\[Replacement alt\]\(@images\/replacement.png "Replacement \\"caption\\""\)/);
@@ -149,7 +149,7 @@ test('image controls insert, edit, cancel, render real images, and preserve Mark
     await fill('Alt text', 'No caption');
     await click('Insert image', 'document.querySelector(".image-picker")');
     await waitFor('document.querySelectorAll(".editor-image").length === 3');
-    await click('Save Draft', 'document.querySelector(".editor-navigation")');
+    await waitFor('!document.querySelector(".top-save").disabled'); await evaluate('document.querySelector(".top-save").click()');
     await waitFor('window.writes.length === 2');
     const saved = await evaluate('window.record.body');
     assert.match(saved, /!\[Uploaded alt\]\(@images\/uploaded.png "Uploaded caption"\)/);
@@ -201,7 +201,7 @@ test('tiny and custom images stay unchanged on open and remain selectable; prese
     // A metadata edit enables saving without changing the image source.
     await evaluate('document.querySelector(".editor-fields input[required]").focus()');
     await send('Input.insertText', {text: 'Revised '});
-    await click('Save Draft', '.editor-navigation');
+    await waitFor('!document.querySelector(".top-save").disabled'); await evaluate('document.querySelector(".top-save").click()');
     await waitFor('window.writes.length === 1 && !document.querySelector(".editor-navigation .back").disabled');
     assert.equal(await evaluate('window.record.body'), body);
     await click('Preview', '.editor-mode-toggle');
@@ -213,7 +213,7 @@ test('tiny and custom images stay unchanged on open and remain selectable; prese
       await evaluate('document.querySelector(".editor-image").focus()');
       await waitFor('document.querySelector(".editor-image").classList.contains("ProseMirror-selectednode")');
       await evaluate(`(() => { const select = document.querySelector('.editor-image .image-format-controls select'); select.value = '${width}'; select.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-      await click('Save Draft', '.editor-navigation');
+      await waitFor('!document.querySelector(".top-save").disabled'); await evaluate('document.querySelector(".top-save").click()');
       await waitFor(`window.writes.length === ${index + 2} && !document.querySelector('.editor-navigation .back').disabled`);
       assert.equal(await evaluate('window.record.body'), [width, 137, 9600].map(formatted).join('\n\n') + '\n\nAfter');
       await evaluate('document.querySelector(".editor-navigation .back").click()');
@@ -319,7 +319,7 @@ createRoot(document.getElementById('root'))`);
       await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
       assert.equal(await evaluate('!!document.querySelector(".image-picker")'), false);
       assert.equal(await evaluate('document.querySelector("#document-edit input[required]").value'), titleBefore);
-      await click('Save Draft', 'document.querySelector(".editor-navigation")');
+      await waitFor('!document.querySelector(".top-save").disabled'); await evaluate('document.querySelector(".top-save").click()');
       await waitFor('window.writes.length === 1');
       assert.deepEqual(await evaluate('(window.writes[0].assets || []).map(asset => asset.path)'), destination === 'different document' ? ['current.png'] : ['accepted.png']);
       assert.equal(await evaluate('window.writes[0].title'), titleBefore);

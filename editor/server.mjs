@@ -114,7 +114,7 @@ export const createEditorServer = (github) => http.createServer(async (request, 
         const result = await github.setPublicationAutoMerge({ ...route, head: input.head, snapshotHead: input.snapshotHead, action: input.action, enabled: input.autoMerge });
         return respond(response, 200, result, origin);
       }
-      if (process.env.CMS_PUBLISH_ENABLED !== 'true') throw Object.assign(new Error('Publish is disabled pending repository policy review.'), { status: 403 });
+      if (process.env.CMS_PUBLISH_ENABLED !== 'true') throw Object.assign(new Error('Publishing is turned off for now. Ask a maintainer to turn it on.'), { status: 403 });
       if (input.action === 'unpublish') await github.assertUnpublishEnabled(process.env.CMS_UNPUBLISH_ENABLED);
       if (input.initialize === true) {
         if (input.action !== 'unpublish') throw Object.assign(new Error('Internal working-copy preparation is only available for unpublishing.'), { status: 400 });

@@ -66,7 +66,7 @@ export function RecoveryFileOptions({ context, route, disabled, restoreBlocked, 
     </div>
     {selected && <dialog ref={dialog} className="unsaved-changes-dialog backup-restore-dialog" aria-labelledby="backup-restore-title" aria-describedby="backup-restore-description backup-restore-version" onCancel={event => { event.preventDefault(); if (!restoring) setSelected(null); }}>
       <h2 id="backup-restore-title">Restore this backup?</h2>
-      <p id="backup-restore-description">Load this version into the editor as unsaved changes? Review it, then choose Save Draft. Restoring does not publish the page.</p>
+      <p id="backup-restore-description">Load this version into the editor as unsaved changes? Review it, then choose Save draft. Restoring does not publish the page.</p>
       <p id="backup-restore-version">{selected.copy.fields.title || 'Untitled page'} · {selected.copy.route.filename || 'New page'}<br />Backup from <time dateTime={selected.copy.savedAt}>{new Date(selected.copy.savedAt).toLocaleString()}</time></p>
       {issue && <p className="recovery-file-error" role="alert">{issue}</p>}
       {restoreBlocked && <p role="alert">{restoreBlocked}</p>}

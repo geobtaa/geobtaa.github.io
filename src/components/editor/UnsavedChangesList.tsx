@@ -7,7 +7,7 @@ export function RecoveryOptions({ copy, disabled, onBackup, onDiscard }: {
 }) {
   return <div key={`${copy.id}:${copy.revision}`} className="recovery-version-actions">
     <p>For the version kept on <time dateTime={copy.savedAt}>{new Date(copy.savedAt).toLocaleString()}</time>.</p>
-    <p>Save backup file saves this version to your computer without changing the editor or GitHub.</p>
+    <p>Save backup file saves this version to your computer without changing the editor or the saved page.</p>
     <button type="button" disabled={disabled} onClick={() => onBackup(copy)}>Save backup file</button>{' '}
     <button type="button" className="destructive" disabled={disabled} onClick={() => onDiscard(copy)}>Discard unsaved changes</button>
   </div>;
@@ -25,9 +25,9 @@ export function UnsavedChangesList({ copies, canResume, onResume, onBackup, onDi
   if (!groups.length) return null;
   return <aside className="recovery-panel" aria-label="Unsaved changes">
     <h2>Unsaved changes</h2>
-    <p>These edits are stored only in this browser and have not been confirmed saved to GitHub. Resume editing to review and save them. Clearing this browser's data will remove them.</p>
+    <p>These edits are stored only in this browser and are not saved yet. Resume editing to review and save them. Clearing this browser's data will remove them.</p>
     <ul className="unsaved-documents">{groups.map(group => <li key={group.key}>
-      <strong className="unsaved-document-title">{group.latest.fields.title || group.latest.route.filename || `Untitled ${CONTENT_AREAS[group.latest.route.area!].itemLabel}`}</strong>
+      <strong className="unsaved-document-title">{group.latest.fields.title || group.latest.route.filename || `Untitled ${CONTENT_AREAS[group.latest.route.area!].itemLabel.toLowerCase()}`}</strong>
       <span>{CONTENT_AREAS[group.latest.route.area!].label} · {group.latest.route.filename || 'New unsaved page'} · Latest kept <time dateTime={group.latest.savedAt}>{new Date(group.latest.savedAt).toLocaleString()}</time></span>
       {group.latest.fields.creationAttempt && <p>A previous save is unconfirmed. Resuming retains its safe retry information.</p>}
       <div className="recovery-copy-actions">
@@ -42,7 +42,7 @@ export function UnsavedChangesList({ copies, canResume, onResume, onBackup, onDi
         <ol>{group.versions.map((copy, index) => <li key={copy.id}>
           <strong>{index === 0 ? 'Latest kept version' : 'Earlier version'} · Session {index + 1}</strong>
           <p><time dateTime={copy.savedAt}>{new Date(copy.savedAt).toLocaleString()}</time> · {copy.fields.title || 'Untitled page'}</p>
-          {copy.baseSha !== group.latest.baseSha && <p>Started from a different GitHub version.</p>}
+          {copy.baseSha !== group.latest.baseSha && <p>Started from a different saved version.</p>}
           {copy.fields.creationAttempt && <p>Unconfirmed save for {copy.fields.creationAttempt.filename}. Its original retry information will be retained.</p>}
           <pre className="unsaved-version-excerpt">{copy.fields.body.slice(0, 240)}{copy.fields.body.length > 240 ? '…' : ''}</pre>
           <div className="recovery-copy-actions">

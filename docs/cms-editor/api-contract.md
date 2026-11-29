@@ -69,7 +69,7 @@ independent document schemas:
   collision errors can add `suggestedFilename` and `creationState`.
 - Updates additionally accept `convertProgramUpdate === true`. Unsupported source
   stays protected; conversion is explicit rather than inferred from opening.
-- `draft` is accepted by serializers but Save Draft preserves existing publication
+- `draft` is accepted by serializers but Save draft preserves existing publication
   visibility and makes new documents drafts. It is not an alternate publish API.
   Legacy page fields do not bypass the shared draft/publication protocol.
 

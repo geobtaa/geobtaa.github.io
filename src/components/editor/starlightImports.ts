@@ -30,7 +30,7 @@ function ensureImport(source: string, component: string, binding: string, module
     if (new RegExp(`^\\s*import\\s+${binding}(?:\\s|,)`).test(statement) || new RegExp(`\\*\\s+as\\s+${binding}\\b`).test(statement)) return true;
     return statement.match(/\{([^}]*)\}/)?.[1].split(',').some((named) => new RegExp(`^(?:${binding}|\\w+\\s+as\\s+${binding})$`).test(named.trim()));
   }) || new RegExp(`^\\s*export\\s+(?:const|let|var|function|class)\\s+${binding}\\b`, 'm').test(importSource);
-  if (conflict) return { content: source, added: false, error: `This page already uses the name ${binding} for another import or definition. Rename it in GitHub before inserting this component.` };
+  if (conflict) return { content: source, added: false, error: `This page already uses the name ${binding} for another import or definition. Ask a maintainer to rename it before you insert this component.` };
   const declaration = modulePath ? `import ${binding} from '${modulePath}';` : `import { ${component}${component === binding ? '' : ` as ${binding}`} } from '@astrojs/starlight/components';`;
   const newline = source.includes('\r\n') ? '\r\n' : '\n';
   const last = imports.at(-1);

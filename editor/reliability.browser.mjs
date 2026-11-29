@@ -94,7 +94,7 @@ test('expiration preserves live editors, undo and Preview; resuming requires the
     await evaluate('window.originalEditor.editor.commands.redo()');
     await waitFor('window.originalEditor.textContent.includes("Unsaved body")');
     await evaluate('document.querySelector(".top-save").click()');
-    await waitFor('document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
+    await waitFor('document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
     assert.equal(await evaluate('window.writes[0].input.title'), 'Unsaved title');
     assert.match(await evaluate('window.writes[0].input.body'), /Unsaved body/);
   }, { initialSearch: '?area=posts&file=existing.mdx' });
@@ -135,7 +135,7 @@ test('lost article responses survive recovery and retry one creation while retai
     assert.equal(await evaluate('Object.values(window.repo.state.commits).filter(commit => commit.message.includes("CMS-Creation:")).length'), 1);
     assert.equal(await evaluate('Object.keys(window.files()).some(path => path.endsWith("later-title.mdx"))'), false);
     await evaluate('document.querySelector(".top-save").click()');
-    await waitFor('document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
+    await waitFor('document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
     assert.match(await evaluate('window.files()["src/content/docs/posts/original-article.mdx"].content'), /Later title/);
   }, { initialSearch: '?area=posts&new=uncertain-creation' });
 });
@@ -186,7 +186,7 @@ test('returning to the original editor URL preserves an uncertain creation and r
     await evaluate('document.querySelector(".unsaved-versions .recovery-copy-actions > button").click()');
     await waitFor(`${title}?.value === 'Interrupted dashboard draft' && document.querySelector('.top-save').textContent === 'Retry creation safely' && !document.querySelector('.top-save').disabled`);
     assert.equal(await evaluate('window.writes.length'), 1, 'resume checks the draft without sending a save');
-    assert.match(await evaluate('document.querySelector(".message.success").textContent'), /not been confirmed saved to GitHub/);
+    assert.match(await evaluate('document.querySelector(".message.success").textContent'), /not saved yet/);
     await evaluate('document.querySelector(".top-save").click()');
     await waitFor('new URL(location.href).searchParams.get("file") === "interrupted-dashboard-draft.mdx"');
     assert.equal(await evaluate('document.querySelector(".top-save").disabled'), true);

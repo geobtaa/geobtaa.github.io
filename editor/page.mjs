@@ -26,7 +26,7 @@ export async function savePage(github, area, filename, input) {
   let original;
   if (input.sha) {
     const loaded = await github.getContent(area, filename);
-    if (loaded.sha !== input.sha) throw Object.assign(new Error('This page has changed in GitHub since you opened it. Reload the latest version before saving.'), { status: 409 });
+    if (loaded.sha !== input.sha) throw Object.assign(new Error('Someone saved a newer version of this page since you opened it. Reload the latest version before saving.'), { status: 409 });
     original = loaded.content;
   } else if (!config.create) throw invalid('New files are not enabled for this content directory.');
   const existing = original ? parsePage(original) : {};
