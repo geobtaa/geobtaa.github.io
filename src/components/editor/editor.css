@@ -197,37 +197,14 @@ input, textarea, .area-selector select { width: 100%; padding: .7rem; border: 1p
 .navigation-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
 .navigation-actions button { min-height: 44px; }
 .top-save { min-height: 44px; font-weight: 700; }
-.navigation-actions .top-save { --action-color: var(--editor-accent); --action-hover: var(--editor-accent-hover); }
-.navigation-actions .publish-document { --action-color: var(--editor-success-text); --action-hover: #1d4a35; }
-.navigation-actions .unpublish-document { --action-color: var(--editor-warning-text); --action-hover: #523710; }
-.navigation-actions :is(.top-save, .publish-document, .unpublish-document) {
-  min-height: 44px;
-  font-weight: 700;
-  background: var(--action-color);
-  border-color: var(--action-color);
-  color: #fff;
-}
-.navigation-actions :is(.top-save, .publish-document, .unpublish-document):hover:not(:disabled) {
-  background: var(--action-hover);
-  border-color: var(--action-hover);
-}
-.navigation-actions .top-save[data-unsaved="false"]:not(:disabled) {
-  background: var(--editor-surface);
-  border-color: var(--editor-border-strong);
-  color: var(--editor-muted);
-}
-.navigation-actions .top-save[data-unsaved="false"]:hover:not(:disabled) { background: var(--editor-hover); }
-.navigation-actions :is(.top-save, .publish-document, .unpublish-document):disabled {
-  background: var(--editor-hover);
-  border-color: var(--editor-border);
-  color: var(--editor-muted);
-  opacity: 1;
-  cursor: not-allowed;
-}
-.navigation-actions :is(.top-save, .publish-document, .unpublish-document):focus-visible {
-  outline: 3px solid var(--action-color);
-  outline-offset: 3px;
-}
+/* Save Draft and Publish are never available together, so the one filled button is always the next step. */
+.navigation-actions :is(.top-save, .publish-document) { font-weight: 700; background: var(--editor-accent); border-color: var(--editor-accent); color: var(--editor-surface); }
+.navigation-actions :is(.top-save, .publish-document):hover:not(:disabled) { background: var(--editor-accent-hover); border-color: var(--editor-accent-hover); }
+/* Unpublish is occasional and cautionary: outlined, never filled. */
+.navigation-actions .unpublish-document { font-weight: 650; background: var(--editor-surface); border-color: var(--editor-warning-border); color: var(--editor-warning-text); }
+.navigation-actions .unpublish-document:hover:not(:disabled) { background: var(--editor-warning-bg); border-color: var(--editor-warning-text); }
+.navigation-actions :is(.top-save, .publish-document, .unpublish-document):disabled { background: var(--editor-surface); border-color: var(--editor-border); color: var(--editor-muted); opacity: 1; cursor: not-allowed; }
+.navigation-actions :is(.top-save, .publish-document, .unpublish-document):focus-visible { outline: 3px solid var(--editor-accent); outline-offset: 3px; }
 .content-badges { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
 .visibility-badge { display: inline-block; padding: .3rem .6rem; border: 1px solid; border-radius: .35rem; font-size: .8rem; font-weight: 750; line-height: 1.4; }
 .status-draft { color: var(--editor-warning-text); background: var(--editor-warning-bg); border-color: var(--editor-warning-border); }
