@@ -55,7 +55,7 @@ export function PublicationStatus({ path, filePath, head, sha, dirty, hasDraft =
   return <section className="publication-status" aria-label="Publication status" data-state={current.state}>
     <div className="publication-summary">
       <div className="document-status-row"><strong className={`publication-heading save-state draft-status visibility-badge ${title === 'Published' ? 'status-ready' : 'status-draft'}`} role="status">{title}</strong>{saveStatus}</div>
-      <p className="publication-notice" role="status">{detail || '\u00a0'}</p>
+      <p className="publication-notice" role="status">{detail}</p>
     </div>
     <details className="publication-history">
       <summary>Publication details</summary>

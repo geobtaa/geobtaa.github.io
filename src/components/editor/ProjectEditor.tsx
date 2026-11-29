@@ -90,10 +90,16 @@ function ExternalLinkIcon() {
   return <svg className="external-link-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" focusable="false"><path d="M14 3h7v7M21 3 10 14M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5" /></svg>;
 }
 
-function ApplicationHeader({ compact = false, children }: { compact?: boolean; children?: React.ReactNode }) {
-  return <header className="editor-header application-header">
-    {compact ? <span className="application-name">BTAA-GIN Website Editor</span> : <h1>BTAA-GIN Website Editor</h1>}
-    <div className="application-header-links"><a href={HELP_URL} target="_blank" rel="noopener noreferrer" aria-label="User guide (opens in a new tab)">User guide <ExternalLinkIcon /></a><a href="https://gin.btaa.org/" target="_blank" rel="noopener noreferrer">gin.btaa.org <ExternalLinkIcon /></a>{children}</div>
+// Full-width header shared with the help pages. The name is the page heading only when no document is open.
+function ApplicationHeader({ compact = false, account }: { compact?: boolean; account?: React.ReactNode }) {
+  return <header className="application-header">
+    {compact ? <span className="application-name">BTAA-GIN Website Editor</span> : <h1 className="application-name">BTAA-GIN Website Editor</h1>}
+    <nav className="application-header-links" aria-label="Editor links">
+      <a href={HELP_URL} target="_blank" rel="noopener noreferrer" aria-label="User guide (opens in a new tab)">User guide <ExternalLinkIcon /></a>
+      <a href={`${HELP_URL}blocks/`} target="_blank" rel="noopener noreferrer" aria-label="Blocks (opens in a new tab)">Blocks <ExternalLinkIcon /></a>
+      <a href="https://gin.btaa.org/" target="_blank" rel="noopener noreferrer">gin.btaa.org <ExternalLinkIcon /></a>
+      {account}
+    </nav>
   </header>;
 }
 
@@ -1140,21 +1146,21 @@ export default function ProjectEditor() {
     </aside>}
   </>;
 
-  if (viewer === undefined) return <main className="editor-shell"><ApplicationHeader /><p>Checking GitHub sign-in…</p></main>;
-  if (viewer === null) return (
+  if (viewer === undefined) return <><ApplicationHeader /><main className="editor-shell"><p>Checking GitHub sign-in…</p></main></>;
+  if (viewer === null) return (<>
+    <ApplicationHeader />
     <main className="editor-shell">
-      <ApplicationHeader />
       <p>Sign in with a GitHub account that can write to <code>geobtaa/geobtaa.github.io</code>.</p>
       {error && <p className="message error" role="alert">{error}</p>}
       <a className="button primary" href={`${API}/api/auth/login?returnTo=${encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}`}>Sign in with GitHub</a>
     </main>
-  );
+  </>);
 
-  const accountHeader = <><ApplicationHeader />{!area && <p>Signed in as <strong>{viewer}</strong> · <button className="link-button" type="button" disabled={busy} onClick={logout}>Sign out</button></p>}</>;
+  const account = <span className="application-account">Signed in as <strong>{viewer}</strong> · <button className="link-button" type="button" disabled={busy} onClick={logout}>Sign out</button></span>;
 
-  if (!area || !config) return (
+  if (!area || !config) return (<>
+    <ApplicationHeader account={account} />
     <main className="editor-shell">
-      {accountHeader}
       {authenticationPanel}
       {storageWarning}
       <p className="dashboard-intro">Choose a content area to create a page or edit existing content.</p>
@@ -1166,23 +1172,22 @@ export default function ProjectEditor() {
         </button>)}
       </nav>
     </main>
-  );
+  </>);
 
   const backToList = () => { if (area && navigation.navigate({ area })) window.scrollTo({ top: 0 }); };
   const backToDashboard = () => { if (selectArea(null)) window.scrollTo({ top: 0 }); };
 
-  if (!project) return (
+  if (!project) return (<>
+    <ApplicationHeader account={account} />
     <main className="editor-shell">
       <nav className="editor-navigation" aria-label="Editor navigation">
         <button className="back" type="button" disabled={busy} onClick={backToDashboard}>← Back to dashboard</button>
         <span className="navigation-location">{config.label}</span>
       </nav>
-      {accountHeader}
       {storageWarning}
       {error && <p className="message error" role="alert">{error}</p>}
       {authenticationPanel}
       {error && (route.filename || route.draftId) && <button type="button" disabled={busy || !!authIssue} onClick={() => { void activateRoute(route); }}>Retry opening entry</button>}
-      <label className="area-selector">Content area<select disabled={busy} value={area} onChange={(event) => selectArea((event.target.value || null) as AreaName | null)}><option value="">Dashboard — choose a content area</option>{Object.entries(CONTENT_AREAS).map(([name, item]) => <option key={name} value={name}>{item.label}</option>)}</select></label>
       <div className="list-heading"><h2>{config.label}</h2>{config.create && <button className="primary" type="button" disabled={busy} onClick={create}>New {config.itemLabel}</button>}</div>
       <p className="list-discovery-note">Choose a page to edit, or continue working on a saved draft. Changes won't appear on the public website until they're published.</p>
       {listRefreshing ? <p role="status">Refreshing content list… Showing the previous list while checking for changes.</p> : listStale && !route.filename && <p role="status">This list may be out of date. Open an entry to check its current editing state.</p>}
@@ -1198,7 +1203,7 @@ export default function ProjectEditor() {
         {(item.candidateHeads?.length || item.hasDraft || recentPublications.current.has(`/api/publish/${area}/${encodeContentPath(item.name)}`)) ? <LibraryPublicationProgress path={`/api/publish/${area}/${encodeContentPath(item.name)}`} load={loadListPublicationStatus} onDeployed={status => { void refreshDeployedList(area, `/api/publish/${area}/${encodeContentPath(item.name)}`, status); }} recent={recentPublications.current.has(`/api/publish/${area}/${encodeContentPath(item.name)}`)} /> : null}
       </button></li>)}</ul>}
     </main>
-  );
+  </>);
 
   const livePage = publishedPageUrl(publicationInfo);
   const savedDate = project.lastSavedAt ? new Date(project.lastSavedAt) : null;
@@ -1244,21 +1249,8 @@ export default function ProjectEditor() {
       setPendingImagePreviews(assets);
       setProject(current => current ? { ...current, assets } : current);
     } }}>
+    <ApplicationHeader compact account={account} />
     <main className="editor-shell editor-workspace">
-      <ApplicationHeader compact />
-      <div className="recovery-options-row"><RecoveryFileOptions
-        key={`${recoveryScope}:${routeKey(route)}`}
-        context={JSON.stringify([recoveryScope, routeKey(route), project])}
-        route={route} disabled={busy}
-        restoreBlocked={authIssue ? 'Check your sign-in before restoring a backup.' : recovery.hasChanges ? 'Save your current edits before restoring a backup. If saving is unavailable, download a backup of your current work and keep it before reopening the page.' : ''}
-        onDownload={() => { const copy = recovery.currentCopy(); if (copy) downloadRecovery(copy); }}
-        onRestore={async (copy, context) => {
-          if (context !== JSON.stringify([recoveryScope, routeKey(route), project])) throw new Error('The open page changed. Choose the backup file again.');
-          await restore(copy, true);
-        }}
-        onDiscardDraft={project.hasDraft && project.sha ? () => void discardDraft() : undefined}
-        discardBlocked={discardBlocked}
-      /></div>
       {leavePrompt && <UnsavedChangesDialog message={leavePrompt.message} onKeepEditing={() => showLeavePrompt(null)} onLeave={leaveEditor} />}
       {publicationConfirmation && (publicationConfirmation.action === 'unpublish' ? <UnpublishDialog
         revision={{ filename: project.filename }}
@@ -1274,8 +1266,21 @@ export default function ProjectEditor() {
         <button className="back" type="button" disabled={busy} onClick={backToList}>← Back to {config.label}</button>
         <div className="navigation-actions"><button className="top-save" data-unsaved={needsSave} title={publishingNow ? "Saving is paused while this page is being published." : needsSave ? "Save your changes as a draft." : "Draft saved."} type="button" disabled={busy || !!authIssue || !needsSave || publishingNow} onClick={() => save()}>{restoringChanges ? 'Restoring changes…' : saving ? 'Saving…' : project.creationAttempt ? 'Retry creation safely' : 'Save Draft'}</button><button className="publish-document" type="button" disabled={busy || dirty || (!project.hasDraft && !resumePublication) || !!authIssue || publicationBlocked || !!alreadyPublished || !autoMergeAvailable} title={dirty ? 'Save your changes before publishing.' : !autoMergeAvailable ? 'Publishing is not enabled yet. Ask a maintainer.' : undefined} onClick={primaryPublish}>Publish</button><span className="publication-action-slot" ref={setPublicationActionTarget}>{!project.sha && <button className="unpublish-document" type="button" disabled>Unpublish</button>}</span></div>
       </nav>
+      <div className="recovery-options-row"><RecoveryFileOptions
+        key={`${recoveryScope}:${routeKey(route)}`}
+        context={JSON.stringify([recoveryScope, routeKey(route), project])}
+        route={route} disabled={busy}
+        restoreBlocked={authIssue ? 'Check your sign-in before restoring a backup.' : recovery.hasChanges ? 'Save your current edits before restoring a backup. If saving is unavailable, download a backup of your current work and keep it before reopening the page.' : ''}
+        onDownload={() => { const copy = recovery.currentCopy(); if (copy) downloadRecovery(copy); }}
+        onRestore={async (copy, context) => {
+          if (context !== JSON.stringify([recoveryScope, routeKey(route), project])) throw new Error('The open page changed. Choose the backup file again.');
+          await restore(copy, true);
+        }}
+        onDiscardDraft={project.hasDraft && project.sha ? () => void discardDraft() : undefined}
+        discardBlocked={discardBlocked}
+      /></div>
       <h1>{project.title.trim() || 'Untitled page'}</h1>
-      {!project.sha && <section className="publication-status"><div className="publication-summary"><div className="document-status-row"><strong className="publication-heading save-state draft-status visibility-badge status-draft">Unsaved changes</strong></div><p className="publication-notice">This page has not been published.</p></div><span className="publication-details-placeholder" /></section>}
+      {!project.sha && <section className="publication-status"><div className="publication-summary"><div className="document-status-row"><strong className="publication-heading save-state draft-status visibility-badge status-draft">Unsaved changes</strong></div><p className="publication-notice">This page has not been published.</p></div></section>}
       {project.sha && <PublicationStatus filePath={`src/content/docs/${area}/${project.filename}`} onAutoMergeAvailable={setAutoMergeAvailable} onStatus={setPublicationInfo} technicalError={publicationIssue} technicalDetails={project.mainChanged ? <p>This draft's main document changed. For repeat editing, <a href={`https://github.com/geobtaa/geobtaa.github.io/edit/main/src/content/docs/${area}/${encodeContentPath(project.filename)}`} target="_blank" rel="noopener noreferrer">edit the current source on GitHub</a> and propose a PR, or ask a maintainer. Do not delete drafts or locks.</p> : undefined} onAutoMerge={(status, enabled) => { if (enabled) requestPublicationConfirmation(status.action || 'publish', status.selectedHead, status); else void setAutomaticPublication(status, false); }} actionTarget={publicationActionTarget} saveStatus={saveStatus} key={`${area}/${project.filename}`} path={`/api/publish/${area}/${encodeContentPath(project.filename)}`} head={project.head} sha={project.sha} dirty={dirty} hasDraft={!!project.hasDraft} preservedEdits={!!project.preservedEdits} newPage={project.baselineExists === false} onUnpublish={() => requestPublicationConfirmation('unpublish')} refreshVersion={publicationVersion} disabled={busy || !!authIssue} load={loadPublicationStatus} submitted={submittedPR?.path === `/api/publish/${area}/${encodeContentPath(project.filename)}` ? submittedPR.status : undefined} onRetry={(head, action) => requestPublicationConfirmation(action || 'publish', head)} />}
       {project.mainChanged && <p className="message error">This saved version is based on an older website version. Saving is blocked to protect the current page. Keep or download your changes and ask a maintainer for help.</p>}
       {recoveryPanel}

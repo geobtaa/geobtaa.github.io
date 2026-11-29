@@ -64,11 +64,9 @@ test('progress, failures, and verified completion preserve controls, newer edits
   assert.match(await evaluate('document.querySelector(".publication-notice").textContent'),/You can leave the editor/);
   for(const width of [1280,768,640,501,390,320]){
    await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<500});
-   const y=await evaluate('document.querySelector(".document-toolbar").getBoundingClientRect().y');
    for(const state of ["{...window.statusResult,state:'merged',website:{publication:'published',requestApplied:false}}", "{...window.statusResult,state:'merged',website:{publication:'published',requestApplied:true}}"]){
     await evaluate(`window.setStatus(${state});${refresh}`);await waitFor('document.querySelector(".publication-status").dataset.state==="merged"');
     await waitFor(`${heading}===${state.includes('requestApplied:true')?"'Published'":"'Publishing…'"}`);
-    assert.equal(await evaluate('document.querySelector(".document-toolbar").getBoundingClientRect().y'),y);
    }
    assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
   }

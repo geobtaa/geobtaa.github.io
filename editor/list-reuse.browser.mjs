@@ -22,7 +22,7 @@ window.fetch=async(url,options={})=>{
 createRoot(document.getElementById('root')).render(React.createElement(ProjectEditor));`;
 const options={skip:chrome?false:'Chrome required.',timeout:30_000};
 
-test('content areas use staff-facing labels and keep account and shared-draft explanations on the dashboard',options,async()=>{
+test('content areas use staff-facing labels, keep the shared-draft explanation on the dashboard, and keep sign-out in the header',options,async()=>{
  const rows=[
   {name:'published.mdx',onMain:true,draftHint:'none-observed'},
   {name:'revised.mdx',onMain:true,draftHint:'saved',unpublishedChanges:true},
@@ -34,23 +34,20 @@ test('content areas use staff-facing labels and keep account and shared-draft ex
   const shared='Saved drafts can be viewed and edited by other authorized editors.';
   await waitFor('!!document.querySelector(".dashboard-card")');
   assert.match(await evaluate('document.body.textContent'),/Signed in as test-editor/);
-  assert.equal(await evaluate('[...document.querySelectorAll("p")].some(p=>p.textContent.startsWith("Signed in as test-editor") && p.querySelector("button")?.textContent==="Sign out")'),true);
-  assert.equal(await evaluate('document.querySelector(".application-header button")'),null);
+  assert.equal(await evaluate('document.querySelector(".application-header .application-account button")?.textContent'),'Sign out');
   assert.equal(await evaluate(`document.body.textContent.split(${JSON.stringify(shared)}).length-1`),1);
   await evaluate('[...document.querySelectorAll(".dashboard-card")].find(button=>button.textContent.includes("Library")).click()');
   await waitFor('document.querySelectorAll(".project-list button").length===4');
   const intro="Choose a page to edit, or continue working on a saved draft. Changes won't appear on the public website until they're published.";
   assert.equal(await evaluate('document.querySelector(".list-heading").nextElementSibling.textContent'),intro);
   assert.equal(await evaluate(`document.body.textContent.includes(${JSON.stringify(shared)})`),false);
-  assert.doesNotMatch(await evaluate('document.body.textContent'),/Signed in as|On main|New saved draft|Saved work available|Published content comes from/);
-  assert.equal(await evaluate('[...document.querySelectorAll("button")].some(button=>button.textContent==="Sign out")'),false);
+  assert.doesNotMatch(await evaluate('document.body.textContent'),/On main|New saved draft|Saved work available|Published content comes from/);
   const badges=await evaluate('[...document.querySelectorAll(".project-list button")].map(button=>({name:button.querySelector(".content-name").textContent,badges:[...button.querySelectorAll(".visibility-badge")].map(badge=>badge.textContent)}))');
   assert.deepEqual(Object.fromEntries(badges.map(row=>[row.name,row.badges])),{new:['New draft'],published:[],review:['Needs review'],revised:['Unpublished changes']});
   assert.deepEqual(await evaluate('window.requests'),['/api/session','/api/content/library']);
   await evaluate('document.querySelector(".project-list button").click()');
   await waitFor('!!document.querySelector(".editor-workspace")');
-  assert.doesNotMatch(await evaluate('document.body.textContent'),/Signed in as|Saved drafts can be viewed and edited/);
-  assert.equal(await evaluate('[...document.querySelectorAll("button")].some(button=>button.textContent==="Sign out")'),false);
+  assert.doesNotMatch(await evaluate('document.body.textContent'),/Saved drafts can be viewed and edited/);
  });
 });
 
@@ -82,7 +79,8 @@ test('late refreshes cannot leak rows into another area',options,async()=>{
   await waitFor('!!document.querySelector(".project-list button")');
   await evaluate('document.querySelector(".project-list button").click()');await waitFor('!!document.querySelector(".editor-workspace")');
   await evaluate('window.holdList=true;document.querySelector(".editor-navigation .back").click()');await waitFor('!!window.finishList');
-  await evaluate('const select=document.querySelector(".area-selector select");select.value="posts";select.dispatchEvent(new Event("change",{bubbles:true}))');
+  await evaluate('document.querySelector(".editor-navigation .back").click()');await waitFor('!!document.querySelector(".dashboard-card")');
+  await evaluate('[...document.querySelectorAll(".dashboard-card")].find(button=>button.textContent.includes("Blog Posts")).click()');
   await waitFor('document.querySelector(".project-list .content-name")?.textContent==="posts"');
   await evaluate('window.finishList()');
   assert.equal(await evaluate('document.querySelector(".project-list .content-name").textContent'),'posts');
