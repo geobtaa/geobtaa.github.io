@@ -19,6 +19,8 @@ Choose **Add block** to insert one of these blocks. Each has fields or controls 
 | Chip List | A group of short text labels. Add, remove, or reorder the labels. | Display a small set of terms or categories. |
 | Card Grid | A group of cards, each with a title and editable content. Add, remove, or reorder cards. | Present several related items together. |
 | Metrics | A group of labels and values that you enter yourself. | Display figures such as “New records” and “1,250.” These values do not update automatically. |
+| Image Showcase | A grid of thumbnail images, each with a title, a link, and an optional description. Add, remove, or reorder entries. | Display posters, presentations, or other items best recognized by a picture. |
+| Link Showcase | A grid of link cards, each with a title, a link, and an optional description. Add, remove, or reorder entries. | List several related pages or resources, such as a set of guides or tutorials. |
 
 ## Visual examples
 
@@ -81,6 +83,31 @@ Use a Card Grid to present related items together. Each card has a title and bod
 Use Metrics for values and labels you enter yourself. These are illustrative data.
 
 [View this example in editor help](https://gin-editor.pages.dev/help/blocks/#metrics)
+
+## Image Showcase
+
+Use an Image Showcase for items best recognized by a picture, such as posters
+or presentation slides. Each entry has a title, a link, an optional description,
+and an image.
+
+- Click **Choose or upload image** to pick an image already on the site or
+  upload a new one. Thumbnails are decorative, so no alt text is needed; the
+  title describes the item.
+- Use **Add image**, **Remove image**, and **Move up** or **Move down** to manage
+  entries. In the editor, entries appear one per row in page order; the
+  published page arranges them in a grid.
+- Images must be chosen from the site's images or uploaded. A web address
+  for an image doesn't work here.
+
+[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#image-showcase)
+
+## Link Showcase
+
+Use a Link Showcase for a set of related pages or resources. Each entry has a
+title, a link, and an optional description, and the whole card is clickable.
+Manage entries with **Add link**, **Remove link**, and **Move up** or **Move down**.
+
+[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#link-showcase)
 
 ## Text blocks
 
