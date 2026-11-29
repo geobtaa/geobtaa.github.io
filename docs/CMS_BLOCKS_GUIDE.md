@@ -93,7 +93,7 @@ and an image.
 - Click **Choose or upload image** to pick an image already on the site or
   upload a new one. Thumbnails are decorative, so no alt text is needed; the
   title describes the item.
-- Use **Add image**, **Remove image**, and **Move up** or **Move down** to manage
+- Use **Add image**, **Remove image**, and the **↑** or **↓** arrows to manage
   entries. In the editor, entries appear one per row in page order; the
   published page arranges them in a grid.
 - Images must be chosen from the site's images or uploaded. A web address
@@ -105,7 +105,7 @@ and an image.
 
 Use a Link Showcase for a set of related pages or resources. Each entry has a
 title, a link, and an optional description, and the whole card is clickable.
-Manage entries with **Add link**, **Remove link**, and **Move up** or **Move down**.
+Manage entries with **Add link**, **Remove link**, and the **↑** or **↓** arrows.
 
 [View this example in editor help](https://gin-editor.pages.dev/help/blocks/#link-showcase)
 
