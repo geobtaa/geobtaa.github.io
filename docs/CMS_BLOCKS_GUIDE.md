@@ -6,11 +6,12 @@ Return to the [user guide](CMS_USER_GUIDE.md) for saving, images, and publishing
 
 ## Block types
 
-Choose **Add block** to insert one of these blocks. Each has fields or controls for its content.
+Choose **Add block below** to insert one of these blocks. Each has fields or controls for its content.
 
 | Block | What it does | When to use it |
 | --- | --- | --- |
 | Text | Holds formatted writing, headings, links, images, lists, and tables. | Use this for most content. |
+| Heading | A Text block that starts as a Heading 2, ready to type. | Add a heading above another block, such as a Chip List. |
 | Link Card | A clickable box with a title, an optional description, and a destination address. | Highlight a related page or resource. |
 | Link Button | A link displayed as a button. Enter the button text and address, then choose Primary, Secondary, or Minimal appearance. | Highlight an action, such as opening a registration page. |
 | Badge | A short label with a choice of color style and size. | Mark a brief status, such as “New.” |
@@ -93,7 +94,7 @@ and an image.
 - Click **Choose or upload image** to pick an image already on the site or
   upload a new one. Thumbnails are decorative, so no alt text is needed; the
   title describes the item.
-- Use **Add image**, **Remove image**, and **Move up** or **Move down** to manage
+- Use **Add image**, **Remove image**, and the **↑** or **↓** arrows to manage
   entries. In the editor, entries appear one per row in page order; the
   published page arranges them in a grid.
 - Images must be chosen from the site's images or uploaded. A web address
@@ -105,7 +106,7 @@ and an image.
 
 Use a Link Showcase for a set of related pages or resources. Each entry has a
 title, a link, and an optional description, and the whole card is clickable.
-Manage entries with **Add link**, **Remove link**, and **Move up** or **Move down**.
+Manage entries with **Add link**, **Remove link**, and the **↑** or **↓** arrows.
 
 [View this example in editor help](https://gin-editor.pages.dev/help/blocks/#link-showcase)
 
@@ -127,8 +128,8 @@ Click inside a Text block to write. Select text, then use the toolbar to format 
 
 ## Add, move, or remove blocks
 
-- Click **Add block** beside a block to insert another block after it. This adds a whole block; it does not insert one at the typing cursor inside your text.
-- Use **Move up** or **Move down** to change a block's position. Blocks cannot move across protected content.
+- Click **Add block below** beside a block to insert another block after it. To put a block between two others, use the button on the upper one. The buttons stay in view as you scroll through a long block. This adds a whole block; it does not insert one at the typing cursor inside your text.
+- Use the small **↑** and **↓** arrows under **Add block below** to change a block's position. Blocks cannot move across protected content.
 - Use **Remove Text block**, or the matching Remove button for another block, to remove the whole block. Removing a Text block also removes the images and tables inside it.
 - **Undo removal** restores the most recently removed block. Use it before adding, moving, or removing another block, since those actions clear or replace this undo option.
 - Click **Save draft** to save block changes.

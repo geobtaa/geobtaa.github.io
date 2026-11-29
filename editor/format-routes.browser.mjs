@@ -48,8 +48,8 @@ test('real Markdown files disable MDX blocks and retain text, images, tables, pr
     await waitFor('!!document.querySelector(".rich-editor .tiptap")');
     const menu = await openNewBlockMenu(browser, 'Link Card');
     const buttons = await evaluate(`[...${menu}.querySelectorAll('button')].map(button => ({ label: button.textContent, disabled: button.disabled }))`);
-    assert.equal(buttons.find(button => button.label === 'Text').disabled, false);
-    assert.equal(buttons.filter(button => button.disabled).length, 8);
+    // Only plain Markdown blocks stay available; every MDX component is disabled.
+    assert.deepEqual(buttons.filter(button => !button.disabled).map(button => button.label), ['Text', 'Heading']);
     assert.match(await evaluate(`${menu}.textContent`), /require an \.mdx document/);
     for (const label of ['Image', 'Table']) assert.equal(await evaluate(`document.querySelector('.toolbar button[aria-label=${JSON.stringify(label)}]').disabled`), false);
     assert.equal(await evaluate('document.querySelectorAll(".component-editor").length'), 0, 'legacy MDX in Markdown is read-only');
