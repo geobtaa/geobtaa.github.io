@@ -226,7 +226,7 @@ function RepositoryImagePicker({ initialImage, showCaption = true, onSelect, onC
 
 type InsertedComponent = 'LinkCard' | 'LinkButton' | SimpleKind | CollectionKind;
 
-function BlockInserter({ onInsert, onAddText, mdx }: { onInsert: (component: InsertedComponent, raw: string) => string | undefined; onAddText: () => void; mdx: boolean }) {
+function BlockInserter({ onInsert, onAddText, mdx }: { onInsert: (component: InsertedComponent, raw: string) => string | undefined; onAddText: (heading?: boolean) => void; mdx: boolean }) {
   const menuRef = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     // Dismiss outside presses directly: Safari can blur a menu button with a
@@ -290,6 +290,7 @@ function BlockInserter({ onInsert, onAddText, mdx }: { onInsert: (component: Ins
         event.preventDefault();
       }}>
         <button type="button" onClick={() => { closeMenu(); onAddText(); }}>Text</button>
+        <button type="button" onClick={() => { closeMenu(); onAddText(true); }}>Heading</button>
         {!mdx && <p>{MDX_COMPONENT_MESSAGE}</p>}
         <button type="button" disabled={!mdx} onClick={() => { closeMenu(); setLinkCardDialog(true); setLinkCardError(''); }}>Link Card</button>
         <button type="button" disabled={!mdx} onClick={() => { closeMenu(); setLinkButtonDialog(true); setLinkButtonError(''); }}>Link Button</button>
@@ -350,11 +351,18 @@ function BlockInserter({ onInsert, onAddText, mdx }: { onInsert: (component: Ins
   </aside>;
 }
 
-function RichTextEditor({ initialValue, onChange, structured = false, onRemove }: { onRemove?: () => void; structured?: boolean; initialValue: string; onChange: (value: string) => void }) {
+function RichTextEditor({ initialValue, onChange, structured = false, onRemove, startAsHeading = false }: { onRemove?: () => void; structured?: boolean; initialValue: string; onChange: (value: string) => void; startAsHeading?: boolean }) {
   const [imagePicker, setImagePicker] = useState<{ image?: ImageFields; position?: number; select?: (source: string) => void } | null>(null);
   // Image Showcase entries open the same picker; thumbnails need no alt text.
   const chooseImage = (current: string, select: (source: string) => void) => setImagePicker({ image: { src: current, alt: '' }, select });
   const editor = useEditor({ ...richTextEditorOptions(initialValue, onChange, API, (position, image) => setImagePicker({ position, image }), false, true, chooseImage), editable: !structured, immediatelyRender: false });
+  // A block added with "Heading" starts as Heading 2 with the cursor ready.
+  const startHeading = useRef(startAsHeading);
+  useEffect(() => {
+    if (!editor || !startHeading.current) return;
+    startHeading.current = false;
+    editor.chain().focus().setHeading({ level: 2 }).run();
+  }, [editor]);
   const active = useEditorState({
     editor,
     selector: ({ editor }) => {
@@ -458,6 +466,7 @@ function BodyEditor({ initialValue, onChange, format = 'mdx' }: { initialValue: 
   const blockRows = useRef(new Map<number, HTMLDivElement>());
   const pendingMove = useRef<{ id: number; direction: -1 | 1 } | null>(null);
   const pendingRemovalFocus = useRef<{ id: number | null } | null>(null);
+  const headingBlockIds = useRef(new Set<number>());
   const [removedBlock, setRemovedBlock] = useState<{ segment: BodySegment } | null>(null);
   const [moveNotice, setMoveNotice] = useState('');
   useEffect(() => {
@@ -548,14 +557,15 @@ function BodyEditor({ initialValue, onChange, format = 'mdx' }: { initialValue: 
     setMoveNotice('Block restored.');
     onChange(next.map((segment) => segment.content).join(''), segment.kind === 'protected' ? { source: segment.content, undo: true } : undefined);
   };
-  const addTextBlock = (afterId: number) => {
+  const addTextBlock = (afterId: number, heading = false) => {
     const current = segmentsRef.current;
     setRemovedBlock(null);
     const id = Math.max(-1, ...current.map((segment) => segment.id)) + 1;
     const index = current.findIndex((segment) => segment.id === afterId);
     const next = [...current.slice(0, index + 1), { id, kind: 'markdown' as const, content: current.length ? '\n\n' : '' }, ...current.slice(index + 1)];
     segmentsRef.current = next; setSegments(next); setEmptyEditorId(id);
-    setMoveNotice('Text block added.');
+    if (heading) headingBlockIds.current.add(id);
+    setMoveNotice(heading ? 'Heading added.' : 'Text block added.');
   };
   // Keep whitespace separators in the source without displaying them as empty editors.
   const visibleSegments = visibleBodySegments(segments, emptyEditorId);
@@ -576,9 +586,9 @@ function BodyEditor({ initialValue, onChange, format = 'mdx' }: { initialValue: 
           : segment.containedLinkCards
           ? <ContainedLinkCardsEditor source={segment.content} onChange={content => update(segment.id, content)} />
           : <div><ProtectedSource segment={segment} />{canRemoveProtected(segment, format) && <button type="button" className="remove-protected" onClick={() => removeBlock(segment.id)}>Remove original block</button>}</div>
-        : <RichTextEditor onRemove={() => removeBlock(segment.id)} structured={segment.kind === 'structured'} initialValue={segment.content} onChange={(content) => update(segment.id, content)} />}
+        : <RichTextEditor startAsHeading={headingBlockIds.current.delete(segment.id)} onRemove={() => removeBlock(segment.id)} structured={segment.kind === 'structured'} initialValue={segment.content} onChange={(content) => update(segment.id, content)} />}
       <div className="block-controls"><div className="block-controls-sticky">
-        <BlockInserter mdx={format === 'mdx'} onInsert={(component, raw) => insertComponent(segment.id, component, raw)} onAddText={() => addTextBlock(segment.id)} />
+        <BlockInserter mdx={format === 'mdx'} onInsert={(component, raw) => insertComponent(segment.id, component, raw)} onAddText={(heading) => addTextBlock(segment.id, heading)} />
         {segment.kind !== 'protected' && <div className="block-move-buttons" role="group" aria-label={`Move block ${index + 1}`}>
           <button type="button" data-move="-1" aria-label="Move block up" title="Move block up" disabled={!visibleSegments[index - 1] || visibleSegments[index - 1].kind === 'protected'} onClick={() => move(segment.id, -1)}>↑</button>
           <button type="button" data-move="1" aria-label="Move block down" title="Move block down" disabled={!visibleSegments[index + 1] || visibleSegments[index + 1].kind === 'protected'} onClick={() => move(segment.id, 1)}>↓</button>
@@ -587,7 +597,7 @@ function BodyEditor({ initialValue, onChange, format = 'mdx' }: { initialValue: 
     </div>)}
     {!contentSegments.length && <div className="empty-body">
       <p>No content blocks. Add a block to continue.</p>
-      <BlockInserter mdx={format === 'mdx'} onInsert={(component, raw) => insertComponent(lastSegmentId, component, raw)} onAddText={() => addTextBlock(lastSegmentId)} />
+      <BlockInserter mdx={format === 'mdx'} onInsert={(component, raw) => insertComponent(lastSegmentId, component, raw)} onAddText={(heading) => addTextBlock(lastSegmentId, heading)} />
     </div>}
   </div>;
 }

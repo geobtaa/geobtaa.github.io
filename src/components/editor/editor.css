@@ -137,7 +137,9 @@ input, textarea, .page-settings select { width: 100%; padding: .7rem; border: 1p
 .source-explanation { margin: .65rem .75rem; color: var(--editor-muted); font-size: .85rem; }
 .page-setup-sources { display: grid; gap: .5rem; padding: 0 .75rem .75rem; }
 .page-setup .protected-block { border-style: solid; background: var(--editor-surface); }
-.tiptap { min-height: 18rem; padding: 1rem; overflow-x: auto; outline: none; }
+.tiptap { min-height: 4rem; padding: 1rem; overflow-x: auto; outline: none; }
+/* Text blocks fit their content; an empty one keeps room to start typing. */
+.rich-editor .tiptap:has(> p:only-child > br.ProseMirror-trailingBreak:only-child) { min-height: 10rem; }
 .tiptap > :first-child { margin-top: 0; }
 .tiptap table { width: 100%; margin: 1rem 0; border-collapse: collapse; }
 .tiptap th, .tiptap td { min-width: 7rem; padding: .55rem .65rem; border: 1px solid var(--editor-border-strong); vertical-align: top; text-align: left; }

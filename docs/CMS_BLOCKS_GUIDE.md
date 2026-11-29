@@ -11,6 +11,7 @@ Choose **Add block below** to insert one of these blocks. Each has fields or con
 | Block | What it does | When to use it |
 | --- | --- | --- |
 | Text | Holds formatted writing, headings, links, images, lists, and tables. | Use this for most content. |
+| Heading | A Text block that starts as a Heading 2, ready to type. | Add a heading above another block, such as a Chip List. |
 | Link Card | A clickable box with a title, an optional description, and a destination address. | Highlight a related page or resource. |
 | Link Button | A link displayed as a button. Enter the button text and address, then choose Primary, Secondary, or Minimal appearance. | Highlight an action, such as opening a registration page. |
 | Badge | A short label with a choice of color style and size. | Mark a brief status, such as “New.” |
