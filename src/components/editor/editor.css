@@ -1,19 +1,22 @@
 @import '../editor-blocks/metrics.css';
 @import '../../styles/badges.css';
+@import './theme.css';
 
 :root {
-  --editor-canvas: #f4f5f9;
-  --editor-surface: #ffffff;
-  --editor-subtle: #f8f9fc;
-  --editor-hover: #eef0f6;
-  --editor-text: #252b3b;
-  --editor-muted: #5e687c;
-  --editor-border: #dce0e9;
-  --editor-border-strong: #b0b9cb;
-  --editor-accent: #23704e;
-  --editor-accent-hover: #18583c;
-  --editor-accent-soft: #eaf5ee;
-  --editor-accent-border: #b8d9c5;
+  --editor-canvas: var(--gin-canvas);
+  --editor-surface: var(--gin-surface);
+  --editor-subtle: var(--gin-subtle);
+  --editor-hover: var(--gin-tint);
+  --editor-text: var(--gin-text);
+  --editor-heading: var(--gin-heading);
+  --editor-muted: var(--gin-muted);
+  --editor-border: var(--gin-border);
+  --editor-border-strong: var(--gin-border-strong);
+  --editor-accent: var(--gin-accent);
+  --editor-accent-hover: var(--gin-accent-hover);
+  --editor-accent-soft: var(--gin-accent-soft);
+  --editor-accent-border: var(--gin-accent-border);
+  /* Status colours: green means published or done, amber means draft or caution. */
   --editor-success-text: #286046;
   --editor-success-bg: #eff7f2;
   --editor-success-border: #b6d7c4;
@@ -23,9 +26,10 @@
   --editor-error-text: #a12e3a;
   --editor-error-bg: #fff1f2;
   --editor-error-border: #edbdc3;
-  color-scheme: light;
 }
-:root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--editor-text); background: var(--editor-canvas); }
+/* Controls keep compact line spacing; reading text uses the shared 1.6. */
+button, input, select { line-height: 1.3; }
+h1, h2, h3, h4, legend { color: var(--editor-heading); line-height: 1.3; }
 * { box-sizing: border-box; }
 body { margin: 0; }
 button, input, textarea, select { font: inherit; }
@@ -193,9 +197,9 @@ input, textarea, .area-selector select { width: 100%; padding: .7rem; border: 1p
 .navigation-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
 .navigation-actions button { min-height: 44px; }
 .top-save { min-height: 44px; font-weight: 700; }
-.navigation-actions .top-save { --action-color: #1d4ed8; --action-hover: #1e40af; }
-.navigation-actions .publish-document { --action-color: #23704e; --action-hover: #18583c; }
-.navigation-actions .unpublish-document { --action-color: #92400e; --action-hover: #78350f; }
+.navigation-actions .top-save { --action-color: var(--editor-accent); --action-hover: var(--editor-accent-hover); }
+.navigation-actions .publish-document { --action-color: var(--editor-success-text); --action-hover: #1d4a35; }
+.navigation-actions .unpublish-document { --action-color: var(--editor-warning-text); --action-hover: #523710; }
 .navigation-actions :is(.top-save, .publish-document, .unpublish-document) {
   min-height: 44px;
   font-weight: 700;
@@ -214,9 +218,9 @@ input, textarea, .area-selector select { width: 100%; padding: .7rem; border: 1p
 }
 .navigation-actions .top-save[data-unsaved="false"]:hover:not(:disabled) { background: var(--editor-hover); }
 .navigation-actions :is(.top-save, .publish-document, .unpublish-document):disabled {
-  background: #e5e7eb;
-  border-color: #d1d5db;
-  color: #6b7280;
+  background: var(--editor-hover);
+  border-color: var(--editor-border);
+  color: var(--editor-muted);
   opacity: 1;
   cursor: not-allowed;
 }
@@ -253,8 +257,8 @@ input, textarea, .area-selector select { width: 100%; padding: .7rem; border: 1p
 .save-state { color: var(--editor-muted); font-size: .85rem; font-weight: 650; }
 .project-list li.draft-entry { padding-left: .75rem; border-left: 5px solid var(--editor-warning-border); background: var(--editor-warning-bg); }
 .project-list button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
-.project-list .content-name { color: #356fa3; }
-.project-list button:hover:not(:disabled) .content-name { color: #285b89; text-decoration: underline; }
+.project-list .content-name { color: var(--editor-accent); }
+.project-list button:hover:not(:disabled) .content-name { color: var(--editor-accent-hover); text-decoration: underline; }
 .content-name { overflow-wrap: anywhere; min-width: 0; }
 button:focus-visible, select:focus-visible { outline: 3px solid var(--editor-accent); outline-offset: 3px; }
 .actions button:disabled { cursor: wait; }
@@ -292,7 +296,7 @@ code { font-size: .9em; }
 .unsaved-document-title { overflow-wrap: anywhere; }
 .recovery-copy-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .35rem; }
 .recovery-copy-actions button { min-height: 44px; padding: .35rem .6rem; border: 1px solid var(--editor-border-strong); border-radius: .35rem; background: var(--editor-surface); color: var(--editor-accent); }
-.recovery-copy-actions button.primary { background: var(--editor-accent); color: white; border-color: var(--editor-accent); }
+.recovery-copy-actions button.primary { background: var(--editor-accent); color: var(--editor-surface); border-color: var(--editor-accent); }
 .recovery-panel button.destructive { color: var(--editor-error-text); border-color: var(--editor-error-text); }
 .unsaved-versions { margin-top: 1rem; padding: .75rem; border: 1px solid var(--editor-border-strong); border-radius: .35rem; }
 .unsaved-version-excerpt { max-height: 7rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
@@ -407,7 +411,7 @@ code { font-size: .9em; }
 .recovery-options-row { display: flex; justify-content: flex-end; min-height: 2.75rem; margin: -.5rem 0 .5rem; }
 .recovery-file-options { position: relative; font-size: .875rem; color: var(--editor-muted); }
 .recovery-file-options > summary { cursor: pointer; padding: .6rem .25rem; min-height: 44px; }
-.recovery-file-panel { position: absolute; right: 0; top: 100%; z-index: 25; width: min(28rem, calc(100vw - 4rem)); padding: 1rem; border: 1px solid var(--editor-border); border-radius: .4rem; background: var(--editor-surface); box-shadow: 0 4px 12px #0002; color: var(--editor-text); }
+.recovery-file-panel { position: absolute; right: 0; top: 100%; z-index: 25; width: min(28rem, calc(100vw - 4rem)); padding: 1rem; border: 1px solid var(--editor-border); border-radius: .4rem; background: var(--editor-surface); box-shadow: 0 4px 12px rgb(15 39 64 / 13%); color: var(--editor-text); }
 .recovery-file-panel p { margin: 0 0 .75rem; }
 .recovery-file-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
 .recovery-file-actions button { min-height: 44px; }
