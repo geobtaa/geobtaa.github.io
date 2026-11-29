@@ -12,16 +12,17 @@ Choose **Add block below** to insert one of these blocks. Each has fields or con
 | --- | --- | --- |
 | Text | Holds formatted writing, headings, links, images, lists, and tables. | Use this for most content. |
 | Heading | A Text block that starts as a Heading 2, ready to type. | Add a heading above another block, such as a Chip List. |
-| Link Card | A clickable box with a title, an optional description, and a destination address. | Highlight a related page or resource. |
-| Link Button | A link displayed as a button. Enter the button text and address, then choose Primary, Secondary, or Minimal appearance. | Highlight an action, such as opening a registration page. |
-| Badge | A short label with a choice of color style and size. | Mark a brief status, such as “New.” |
+| Highlight | A start bar and an end bar. Everything between them appears in a highlight box. | Feature the main story of a Program Update, or call out key content. |
 | Callout | A separate message box. Choose Note, Tip, Caution, or Danger, with an optional title. | Draw attention to a short note or instruction. |
 | Card | A box containing a title and a plain text message. | Separate a short piece of information from surrounding text. |
-| Chip List | A group of short text labels. Add, remove, or reorder the labels. | Display a small set of terms or categories. |
 | Card Grid | A group of cards, each with a title and editable content. Add, remove, or reorder cards. | Present several related items together. |
-| Metrics | A group of labels and values that you enter yourself. | Display figures such as “New records” and “1,250.” These values do not update automatically. |
-| Image Showcase | A grid of thumbnail images, each with a title, a link, and an optional description. Add, remove, or reorder entries. | Display posters, presentations, or other items best recognized by a picture. |
+| Link Card | A clickable box with a title, an optional description, and a destination address. | Highlight a related page or resource. |
+| Link Button | A link displayed as a button. Enter the button text and address, then choose Primary, Secondary, or Minimal appearance. | Highlight an action, such as opening a registration page. |
 | Link Showcase | A grid of link cards, each with a title, a link, and an optional description. Add, remove, or reorder entries. | List several related pages or resources, such as a set of guides or tutorials. |
+| Image Showcase | A grid of thumbnail images, each with a title, a link, and an optional description. Add, remove, or reorder entries. | Display posters, presentations, or other items best recognized by a picture. |
+| Chip List | A group of short text labels. Add, remove, or reorder the labels. | Display a small set of terms or categories. |
+| Metrics | A group of labels and values that you enter yourself. | Display figures such as “New records” and “1,250.” These values do not update automatically. |
+| Badge | A short label with a choice of color style and size. | Mark a brief status, such as “New.” |
 
 ## Visual examples
 
@@ -109,6 +110,21 @@ title, a link, and an optional description, and the whole card is clickable.
 Manage entries with **Add link**, **Remove link**, and the **↑** or **↓** arrows.
 
 [View this example in editor help](https://gin-editor.pages.dev/help/blocks/#link-showcase)
+
+## Highlight
+
+**Add block below → Highlight** adds three blocks: a **★ Monthly highlight starts**
+bar, a Text block with a sample heading, and a **Highlight ends** bar. Everything
+between the two bars appears in the highlight box on the website, so a highlight
+can hold any blocks: headings, text, images, lists, cards, and more.
+
+- Choose **Monthly highlight** (blue) or **Highlight** (gold) on the start bar.
+- Blocks inside the highlight have a blue stripe on their left edge in the editor.
+- Use **Add block below** inside the highlight to add blocks to it, or move the
+  **Highlight ends** bar with the arrows to include more.
+- Headings inside a highlight still appear in the page's "On this page" list.
+- The editor shows the bars. Switch to **Preview** to see the box as it will look on the website.
+- To remove a highlight, remove both bars. The content between them stays.
 
 ## Text blocks
 

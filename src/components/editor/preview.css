@@ -76,3 +76,10 @@
 @media (max-width: 768px) { .cms-preview .preview-image[data-article="true"][data-formatted="false"] { max-width: 80%; } }
 @media (max-width: 600px) { .cms-preview .collection-card-entries { grid-template-columns: 1fr; } }
 @media (max-width: 500px) { .cms-preview .preview-image[data-article="true"][data-formatted="false"] { max-width: 100%; } }
+
+/* Highlights: match .cms-highlight-monthly and .cms-highlight-gold in src/styles/global.css. */
+.cms-preview .preview-highlight { display: grid; gap: 1rem; margin: 1rem 0; padding: 1.75rem 2rem; border-radius: .75rem; background: color-mix(in srgb, #003c5b 12%, transparent); border: 1px solid color-mix(in srgb, #005e8e 30%, transparent); box-shadow: 0 12px 32px -18px rgb(0 0 0 / 15%); }
+.cms-preview .preview-highlight::before { content: "★ Monthly Highlight"; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, #005e8e 80%, white 20%); }
+.cms-preview .preview-highlight-gold { background: #fff8d6; border-color: #f1d487; }
+.cms-preview .preview-highlight-gold::before { content: "★ Highlight"; }
+.cms-preview .preview-highlight .tiptap > p:last-child:has(> br.ProseMirror-trailingBreak:only-child) { display: none; }

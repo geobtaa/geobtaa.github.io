@@ -16,6 +16,7 @@ import remarkCenterLayoutImages from './src/plugins/remarkCenterLayoutImages';
 import remarkFormattedImages from './src/plugins/remarkFormattedImages';
 import remarkSafeComponentLinks from './src/plugins/remarkSafeComponentLinks';
 import remarkCitationList from './src/plugins/remarkCitationList';
+import remarkHighlightSections from './src/plugins/remarkHighlightSections';
 
 type SidebarItem = NonNullable<StarlightUserConfig['sidebar']>[number];
 
@@ -69,7 +70,7 @@ export default defineConfig({
   compressHTML: true,
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkAccessibleTaskLists, remarkFormattedImages, remarkCenterLayoutImages, remarkSafeComponentLinks, remarkCitationList],
+      remarkPlugins: [remarkHighlightSections, remarkAccessibleTaskLists, remarkFormattedImages, remarkCenterLayoutImages, remarkSafeComponentLinks, remarkCitationList],
     }),
   },
   redirects: {

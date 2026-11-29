@@ -161,6 +161,8 @@ New blocks use dedicated `CmsChipList` and `CmsCardGrid` Astro imports with quot
 
 ## Image Showcase and Link Showcase blocks
 
+**Highlight** inserts `<CmsHighlight style="monthly|gold" />`, a Text block, and `<CmsHighlightEnd />`. The markers are editable structured blocks; the content between them stays ordinary blocks. `src/plugins/remarkHighlightSections.ts` wraps that content in `.cms-highlight-monthly` or `.cms-highlight-gold`, which share styles with the older `.monthly-highlight` and `.gold-highlight` divs. A start marker without an end runs to the end of the page; the editor warns about this.
+
 **Image Showcase** is a grid of thumbnails with titles and links (Posters, Presentations). **Link Showcase** is a grid of link cards with descriptions (guide and tutorial overviews). Both are in **Add block below**. Each entry has a title, link and optional description, plus an image for Image Showcase, chosen or uploaded with the usual image picker. Entries can be added, removed and reordered; the editor lists them one per row so the ↑/↓ arrows follow page order.
 
 They are stored as `CmsImageShowcase` / `CmsLinkShowcase` with one JSON entry per line, so diffs stay readable. Images must be repository images (`@images/…`); the site build fails with a clear message if an image is missing. Existing `starlight-showcases` blocks were converted, except in the slideshow tutorials, which stay locked until those pages are migrated.

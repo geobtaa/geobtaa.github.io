@@ -469,7 +469,7 @@ color: var(--btaa-white);
 
 /* Monthly Highlight */
 
-.monthly-highlight {
+.monthly-highlight, .cms-highlight-monthly {
   position: relative;
   padding: 1.75rem 2rem;
   border-radius: var(--radius-lg);
@@ -480,7 +480,7 @@ color: var(--btaa-white);
   gap: 1rem;
 }
 
-.monthly-highlight::before {
+.monthly-highlight::before, .cms-highlight-monthly::before {
   content: "★ Monthly Highlight";
   font-size: 1rem;
   font-weight: 600;
@@ -492,11 +492,11 @@ color: var(--btaa-white);
   gap: 0.4rem;
 }
 
-.monthly-highlight :where(p, ul, ol) {
+.monthly-highlight :where(p, ul, ol), .cms-highlight-monthly :where(p, ul, ol) {
   margin: 0;
 }
 
-.monthly-highlight :where(ul, ol) {
+.monthly-highlight :where(ul, ol), .cms-highlight-monthly :where(ul, ol) {
   padding-left: 1.2rem;
 }
 
@@ -513,7 +513,7 @@ color: var(--btaa-white);
   margin-bottom: 0;
 }
 
-.monthly-highlight :where(h2)::before {
+.monthly-highlight :where(h2)::before, .cms-highlight-monthly :where(h2)::before {
   content: '';
   margin-right: 0rem;
   color: color-mix(in srgb, var(--sl-color-accent) 85%, white 15%);
@@ -553,7 +553,7 @@ color: var(--btaa-white);
 
 /* Golden Highlight */
 
-.gold-highlight {
+.gold-highlight, .cms-highlight-gold {
   position: relative;
   padding: 1.75rem 2rem;
   border-radius: var(--radius-lg);
@@ -564,7 +564,7 @@ color: var(--btaa-white);
   gap: 1rem;
 }
 
-.gold-highlight::before {
+.gold-highlight::before, .cms-highlight-gold::before {
   content: '★ Highlight';
   font-size: 1rem;
   font-weight: 600;
@@ -576,29 +576,29 @@ color: var(--btaa-white);
   gap: 0.4rem;
 }
 
-.gold-highlight :where(p, ul, ol) {
+.gold-highlight :where(p, ul, ol), .cms-highlight-gold :where(p, ul, ol) {
   margin: 0;
 }
 
-.gold-highlight :where(ul, ol) {
+.gold-highlight :where(ul, ol), .cms-highlight-gold :where(ul, ol) {
   padding-left: 1.2rem;
 }
 
-.gold-highlight :where(h2)::before {
+.gold-highlight :where(h2)::before, .cms-highlight-gold :where(h2)::before {
   content: '';
   margin-right: 0rem;
   color: color-mix(in srgb, var(--sl-color-accent) 85%, white 15%);
 }
 
-:root[data-theme="dark"] .gold-highlight {
+:root[data-theme="dark"] .gold-highlight, :root[data-theme="dark"] .cms-highlight-gold {
   background: #3b3320;
   border-color: #9d8342;
   box-shadow: 0 14px 36px -24px rgba(0, 0, 0, 0.55);
   color: var(--sl-color-text);
 }
 
-:root[data-theme="dark"] .gold-highlight::before,
-:root[data-theme="dark"] .gold-highlight :where(h2)::before {
+:root[data-theme="dark"] .gold-highlight::before, :root[data-theme="dark"] .cms-highlight-gold::before,
+:root[data-theme="dark"] .gold-highlight :where(h2)::before, :root[data-theme="dark"] .cms-highlight-gold :where(h2)::before {
   color: color-mix(in srgb, var(--btaa-yellow) 80%, white 20%);
 }
 

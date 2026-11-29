@@ -1,11 +1,12 @@
 import { ProtectedSource } from './ProtectedSource';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { splitBody } from './bodySegments';
 import { richTextEditorOptions } from './richTextEditor';
 import type { Project } from './editorTypes';
 import './preview.css';
 import { ContainedLinkCardsEditor } from './ContainedLinkCardsEditor';
+import { parseHighlightMarker, type HighlightStyle } from './highlightMarkers';
 
 function PreviewText({ content, apiBase, article }: { content: string; apiBase: string; article: boolean }) {
   const editor = useEditor({
@@ -33,6 +34,20 @@ export function DocumentPreview({ project, area, apiBase }: { project: Project; 
   const showMeta = article || area === 'library';
   const authors = (project.authors || []).map(author => typeof author === 'string' ? author : author.name).filter(name => name.trim());
   const date = calendarDate(project.date);
+  const renderSegment = (segment: typeof segments[number]) => segment.kind === 'protected'
+    ? segment.legacyChipList || segment.legacyCardGrid ? <PreviewText key={segment.id} content={segment.content} apiBase={apiBase} article={article} /> : segment.containedLinkCards ? <ContainedLinkCardsEditor key={segment.id} source={segment.content} readOnly /> : <ProtectedSource key={segment.id} segment={segment} preview />
+    : <PreviewText key={segment.id} content={segment.content} apiBase={apiBase} article={article} />;
+  // Draw highlights as the site does: a box around the blocks between the markers, without the marker bars.
+  const body: ReactNode[] = [];
+  let box: { key: number; style: HighlightStyle; children: ReactNode[] } | null = null;
+  const closeBox = () => { if (box) body.push(<div key={`highlight-${box.key}`} className={`preview-highlight preview-highlight-${box.style}`}>{box.children}</div>); box = null; };
+  for (const segment of segments) {
+    const marker = segment.kind === 'structured' ? parseHighlightMarker(segment.content) : null;
+    if (marker?.marker === 'start') { closeBox(); box = { key: segment.id, style: marker.style, children: [] }; }
+    else if (marker?.marker === 'end') closeBox();
+    else (box ? box.children : body).push(renderSegment(segment));
+  }
+  closeBox();
   return <section id="document-preview" aria-label="Document preview">
     <p className="preview-notice">Preview of current content, including unsaved changes.</p>
     <article className="cms-preview">
@@ -48,9 +63,7 @@ export function DocumentPreview({ project, area, apiBase }: { project: Project; 
         </div>}
         {area === 'library' && project.description && <p className="preview-summary">Summary: {project.description}</p>}
       </header>
-      {segments.map(segment => segment.kind === 'protected'
-        ? segment.legacyChipList || segment.legacyCardGrid ? <PreviewText key={segment.id} content={segment.content} apiBase={apiBase} article={article} /> : segment.containedLinkCards ? <ContainedLinkCardsEditor key={segment.id} source={segment.content} readOnly /> : <ProtectedSource key={segment.id} segment={segment} preview />
-        : <PreviewText key={segment.id} content={segment.content} apiBase={apiBase} article={article} />)}
+      {body}
       {!segments.length && <p className="preview-meta">No body content yet.</p>}
     </article>
   </section>;
