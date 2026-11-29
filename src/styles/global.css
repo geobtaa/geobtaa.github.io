@@ -467,37 +467,74 @@ color: var(--btaa-white);
 }
 
 
-/* Monthly Highlight */
+/* Highlights: white background, set off by a colored frame and a label tab on the top border.
+   .monthly-highlight and .gold-highlight are hand-written divs on older pages; .cms-highlight-*
+   come from the editor's Highlight block (src/plugins/remarkHighlightSections.ts).
+   Keep src/components/editor/preview.css in step with these rules. */
 
-.monthly-highlight, .cms-highlight-monthly {
+.monthly-highlight, .cms-highlight-monthly,
+.gold-highlight, .cms-highlight-gold {
+  --highlight-color: var(--btaa-med-blue);
+  --highlight-label-text: var(--btaa-white);
   position: relative;
-  padding: 1.75rem 2rem;
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--sl-color-accent-high) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--sl-color-accent) 30%, transparent);
-  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.15);
   display: grid;
   gap: 1rem;
+  margin-top: 2.5rem;
+  padding: 2.25rem 2rem 1.75rem;
+  border: 2px solid var(--highlight-color);
+  border-left-width: 6px;
+  border-radius: var(--radius-lg);
+  background: var(--sl-color-bg);
 }
 
-.monthly-highlight::before, .cms-highlight-monthly::before {
-  content: "★ Monthly Highlight";
-  font-size: 1rem;
-  font-weight: 600;
+.gold-highlight, .cms-highlight-gold {
+  --highlight-color: #c9a227;
+  --highlight-label-text: #3d2f00;
+}
+
+.monthly-highlight::before, .cms-highlight-monthly::before,
+.gold-highlight::before, .cms-highlight-gold::before {
+  content: "★ Monthly highlight";
+  position: absolute;
+  top: 0;
+  left: 1.25rem;
+  transform: translateY(-50%);
+  padding: 0.2rem 0.8rem;
+  border-radius: 999px;
+  background: var(--highlight-color);
+  color: var(--highlight-label-text);
+  font-size: 0.8rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--sl-color-accent) 80%, white 20%);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
 }
 
-.monthly-highlight :where(p, ul, ol), .cms-highlight-monthly :where(p, ul, ol) {
+.gold-highlight::before, .cms-highlight-gold::before {
+  content: "★ Highlight";
+}
+
+:root[data-theme="dark"] :is(.monthly-highlight, .cms-highlight-monthly) {
+  --highlight-color: #5cb3e0;
+  --highlight-label-text: #00263a;
+}
+
+:root[data-theme="dark"] :is(.gold-highlight, .cms-highlight-gold) {
+  --highlight-color: #d4b448;
+}
+
+:is(.monthly-highlight, .cms-highlight-monthly, .gold-highlight, .cms-highlight-gold) :where(p, ul, ol) {
   margin: 0;
 }
 
-.monthly-highlight :where(ul, ol), .cms-highlight-monthly :where(ul, ol) {
+:is(.monthly-highlight, .cms-highlight-monthly, .gold-highlight, .cms-highlight-gold) :where(ul, ol) {
   padding-left: 1.2rem;
+}
+
+@media (max-width: 50rem) {
+  .monthly-highlight, .cms-highlight-monthly,
+  .gold-highlight, .cms-highlight-gold {
+    padding: 2rem 1.25rem 1.5rem;
+  }
 }
 
 .program-update-summary {
@@ -513,11 +550,7 @@ color: var(--btaa-white);
   margin-bottom: 0;
 }
 
-.monthly-highlight :where(h2)::before, .cms-highlight-monthly :where(h2)::before {
-  content: '';
-  margin-right: 0rem;
-  color: color-mix(in srgb, var(--sl-color-accent) 85%, white 15%);
-}
+
 
 .program-update-structured > h2 {
   margin-top: 2.5rem;
@@ -549,57 +582,6 @@ color: var(--btaa-white);
 
 .records-total strong {
   font-size: 1.12em;
-}
-
-/* Golden Highlight */
-
-.gold-highlight, .cms-highlight-gold {
-  position: relative;
-  padding: 1.75rem 2rem;
-  border-radius: var(--radius-lg);
-  background: var(--btaa-light-yellow);
-  border: 1px solid #f1d487;
-  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.15);
-  display: grid;
-  gap: 1rem;
-}
-
-.gold-highlight::before, .cms-highlight-gold::before {
-  content: '★ Highlight';
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--sl-color-accent) 80%, white 20%);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.gold-highlight :where(p, ul, ol), .cms-highlight-gold :where(p, ul, ol) {
-  margin: 0;
-}
-
-.gold-highlight :where(ul, ol), .cms-highlight-gold :where(ul, ol) {
-  padding-left: 1.2rem;
-}
-
-.gold-highlight :where(h2)::before, .cms-highlight-gold :where(h2)::before {
-  content: '';
-  margin-right: 0rem;
-  color: color-mix(in srgb, var(--sl-color-accent) 85%, white 15%);
-}
-
-:root[data-theme="dark"] .gold-highlight, :root[data-theme="dark"] .cms-highlight-gold {
-  background: #3b3320;
-  border-color: #9d8342;
-  box-shadow: 0 14px 36px -24px rgba(0, 0, 0, 0.55);
-  color: var(--sl-color-text);
-}
-
-:root[data-theme="dark"] .gold-highlight::before, :root[data-theme="dark"] .cms-highlight-gold::before,
-:root[data-theme="dark"] .gold-highlight :where(h2)::before, :root[data-theme="dark"] .cms-highlight-gold :where(h2)::before {
-  color: color-mix(in srgb, var(--btaa-yellow) 80%, white 20%);
 }
 
 /* Sidebar Callout */

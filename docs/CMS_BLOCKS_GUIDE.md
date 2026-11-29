@@ -38,23 +38,20 @@ links, images, and tables.
 
 [View this example in editor help](https://gin-editor.pages.dev/help/blocks/#text)
 
-## Link Card
+## Highlight
 
-Use a Link Card to highlight another page or resource with a title and description.
+**Add block below → Highlight** adds three blocks: a **★ Monthly highlight starts**
+bar, a Text block with a sample heading, and a **Highlight ends** bar. Everything
+between the two bars appears in the highlight box on the website, so a highlight
+can hold any blocks: headings, text, images, lists, cards, and more.
 
-[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#link-card)
-
-## Link Button
-
-Use a Link Button for an action. Choose Primary, Secondary, or Minimal appearance.
-
-[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#link-button)
-
-## Badge
-
-Use a Badge for a short status label, such as New. Color and size are selectable.
-
-[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#badge)
+- Choose **Monthly highlight** (blue) or **Highlight** (gold) on the start bar.
+- Blocks inside the highlight have a blue stripe on their left edge in the editor.
+- Use **Add block below** inside the highlight to add blocks to it, or move the
+  **Highlight ends** bar with the arrows to include more.
+- Headings inside a highlight still appear in the page's "On this page" list.
+- The editor shows the bars. Switch to **Preview** to see the box as it will look on the website.
+- To remove a highlight, remove both bars. The content between them stays.
 
 ## Callout
 
@@ -68,23 +65,31 @@ Use a Card for a title and a plain text message about one item.
 
 [View this example in editor help](https://gin-editor.pages.dev/help/blocks/#card)
 
-## Chip List
-
-Use a Chip List for a group of short labels or categories.
-
-[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#chip-list)
-
 ## Card Grid
 
 Use a Card Grid to present related items together. Each card has a title and body.
 
 [View this example in editor help](https://gin-editor.pages.dev/help/blocks/#card-grid)
 
-## Metrics
+## Link Card
 
-Use Metrics for values and labels you enter yourself. These are illustrative data.
+Use a Link Card to highlight another page or resource with a title and description.
 
-[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#metrics)
+[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#link-card)
+
+## Link Button
+
+Use a Link Button for an action. Choose Primary, Secondary, or Minimal appearance.
+
+[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#link-button)
+
+## Link Showcase
+
+Use a Link Showcase for a set of related pages or resources. Each entry has a
+title, a link, and an optional description, and the whole card is clickable.
+Manage entries with **Add link**, **Remove link**, and the **↑** or **↓** arrows.
+
+[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#link-showcase)
 
 ## Image Showcase
 
@@ -103,28 +108,23 @@ and an image.
 
 [View this example in editor help](https://gin-editor.pages.dev/help/blocks/#image-showcase)
 
-## Link Showcase
+## Chip List
 
-Use a Link Showcase for a set of related pages or resources. Each entry has a
-title, a link, and an optional description, and the whole card is clickable.
-Manage entries with **Add link**, **Remove link**, and the **↑** or **↓** arrows.
+Use a Chip List for a group of short labels or categories.
 
-[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#link-showcase)
+[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#chip-list)
 
-## Highlight
+## Metrics
 
-**Add block below → Highlight** adds three blocks: a **★ Monthly highlight starts**
-bar, a Text block with a sample heading, and a **Highlight ends** bar. Everything
-between the two bars appears in the highlight box on the website, so a highlight
-can hold any blocks: headings, text, images, lists, cards, and more.
+Use Metrics for values and labels you enter yourself. These are illustrative data.
 
-- Choose **Monthly highlight** (blue) or **Highlight** (gold) on the start bar.
-- Blocks inside the highlight have a blue stripe on their left edge in the editor.
-- Use **Add block below** inside the highlight to add blocks to it, or move the
-  **Highlight ends** bar with the arrows to include more.
-- Headings inside a highlight still appear in the page's "On this page" list.
-- The editor shows the bars. Switch to **Preview** to see the box as it will look on the website.
-- To remove a highlight, remove both bars. The content between them stays.
+[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#metrics)
+
+## Badge
+
+Use a Badge for a short status label, such as New. Color and size are selectable.
+
+[View this example in editor help](https://gin-editor.pages.dev/help/blocks/#badge)
 
 ## Text blocks
 
