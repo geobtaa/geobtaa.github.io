@@ -231,7 +231,7 @@ async function contentApi(request, env, pathname) {
       const result = await github.setPublicationAutoMerge({ ...route, head: input.head, snapshotHead: input.snapshotHead, action: input.action, enabled: input.autoMerge });
       return json(result);
     }
-    if (env.CMS_PUBLISH_ENABLED !== 'true') throw new HttpError(403, 'Publish is disabled until repository protection and required checks are configured.');
+    if (env.CMS_PUBLISH_ENABLED !== 'true') throw new HttpError(403, 'Publishing is turned off for now. Ask a maintainer to turn it on.');
     if (input.action === 'unpublish') await github.assertUnpublishEnabled(env.CMS_UNPUBLISH_ENABLED);
     if (input.initialize === true) {
       if (input.action !== 'unpublish') throw Object.assign(new Error('Internal working-copy preparation is only available for unpublishing.'), { status: 400 });

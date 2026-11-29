@@ -85,8 +85,8 @@ test('new badges, callouts, and cards insert, edit, save/reopen and remove witho
     await waitFor('!!document.querySelector(".rich-editor .tiptap")');
     await evaluate('document.querySelector(".rich-editor .tiptap").focus()');
     await send('Input.insertText', { text: 'A normal paragraph.' });
-    await click('Save Draft', 'document.querySelector(".editor-navigation")');
-    await waitFor('window.writes.length === 1 && document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
+    await waitFor('!document.querySelector(".top-save").disabled'); await evaluate('document.querySelector(".top-save").click()');
+    await waitFor('window.writes.length === 1 && document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
     const saved = await evaluate('window.record.body');
     assert.ok(saved.includes(legacy));
     assert.match(saved, /<CmsBadge text="New &amp; useful" variant="caution" size="large" \/>/);
@@ -104,12 +104,12 @@ test('new badges, callouts, and cards insert, edit, save/reopen and remove witho
     assert.equal(await evaluate('document.querySelectorAll(".body-editor .toolbar").length'), 1, 'only ordinary Markdown has a toolbar');
     await evaluate('document.querySelector(".editor-fields input[required]").focus()');
     await send('Input.insertText', {text: 'Updated '});
-    await click('Save Draft', 'document.querySelector(".editor-navigation")');
-    await waitFor('window.writes.length === 2 && document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
+    await waitFor('!document.querySelector(".top-save").disabled'); await evaluate('document.querySelector(".top-save").click()');
+    await waitFor('window.writes.length === 2 && document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
     assert.equal(await evaluate('window.record.body'), saved, 'unchanged reopened content saves exactly');
     await click('Remove Badge');
     await waitFor('document.querySelectorAll(".structured-simple-component").length === 2');
-    await click('Save Draft', 'document.querySelector(".editor-navigation")');
+    await waitFor('!document.querySelector(".top-save").disabled'); await evaluate('document.querySelector(".top-save").click()');
     await waitFor('window.writes.length === 3');
     const removed = await evaluate('window.record.body');
     assert.doesNotMatch(removed, /<CmsBadge/);

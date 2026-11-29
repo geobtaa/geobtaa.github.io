@@ -45,8 +45,8 @@ test('recovery preserves all editable metadata and content, never credentials or
   assert.equal(restored.body, record.fields.body); assert.equal(restored.title, record.fields.title);
   assert.deepEqual(restored.authors, base.authors); assert.deepEqual(restored.cover, base.cover); assert.deepEqual(restored.metadata, base.metadata);
   assert.equal(restored.sha, base.sha); assert.equal(restored.content, base.content);
-  assert.throws(() => restoreRecovery({ ...base, sha: 'newer' }, route, record), /version has changed/);
-  assert.throws(() => restoreRecovery(base, { area: 'posts', filename: route.filename }, record), /version has changed/);
+  assert.throws(() => restoreRecovery({ ...base, sha: 'newer' }, route, record), /newer version of this page/);
+  assert.throws(() => restoreRecovery(base, { area: 'posts', filename: route.filename }, record), /newer version of this page/);
 });
 
 test('recovery storage isolates accounts/workspaces, retains concurrent copies, and conditionally deletes only the reviewed revision', () => {
@@ -81,15 +81,15 @@ test('recovery binds carried-forward edits to their saved source as well as the 
   const record = copy('resume', { baseResumeHead: resumed.resumeHead });
   assert.ok(parseRecovery(JSON.stringify(record)));
   assert.equal(restoreRecovery(resumed, route, record).title, record.fields.title);
-  assert.throws(() => restoreRecovery({ ...resumed, resumeHead: 'b'.repeat(40) }, route, record), /saved version has changed/);
-  assert.throws(() => restoreRecovery(resumed, route, copy()), /saved version has changed/);
+  assert.throws(() => restoreRecovery({ ...resumed, resumeHead: 'b'.repeat(40) }, route, record), /newer version of this page/);
+  assert.throws(() => restoreRecovery(resumed, route, copy()), /newer version of this page/);
 });
 test('pre-merge browser recovery resumes against the verified identical saved source without reverting published visibility', () => {
   const resumed = { ...base, sha: 'main-blob', draft: false, resumeHead: 'a'.repeat(40), resumeSourceSha: base.sha };
   const record = copy();
   assert.equal(restoreRecovery(resumed, route, record).body, record.fields.body);
   assert.equal(restoreRecovery(resumed, route, record).draft, false);
-  assert.throws(() => restoreRecovery({ ...resumed, resumeSourceSha: 'newer-source' }, route, record), /saved version has changed/);
+  assert.throws(() => restoreRecovery({ ...resumed, resumeSourceSha: 'newer-source' }, route, record), /newer version of this page/);
 });
 
 test('intentional protected removals survive recovery and remain bound to the saved baseline', () => {
@@ -115,7 +115,7 @@ test('backup files validate editable data and stay bound to the open document', 
   assert.deepEqual(restoreRecovery(base, route, imported).assets, record.fields.assets);
   for (const other of [{area:'posts',filename:route.filename},{area:route.area,filename:'other.mdx'},{area:route.area,draftId:'new-1'}]) assert.throws(()=>parseRecoveryFile(serialized,other),/backup is for/);
   for (const value of ['{', 'null', JSON.stringify({...record,version:2}), JSON.stringify({...record,fields:{...record.fields,sha:'pretend-revision'}}), JSON.stringify({...record,fields:{...record.fields,metadata:{year:{invalid:true}}}}), JSON.stringify({...record,route:{area:'updates',filename:'../other.mdx'}})]) assert.throws(()=>parseRecoveryFile(value,route),/valid editor backup/);
-  assert.throws(()=>restoreRecovery({...base,sha:'newer-revision'},route,imported),/version has changed/);
+  assert.throws(()=>restoreRecovery({...base,sha:'newer-revision'},route,imported),/newer version of this page/);
 });
 
 test('never-saved file backups use the new page route while preserving safe creation retry identity', () => {

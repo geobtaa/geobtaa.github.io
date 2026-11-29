@@ -45,7 +45,7 @@ export function createPublicationClient({ request, owner, repo, ref, commit, fil
   async function status(pr, branchHead, selectedHead) {
     const state = pr.state === 'merged' ? 'merged' : pr.state === 'closed' ? 'closed' : pr.conflict ? 'conflict' : 'pr-open';
     const message = state === 'merged' ? 'Merged. GitHub Pages is deploying the website.'
-      : state === 'closed' ? 'The publication request was closed without merging. Choose Publish to try again.'
+      : state === 'closed' ? 'Publishing stopped before the page went live. Choose Publish to try again.'
       : state === 'conflict' ? 'This page was also changed on the website. Open Recovery options, choose Save backup file, then Discard saved draft. Reopen the page and restore your backup.'
       : 'Waiting for the build check. GitHub merges the request automatically when it passes.';
     return {
@@ -137,7 +137,7 @@ export function createPublicationClient({ request, owner, repo, ref, commit, fil
       if (pr.head !== snapshotHead) throw fail(409, 'This publication request changed. Check its status before continuing.');
       const done = async () => status(pr, await ref(`heads/${branch}`));
       if (pr.state === 'merged') return done(); // Cancellation cannot undo a merge.
-      if (pr.state === 'closed') throw fail(409, 'This publication request was closed. Choose Publish to try again.');
+      if (pr.state === 'closed') throw fail(409, 'Publishing stopped before the page went live. Choose Publish to try again.');
       if (enabled) await verifyPublicationPolicy(request);
       if (pr.autoMerge === enabled) return done();
       const mutate = async (name, type, input) => {

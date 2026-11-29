@@ -16,7 +16,7 @@ For a short explanation to other editors:
 | Action | What to wait for |
 | --- | --- |
 | Edit or preview content in the CMS | Nothing. Review the text and appearance yourself. |
-| Save Draft | The editor's save confirmation. Drafts never change the live site. |
+| Save draft | The editor's save confirmation. Drafts never change the live site. |
 | Publish or Unpublish through the CMS | The CMS status. GitHub runs `build` and merges automatically when it passes. |
 | Open a pull request in GitHub | The `build` check. Then merge. |
 | Commit directly to `main` (trusted editors only) | Nothing before committing. Check **Actions → Deploy Astro site to Pages** afterward. |

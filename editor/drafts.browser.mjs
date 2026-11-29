@@ -55,7 +55,7 @@ test('real draft store saves, reloads under another account, and rejects a concu
     const main = await evaluate('window.repo.refs.get("refs/heads/main")');
     await fill(browser, 'Shared draft');
     await evaluate('document.querySelector(".top-save").click()');
-    await waitFor('document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
+    await waitFor('document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
     assert.equal(await evaluate('document.querySelector(".message.error")?.textContent || ""'), '', 'post-save discovery refresh succeeds with GitHub prefix-relative refs');
     assert.equal(await evaluate('document.querySelector(".top-save").disabled'), true);
     const loadId = await evaluate('window.loadId');
@@ -94,7 +94,7 @@ test('pending uploads stay in browser recovery and enter Git with the document o
     await evaluate(`${button('Restore changes')}.click()`);
     await waitFor('document.querySelector(".save-state").textContent==="Unsaved changes"');
     await evaluate('document.querySelector(".top-save").click()');
-    await waitFor('document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
+    await waitFor('document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
     assert.equal(await evaluate(`(()=>{const head=[...window.repo.refs].find(([name])=>name.startsWith('refs/heads/cms/drafts/'))[1];return [...window.repo.filesAt(head).keys()].filter(path=>path.startsWith('src/assets/images/')).length})()`),1);
   },{initialSearch:'?area=library&file=report.mdx'});
 });
@@ -106,7 +106,7 @@ test('Publish is separate from Save Draft, requires a clean saved revision, and 
     assert.equal(await evaluate('document.querySelector(".publish-document").disabled'), true);
     await fill(browser, 'Publication test');
     await evaluate('document.querySelector(".top-save").click()');
-    await waitFor('document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
+    await waitFor('document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
     assert.equal(await evaluate('window.repo.pulls.length'), 0, 'Save Draft never opens a PR');
     await evaluate('window.repo.allowSquashMerge=false;document.querySelector(".publish-document").click()');
     await waitFor('document.querySelector("dialog")?.open');await evaluate('document.querySelector(".confirm-publication").click()');
@@ -128,7 +128,7 @@ test('after the merge, reopening and saving another edit works without branch in
     const {evaluate,waitFor,send}=browser;
     await waitFor(`!!${title}`);await fill(browser,'First round');
     await evaluate('document.querySelector(".top-save").click()');
-    await waitFor('document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
+    await waitFor('document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
     await evaluate('document.querySelector(".publish-document").click()');
     await waitFor('document.querySelector("dialog")?.open');await evaluate('document.querySelector(".confirm-publication").click()');
     await waitFor('window.repo.pulls[0]?.auto_merge===true && !document.querySelector(".editor-navigation .back").disabled');

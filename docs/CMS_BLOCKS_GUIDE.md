@@ -104,7 +104,7 @@ Click inside a Text block to write. Select text, then use the toolbar to format 
 - Use **Move up** or **Move down** to change a block's position. Blocks cannot move across protected content.
 - Use **Remove Text block**, or the matching Remove button for another block, to remove the whole block. Removing a Text block also removes the images and tables inside it.
 - **Undo removal** restores the most recently removed block. Use it before adding, moving, or removing another block, since those actions clear or replace this undo option.
-- Click **Save Draft** to save block changes.
+- Click **Save draft** to save block changes.
 
 Text blocks next to each other may appear as one Text block when you reopen the page. Their content stays in the same order. Empty Text blocks are not saved as separate sections. **Remove Text block** refers to the whole Text block above that control; it does not indicate an extra empty block.
 

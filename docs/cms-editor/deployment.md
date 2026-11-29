@@ -62,7 +62,7 @@ The local Node gateway is separate: `npm run editor` uses `GITHUB_TOKEN` and opt
 1. Review the PR from current `main`. Leave test content and uploaded test images out of it.
 2. In the Cloudflare dashboard, check the **gin-editor** project's production branch and build settings. Keep automatic preview builds off, or exclude `cms/drafts/*` from them. CMS commits start with `[CF-Pages-Skip]` so they don't trigger editor builds.
 3. Keep the OAuth callback, credentials, repository identity and recovery workspace unchanged when deploying a new editor version.
-4. After deploying, check: sign-in, opening a page, Save Draft and reopen, image upload, browser recovery, and one Publish of a test page through to the live site.
+4. After deploying, check: sign-in, opening a page, Save draft and reopen, image upload, browser recovery, and one Publish of a test page through to the live site.
 
 Rollback is redeploying the previous editor version in Cloudflare. Don't delete draft branches as part of a rollback: they hold editors' saved work.
 
@@ -71,7 +71,7 @@ Rollback is redeploying the previous editor version in Cloudflare. Don't delete 
 1. In the GitHub repository, open **Settings → General → Pull Requests**. Turn on **Allow auto-merge**, **Allow squash merging** and **Automatically delete head branches**. The CMS refuses to publish if any of these is off.
 2. In **Settings → Branches**, protect `main` with the required **`build`** check (see [validation](validation.md#required-publication-checks)).
 3. In the **gin-editor** Cloudflare project, set `CMS_PUBLISH_ENABLED=true` and `CMS_AUTO_MERGE_ENABLED=true`. To allow unpublishing, also set `CMS_UNPUBLISH_ENABLED=true`; `editor/publication-capabilities.json` on `main` must list `unpublish`.
-4. Test with a disposable page: Save Draft, Publish, and confirm GitHub merges the PR, deletes the `cms/drafts/...` branch, and the page goes live. Then Unpublish it the same way.
+4. Test with a disposable page: Save draft, Publish, and confirm GitHub merges the PR, deletes the `cms/drafts/...` branch, and the page goes live. Then Unpublish it the same way.
 
 To pause publishing, set the flags to `false`. That doesn't cancel a request already waiting to merge: cancel it from the page's publication details first.
 

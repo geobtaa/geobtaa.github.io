@@ -121,7 +121,7 @@ export async function saveBlog(github, filename, input) {
   }
   if (!input.sha) throw invalid('An existing post SHA is required. Create new posts through the blog collection.');
   const loaded = await github.getContent('posts', filename);
-  if (loaded.sha !== input.sha) throw Object.assign(new Error('This page has changed in GitHub since you opened it. Your edits are still here; copy them before reloading.'), { status: 409 });
+  if (loaded.sha !== input.sha) throw Object.assign(new Error('Someone saved a newer version of this page since you opened it. Your edits are still here; copy them before reloading.'), { status: 409 });
   // Use authoritative frontmatter, never a client-supplied originalContent.
   const content = serializeBlog(loaded.content, { ...parseBlog(loaded.content), ...input, ...(github.drafts ? { draft: parseBlog(loaded.content).draft } : {}) });
   await validateDocument(content, { filename, originalBody: parseBlog(loaded.content).body, protectedRemovals: input.protectedRemovals });

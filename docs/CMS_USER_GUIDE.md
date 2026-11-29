@@ -2,11 +2,21 @@
 
 Use the custom CMS (content management system) to create and update website pages. You can write, format text, add images, and save your work in the editor. When the page is ready, submit it for publication.
 
+## Words the editor uses
+
+| Word | Meaning |
+|---|---|
+| **Page** | One page of the website, such as a blog post or project. |
+| **Draft** | Your saved changes to a page. Other editors can open it, but the website doesn't change. |
+| **Publish** | Put the saved draft on the website. It goes live after a few minutes. |
+| **Unpublish** | Take a page off the website. The editor keeps your saved work. |
+| **Backup** | A copy of your unsaved changes, kept in this browser or downloaded as a file. Use it to get work back if something goes wrong. |
+
 ## Workflow at a glance
 
 1. **Open a page and edit.** Use Text blocks for most writing. Your changes stay in the editor until you save them.
 2. **Preview your work.** Toggle the editor **Preview** to see the current content, including unsaved changes.
-3. **Save Draft.** This keeps your changes without changing the website. It may take some time for the draft to save, as the changes are synced to GitHub.
+3. **Save draft.** This keeps your changes without changing the website. It may take some time for the draft to save, as the changes are synced to GitHub.
 4. **Publish.** Click **Publish**, then confirm. Once **Publishing…** appears, the saved version will go online automatically, but it will take several minutes.
 
 To take a page off the website, use **Unpublish** and confirm.
@@ -83,7 +93,7 @@ and removing blocks.
 
 ### Add images
 
-For a new page, you need to click Save Draft once **before** uploading an image.
+For a new page, you need to click Save draft once **before** uploading an image.
 
 1. Place the cursor in a Text block where the image should go.
 2. Click **Image** in that block's toolbar.
@@ -91,13 +101,13 @@ For a new page, you need to click Save Draft once **before** uploading an image.
 4. Enter **Alt text**: a short description of what the image shows. This helps people who use screen readers. Select **This image is decorative** only if the image adds no information.
 5. Add a caption if needed.
 6. Click **Insert image**.
-7. Click **Save Draft** to save the page and its attached new image together.
+7. Click **Save draft** to save the page and its attached new image together.
 
 Uploading alone does not save the image to GitHub. Until you save the draft, new uploads stay in the browser. Keep the tab open if you see a backup or storage error.
 
 ### Styling images
 
-Select an image in the editor to access its controls. Use **Edit image** to change its source, alt text, or caption, then click **Apply Changes**. You can also choose **Left**, **Center**, or **Right**, and choose **Small**, **Medium**, or **Large**. **Reset formatting** returns it to the normal image format. Save the draft afterward.
+Select an image in the editor to access its controls. Use **Edit image** to change its source, alt text, or caption, then click **Apply changes**. You can also choose **Left**, **Center**, or **Right**, and choose **Small**, **Medium**, or **Large**. **Reset formatting** returns it to the normal image format. Save the draft afterward.
 
 
 ## Preview your work
@@ -107,16 +117,16 @@ Preview does not save, submit, or publish anything. It is a check of the content
 
 ## Save a draft and return later
 
-Choose **Save Draft** whenever you want to keep your progress without publishing it.
+Choose **Save draft** whenever you want to keep your progress without publishing it.
 
-1. Click **Save Draft**.
-2. Wait for **Saving…** to finish. The status normally becomes **Draft saved**, and Save Draft becomes unavailable until you make another change. During publication, the status may remain **Publishing…** while explaining that newer saved changes are not included. The saved time is shown as secondary information in your local timezone.
+1. Click **Save draft**.
+2. Wait for **Saving…** to finish. The status normally becomes **Draft saved**, and Save draft becomes unavailable until you make another change. During publication, the status may remain **Publishing…** while explaining that newer saved changes are not included. The saved time is shown as secondary information in your local timezone.
 3. You can now return to the content list or sign out.
 4. To continue later, sign in, choose the same content area, and open the same entry.
 
 Saved drafts can be reopened from another browser or computer. Other authorized editors can also open and continue them. Saving changes to an existing page leaves its public version in place until the changes are published.
 
-There is no Draft/Published switch to set. Use Save Draft to keep work and Publish to authorize publication.
+There is no Draft/Published switch to set. Use Save draft to keep work and Publish to authorize publication.
 
 ### Understand the status
 
@@ -124,7 +134,7 @@ The compact status area below the title describes your current work and any publ
 
 | Status | What it means |
 | --- | --- |
-| Unsaved changes | You have edits that still need Save Draft. An earlier version may already be online. |
+| Unsaved changes | You have edits that still need Save draft. An earlier version may already be online. |
 | Draft saved | Your changes are kept, but they have not been confirmed as published. An earlier version may still be online. |
 | Publishing… | The submitted saved version is being published automatically. Newer edits are separate. You can leave the editor. |
 | Published | The latest saved version has been verified online. |
@@ -136,7 +146,7 @@ The editor and content list use the same publication terms. A temporary verifica
 
 ### Browser backups and downloaded backups
 
-The editor tries to keep a recovery copy of unsaved edits in your browser. This helps you return to unfinished work, but it does not replace **Save Draft**. Use Save Draft to keep work that you or another authorized editor can reopen from another browser or computer.
+The editor tries to keep a recovery copy of unsaved edits in your browser. This helps you return to unfinished work, but it does not replace **Save draft**. Use Save draft to keep work that you or another authorized editor can reopen from another browser or computer.
 
 **Unsaved changes kept in this browser only** means a local recovery copy is available. It has not been confirmed saved as a draft. Browser copies belong to the account, editor address, and browser where you were working. Clearing browser data can remove them.
 
@@ -146,7 +156,7 @@ Look for an **Unsaved edits** label beside a page in the content list. Open that
 
 That notice has two buttons:
 
-- **Restore changes** loads the earlier copy into the editor when it can be restored safely. Review the restored content, then choose **Save Draft**. Restoring alone does not save or publish it.
+- **Restore changes** loads the earlier copy into the editor when it can be restored safely. Review the restored content, then choose **Save draft**. Restoring alone does not save or publish it.
 - **Discard** asks you to confirm deletion of that browser copy. It does not change a saved draft or the website. Discarded browser copies cannot be recovered unless you kept a separate backup.
 
 You may instead see a **Find unsaved work** dialog if versions differ, the saved page changed, or you already have unsaved edits open. That dialog offers **Resume editing**, **Save backup file**, and **Discard unsaved changes** for stored copies. **View earlier versions** and **Resume this version** appear when several versions are available. These stored-version controls appear only in that dialog. The separate **Recovery options** panel described below works with backup files.
@@ -169,7 +179,7 @@ A download from **Find unsaved work** contains the particular stored version sho
 2. Expand **Recovery options** below the header.
 3. Choose **Restore backup file** and select the editor's `.json` backup.
 4. Check the title, page, and backup date in the confirmation. Choose **Cancel** to leave the editor unchanged, or **Restore backup** to load that version.
-5. Review the restored work in **Edit** or **Preview**, then choose **Save Draft**. Restoring does not save or publish anything automatically.
+5. Review the restored work in **Edit** or **Preview**, then choose **Save draft**. Restoring does not save or publish anything automatically.
 
 Restoration is unavailable while you have current unsaved edits or need to check your sign-in. Save your current edits first. If saving is not working, download a separate backup of those edits before reopening the page to restore another version.
 
@@ -180,7 +190,7 @@ If you try to leave with unsaved changes, choose **Keep editing** to return and 
 ## Publish a page
 
 1. Review the page in **Preview**.
-2. Click **Save Draft** if there are unsaved changes and wait for saving to finish.
+2. Click **Save draft** if there are unsaved changes and wait for saving to finish.
 3. Click **Publish**. The short confirmation asks **Publish this page?** or **Publish these changes?**
 4. Choose **Cancel** to keep working, or **Publish** to authorize publication of the saved version.
 5. Once **Publishing…** appears, you can return to the content list or close the editor. Publication continues automatically, usually taking about 5 minutes.
@@ -191,9 +201,9 @@ The editor confirms completion only after the submitted version is verified on t
 
 ### Editing during publication
 
-While **Publishing…** is waiting for GitHub's check, **Save Draft** is paused, so a new change can't slip into the version being published. You can keep typing; save once the page shows **Published** (or after the website update, if that takes a while), and publish again when ready.
+While **Publishing…** is waiting for GitHub's check, **Save draft** is paused, so a new change can't slip into the version being published. You can keep typing; save once the page shows **Published** (or after the website update, if that takes a while), and publish again when ready.
 
-If the check fails and the page shows **Needs attention**, you can fix the problem and choose **Save Draft**. The fix joins the same publish request and GitHub tries again.
+If the check fails and the page shows **Needs attention**, you can fix the problem and choose **Save draft**. The fix joins the same publish request and GitHub tries again.
 
 If two editors save the same page at the same moment, the second save is rejected and their edits stay in the editor. Reopen the page to see the other person's version, then reapply your edits. If both create new pages with the same address at nearly the same time, one of them gets an error; rename that page.
 
@@ -244,9 +254,9 @@ Some older updates use a layout that is partly read-only. To make supported cont
 2. Click **Preview editable version**.
 3. Review the proposed single-column version. Some complex items may remain protected.
 4. Choose **Cancel preview** to keep the original, or **Use editable version** to put the proposed content in the editor.
-5. Make any further edits, then click **Save Draft** to save the conversion.
+5. Make any further edits, then click **Save draft** to save the conversion.
 
-**Use editable version** changes the open editor; Save Draft saves it. Publication still follows the normal submission process. If the conversion asks for manual review, keep the original layout and ask a maintainer for help.
+**Use editable version** changes the open editor; Save draft saves it. Publication still follows the normal submission process. If the conversion asks for manual review, keep the original layout and ask a maintainer for help.
 
 ## When you need to edit in GitHub
 
@@ -274,7 +284,7 @@ Check that you are using the editor link supplied by the maintainer and the corr
 
 Keep the original editing tab open. Click **Sign in again with GitHub**, which opens a separate tab. Sign in with the same account, return to your original tab, and click **Check sign-in**. Then save your draft. Use **Download unsaved edits** if you need an extra copy.
 
-### Save Draft reports an error
+### Save draft reports an error
 
 Read the message and keep the editing tab open. Fix a missing title or other field named in the message, then try again. If the error concerns a changed page, use the next instructions before reloading.
 
@@ -282,7 +292,7 @@ If a new Blog Post or Program Update shows **Retry creation safely**, use that b
 
 If saving finished successfully but the content list then failed to refresh, the confirmed save still stands. Return to the list and open the entry to check it.
 
-### The page changed in GitHub or the draft uses an earlier published version
+### Someone saved a newer version, or the draft uses an earlier published version
 
 Someone may have saved another version or changed the published page since you opened it. The editor stops the save to avoid overwriting their work.
 
@@ -311,7 +321,7 @@ Do not start a replacement request or remove CMS records to bypass an uncertain 
 
 ### I saved or submitted, but the public page has not changed
 
-Check which step is complete. Save Draft keeps working content. Publish authorizes the saved version after confirmation. Validation and the website update must succeed before the changes are confirmed online. Follow the publication steps above, then refresh the public page.
+Check which step is complete. Save draft keeps working content. Publish authorizes the saved version after confirmation. Validation and the website update must succeed before the changes are confirmed online. Follow the publication steps above, then refresh the public page.
 
 ### An image will not upload or save
 
@@ -321,7 +331,7 @@ If the error says there are too many pending uploads or the save is too large, s
 
 ### Browser backup is unavailable or storage is full
 
-Keep the tab open. Use **Download unsaved edits** if offered, or copy the text into a separate document. Try Save Draft to keep the work in GitHub. Do not clear browser data until you have a confirmed save or a separate copy. New article creation may wait until the browser can store its safe-retry information.
+Keep the tab open. Use **Download unsaved edits** if offered, or copy the text into a separate document. Try Save draft to keep the work in GitHub. Do not clear browser data until you have a confirmed save or a separate copy. New article creation may wait until the browser can store its safe-retry information.
 
 ### Restoring an older browser copy is blocked
 

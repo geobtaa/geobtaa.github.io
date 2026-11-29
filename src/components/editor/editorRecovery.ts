@@ -90,7 +90,7 @@ export function recoveryMatches(base: Project, copy: RecoveryCopy) {
   return (base.sha || null) === copy.baseSha && (base.resumeHead || null) === (copy.baseResumeHead || null);
 }
 export function restoreRecovery(base: Project, route: EditorRoute, copy: RecoveryCopy): Project {
-  if (routeKey(route) !== routeKey(copy.route) || !recoveryMatches(base, copy)) throw new Error('The saved version has changed in GitHub. Download a backup to compare your unsaved changes with the latest version.');
+  if (routeKey(route) !== routeKey(copy.route) || !recoveryMatches(base, copy)) throw new Error('Someone saved a newer version of this page. Download a backup to compare your unsaved changes with the latest version.');
   return { ...base, ...copy.fields, filename: base.sha ? base.filename : copy.fields.filename, sha: base.sha, ...(base.resumeHead ? { draft: base.draft } : {}), content: base.content, conversion: base.conversion };
 }
 export function downloadRecovery(copy: RecoveryCopy) {

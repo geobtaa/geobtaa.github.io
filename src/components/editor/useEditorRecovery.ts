@@ -81,7 +81,7 @@ export function useEditorRecovery({ scope, route, project, baseline }: { scope: 
       try {
         if (session.current.copy) removeRecovery(window.localStorage, context.scope, session.current.copy);
         if (consume.current) removeRecovery(window.localStorage, context.scope, consume.current);
-      } catch { setStorageError('Your changes were saved to GitHub, but this browser’s backup could not be cleared.'); }
+      } catch { setStorageError('Your changes were saved, but this browser’s backup could not be cleared.'); }
     }
     session.current.copy = undefined; session.current.fields = undefined; consume.current = null;
     setStatus('none'); refresh();

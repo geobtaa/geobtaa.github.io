@@ -10,7 +10,7 @@ The editor covers the areas in `editor/contentAreas.mjs`. The React/Tiptap inter
 
 Each page has at most one working branch, named after the page: `cms/drafts/<area>/<filename>`, for example `cms/drafts/library/report.mdx`. It is shared by all editors and is not tied to an account or browser.
 
-- **Save Draft** commits the page, plus any images it references that were uploaded in the editor, to that branch. The first save starts the branch from current `main`. `main` never changes.
+- **Save draft** commits the page, plus any images it references that were uploaded in the editor, to that branch. The first save starts the branch from current `main`. `main` never changes.
 - Each save checks the revision the editor loaded. The branch update uses `force: false`, so a stale tab or a second editor saving at the same moment gets a conflict instead of overwriting newer work.
 - New pages must be saved with `draft: true`. A save can't change a page's draft flag or URL.
 - If someone changes the same page on `main` while a draft is open, saving and publishing are blocked. The editor tells the user to save a backup file, choose **Discard saved draft** (which deletes the page's branch), reopen the page and restore the backup. Unrelated changes on `main` never block anything.
@@ -22,7 +22,7 @@ Implementation: `draftIdentity.mjs` and `draftStorage.mjs` under `editor/`.
 
 ## Keep uploads associated with a document
 
-Upload preparation validates the file and returns its bytes to the browser without writing to GitHub. **Save Draft** commits a page's referenced pending uploads together with the page. A new page must be saved once before images can be uploaded. Image paths include the page's path hash and the image's content digest under `src/assets/images/cms-<hash>/`, so an existing image is never overwritten with different bytes. A page can't reference another page's unpublished upload. Unreferenced pending uploads are never committed.
+Upload preparation validates the file and returns its bytes to the browser without writing to GitHub. **Save draft** commits a page's referenced pending uploads together with the page. A new page must be saved once before images can be uploaded. Image paths include the page's path hash and the image's content digest under `src/assets/images/cms-<hash>/`, so an existing image is never overwritten with different bytes. A page can't reference another page's unpublished upload. Unreferenced pending uploads are never committed.
 
 ## Publish with a pull request and GitHub auto-merge
 
@@ -30,7 +30,7 @@ Upload preparation validates the file and returns its bytes to the browser witho
 
 - If the page needs its `draft` flag changed (for example, a new page going live), Publish adds one small commit to the branch, titled `[CF-Pages-Skip] Publish: <title>`. An editor that still has the previous revision open can keep saving on top of it.
 - The PR is the only publication record. Status comes from the newest PR for the page's branch: open, merged or closed.
-- Saving while a request is open adds the change to the same PR. The editor pauses **Save Draft** while auto-merge is pending, so a change made in those couple of minutes isn't published by surprise. If the build check fails, saving a fix updates the PR and GitHub retries.
+- Saving while a request is open adds the change to the same PR. The editor pauses **Save draft** while auto-merge is pending, so a change made in those couple of minutes isn't published by surprise. If the build check fails, saving a fix updates the PR and GitHub retries.
 - If the last PR merged and its content is now on `main`, opening the page reports which saved revision it was (`resumeHead`), so an open editor and its browser backup keep working after the merge.
 - If a merged branch wasn't deleted, the CMS ignores it and the next save resets it from `main`.
 - If a publish fails, the user can download a backup of their edits from **Recovery options** and restore it later.
@@ -55,7 +55,7 @@ Legacy CardGrid compatibility covers attribute-free root grids whose Cards have 
 
 Inside Markdown tables, the shared syntax parser restores bare inline directive tokens as literal text, matching Starlight's public rendering. This lets ordinary ratios, times, and scale values use the existing table schema without a source migration. The restoration excludes labels and attributes, and leaves other unsupported cell content and enclosing layouts protected. It does not broaden directive handling in ordinary prose or replace HTML/CSV tables.
 
-Ordinary Preview shows the current form, including unsaved content, without writing or deploying. It approximates the page; protected content is shown as placeholders. Program Update conversion preview is a separate explicit workflow and is saved only through Save Draft.
+Ordinary Preview shows the current form, including unsaved content, without writing or deploying. It approximates the page; protected content is shown as placeholders. Program Update conversion preview is a separate explicit workflow and is saved only through Save draft.
 
 Browser recovery is account/workspace scoped (`<owner>/<repo>#cms-drafts-v1`) and separate from GitHub saves. It includes pending images and safe creation-retry identity. Older staging backups are not silently migrated. Restoring checks the current saved revision; incompatible copies remain downloadable instead of overwriting newer work. Multiple copies are never combined automatically. Downloads are JSON; there is no backup import UI.
 

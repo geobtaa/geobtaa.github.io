@@ -77,14 +77,14 @@ test('routine recovery uses a list indicator and concise editor notice, without 
     await waitFor('!!document.querySelector(".recovery-notice")');
     assert.equal(await evaluate(`${title}.value`), 'Original', 'opening a list entry does not restore automatically');
     assert.equal(await evaluate('document.querySelector(".recovery-notice h2").textContent'), 'Unsaved changes available');
-    assert.equal(await evaluate('document.querySelector(".recovery-notice p").textContent'), "You have changes from an earlier editing session that weren't saved to GitHub.");
+    assert.equal(await evaluate('document.querySelector(".recovery-notice p").textContent'), "You have changes from an earlier editing session that weren't saved.");
     assert.deepEqual(await evaluate('[...document.querySelectorAll(".recovery-notice button")].map(button => button.textContent)'), ['Restore changes', 'Discard']);
     assert.equal(await evaluate('document.querySelectorAll(".recovery-notice time, .recovery-notice details, .recovery-notice select").length'), 0);
     await evaluate(`${button('Discard')}.click()`);
     assert.equal(await evaluate(`${recoveryKeys}.length`), 1, 'cancel preserves local work');
     await evaluate(`${button('Restore changes')}.click()`);
     await waitFor(`${title}.value === 'Routine unsaved work' && !document.querySelector('.top-save').disabled`);
-    assert.match(await evaluate('document.querySelector(".message.success").textContent'), /restored changes.*not been confirmed saved/s);
+    assert.match(await evaluate('document.querySelector(".message.success").textContent'), /restored changes.*not saved yet/s);
     await evaluate('document.querySelector(".editor-navigation .back").click()'); await answerLeaveDialog(browser);
     await waitFor('!!document.querySelector(".project-list")');
     await evaluate('document.querySelector(".editor-navigation .back").click()');
@@ -145,7 +145,7 @@ test('browser Back/Forward follows editor screens, cancel restores URL and edits
     await browser.waitFor(`${title}.value==='Unsaved title' && !document.querySelector('.top-save').disabled`);
     assert.ok((await browser.evaluate('document.querySelector(".rich-editor .tiptap").textContent')).includes('Unsaved body.'));
     await browser.evaluate('document.querySelector(".top-save").click()');
-    await browser.waitFor('document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
+    await browser.waitFor('document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
     assert.equal(await browser.evaluate(`${recoveryKeys}.length`),0);
     assert.ok((await browser.evaluate('window.readRepo()["existing.mdx"].content')).includes('<Unknown>Protected source.</Unknown>'));
   });
@@ -164,7 +164,7 @@ test('direct links reload to the same document; lifecycle backup recovers withou
     await browser.evaluate(`${button('Restore changes')}.click()`);
     await browser.waitFor(`${title}.value==='Recovered after reload' && !document.querySelector('.top-save').disabled`);
     await browser.evaluate('document.querySelector(".top-save").click()');
-    await browser.waitFor('document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
+    await browser.waitFor('document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
     const dialogCount = dialogs.length;
     await reload(browser);
     assert.equal(await browser.evaluate(`${title}.value`),'Recovered after reload');
@@ -264,7 +264,7 @@ test('local copies are private to the signed-in account and workspace; navigatio
     await browser.evaluate('history.back()');
     await browser.waitFor('new URL(location.href).searchParams.get("file")==="existing.mdx"');
     assert.equal(await browser.evaluate(`${title}.value`),'Account one copy');
-    await browser.evaluate('window.finishSave()'); await browser.waitFor('document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent === "Save Draft"');
+    await browser.evaluate('window.finishSave()'); await browser.waitFor('document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
     assert.equal(await browser.evaluate(`${recoveryKeys}.length`),0);
   });
 });
@@ -329,9 +329,9 @@ test('Recovery options is unobtrusive, links to help, and restores a downloaded 
   await evaluate('document.querySelector(".confirm-backup-restore").click()');
   await waitFor(`${title}.value==='Backed up title' && !document.querySelector('.backup-restore-dialog')`);
   assert.equal(await evaluate('window.requests.filter(r=>r.method!=="GET").length'),before,'restoring a file never saves or publishes');
-  assert.match(await evaluate('document.body.innerText'),/Review them, then choose Save Draft/);
+  assert.match(await evaluate('document.body.innerText'),/Review them, then choose Save draft/);
   await evaluate('document.querySelector(".top-save").click()');
-  await waitFor('document.querySelector(".top-save").disabled && document.querySelector(".top-save").textContent==="Save Draft"');
+  await waitFor('document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
   assert.match(await evaluate('window.readRepo()["existing.mdx"].content'),/Backed up title/);
  });
 });

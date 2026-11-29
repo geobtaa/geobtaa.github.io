@@ -1,0 +1,22 @@
+/* Shared look for the website editor and its help pages. Change colours here. */
+:root {
+  --gin-canvas: #f4f7fb;
+  --gin-surface: #ffffff;
+  --gin-subtle: #f7f9fc;
+  --gin-tint: #eef3f8;
+  --gin-text: #17324d;
+  --gin-heading: #0f2740;
+  --gin-muted: #4a6279;
+  --gin-border: #ccd7e3;
+  --gin-border-strong: #7d96b2;
+  --gin-accent: #005d8f;
+  --gin-accent-hover: #00466c;
+  --gin-accent-soft: #eef6fc;
+  --gin-accent-border: #a9cbe3;
+  --gin-font: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+  font-family: var(--gin-font);
+  line-height: 1.6;
+  color: var(--gin-text);
+  background: var(--gin-canvas);
+}
