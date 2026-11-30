@@ -16,6 +16,10 @@ import { discoverContent } from './contentDiscovery.mjs';
 // Drafts: each page has one working branch, cms/drafts/<area>/<filename>
 // (see draftIdentity.mjs). Save Draft commits there; Publish opens a PR from it.
 const SHA = /^[a-f0-9]{40}$/;
+// Asks GitHub for a blob's raw bytes. Request helpers return a Uint8Array for it
+// instead of JSON, so images are never base64-decoded in JavaScript (the hosted
+// API has a small CPU budget per request).
+export const RAW_BLOB = 'application/vnd.github.raw+json';
 const CREATION_MARKER = 'CMS-Creation: ';
 const write = (data, method = 'POST') => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
 const failure = (status, message) => Object.assign(new Error(message), { status });
@@ -344,7 +348,7 @@ export function createDraftStore({ request, owner = 'geobtaa', repo = 'geobtaa.g
       // Not yet published: look in the working drafts.
       if (!item) for (const draft of await drafts()) { item = (await treeAt(draft.head)).get(full); if (item) break; }
       if (!item) throw failure(404, 'Image not found on the website or in a saved draft.');
-      const bytes = await blob(item.sha); return { bytes, content: bytes };
+      const bytes = await request(`/git/blobs/${item.sha}`, { headers: { Accept: RAW_BLOB } }); return { bytes, content: bytes };
     },
     uploadImage: prepareDraftImage,
   };

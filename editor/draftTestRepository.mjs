@@ -1,4 +1,4 @@
-import { gitBlobShaBytes, encodeBytes } from './draftStorage.mjs';
+import { gitBlobShaBytes, encodeBytes, RAW_BLOB } from './draftStorage.mjs';
 import { blobQueryResponse } from './githubTestHelpers.mjs';
 
 // A small in-memory GitHub: commits, trees, refs, pull requests and auto-merge.
@@ -160,7 +160,7 @@ export async function draftTestRepository(initial = {}) {
       }
       if (url.pathname.startsWith('/git/commits/')) return commits.get(url.pathname.split('/').at(-1)) || fail(404);
       if (url.pathname.startsWith('/git/trees/')) return { truncated: false, tree: [...trees.get(url.pathname.split('/').at(-1)).values()] };
-      if (url.pathname.startsWith('/git/blobs/')) { const bytes = objects.get(url.pathname.split('/').at(-1)); return bytes ? { content: encodeBytes(bytes), encoding: 'base64' } : fail(404); }
+      if (url.pathname.startsWith('/git/blobs/')) { const bytes = objects.get(url.pathname.split('/').at(-1)); if (bytes && options.headers?.Accept === RAW_BLOB) return bytes; return bytes ? { content: encodeBytes(bytes), encoding: 'base64' } : fail(404); }
       if (path === '/git/blobs') return { sha: await makeBlob(Uint8Array.from(atob(input.content), char => char.charCodeAt(0))) };
       if (path === '/git/trees') {
         const files = new Map(trees.get(input.base_tree));
@@ -179,7 +179,7 @@ export async function draftTestRepository(initial = {}) {
   repository.fetchImpl = async (input, options) => {
     const url = new URL(String(input));
     const path = url.pathname === '/graphql' ? '/graphql' : url.pathname.replace('/repos/geobtaa/geobtaa.github.io', '') + url.search;
-    try { const value = await repository.request(path, options); return value === null ? new Response(null, { status: 204 }) : Response.json(value); }
+    try { const value = await repository.request(path, options); return value === null ? new Response(null, { status: 204 }) : value instanceof Uint8Array ? new Response(value) : Response.json(value); }
     catch (error) { if (error.status) return Response.json({ message: error.message }, { status: error.status }); throw error; }
   };
   return repository;

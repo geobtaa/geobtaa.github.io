@@ -1,4 +1,4 @@
-import { createDraftStore, decodeBytes } from '../../editor/draftStorage.mjs';
+import { createDraftStore, decodeBytes, RAW_BLOB } from '../../editor/draftStorage.mjs';
 import { parsePage, savePage } from '../../editor/page.mjs';
 import { contentVisibility } from '../../editor/content.mjs';
 import { saveBlog } from '../../editor/blog.mjs';
@@ -103,6 +103,7 @@ async function githubRequest(token, path, options = {}) {
     const detail = await response.json().catch(() => ({}));
     throw new HttpError(response.status, detail.message || `GitHub request failed (${response.status}).`);
   }
+  if (options.headers?.Accept === RAW_BLOB) return new Uint8Array(await response.arrayBuffer());
   return response.status === 204 ? null : response.json();
 }
 
