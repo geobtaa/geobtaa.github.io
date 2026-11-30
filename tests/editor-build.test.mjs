@@ -15,8 +15,8 @@ test('help is static, includes all guides, and preserves section and documentati
     assert.equal(document.querySelector('astro-island'), null, 'Help must work without the React editor or sign-in');
     assert.ok(document.querySelector('table'), 'Markdown tables are rendered');
     for (const anchor of document.querySelectorAll('a[href]')) {
-      const url = new URL(anchor.getAttribute('href'), `https://gin-editor.pages.dev/${page}`);
-      if (url.origin !== 'https://gin-editor.pages.dev' || url.pathname === '/') continue;
+      const url = new URL(anchor.getAttribute('href'), `https://gin-editor.netlify.app/${page}`);
+      if (url.origin !== 'https://gin-editor.netlify.app' || url.pathname === '/') continue;
       assert.ok(url.pathname.startsWith('/help/'), `Unexpected local link: ${url}`);
       const { document: target } = parseHTML(await readFile(`${directory}${url.pathname}index.html`, 'utf8'));
       if (url.hash) assert.ok(target.getElementById(decodeURIComponent(url.hash.slice(1))), `Missing section: ${url}`);

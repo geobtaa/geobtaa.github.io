@@ -1,0 +1,14 @@
+# Netlify hosts only the CMS editor (gin-editor.netlify.app).
+# The public website is built and hosted by GitHub Pages; see .github/workflows/.
+# Settings and secrets live in the Netlify dashboard. See docs/cms-editor/deployment.md.
+
+[build]
+  command = "npm run build:editor"
+  publish = "dist-editor"
+  # Each production deploy costs credits. Skip the build (exit 0) unless a push
+  # changed something the editor is built from. Content edits never need a build.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- netlify.toml .node-version package.json package-lock.json patches astro.editor.config.ts netlify functions editor src/components src/styles src/pages/editor docs/CMS_USER_GUIDE.md docs/CMS_BLOCKS_GUIDE.md docs/TESTING_AND_MERGING.md"
+
+[functions]
+  # esbuild bundles the shared handler, including its TypeScript imports.
+  node_bundler = "esbuild"

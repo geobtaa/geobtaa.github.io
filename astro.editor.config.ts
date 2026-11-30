@@ -4,7 +4,7 @@ import { copyFile } from 'node:fs/promises';
 
 // Selected explicitly by gin-editor. The public site's config and build stay separate.
 export default defineConfig({
-  site: 'https://gin-editor.pages.dev',
+  site: 'https://gin-editor.netlify.app',
   output: 'static',
   // No public pages or content collections are discovered from this source root.
   srcDir: './src/pages/editor',
