@@ -1,4 +1,4 @@
-import { createDraftStore } from './draftStorage.mjs';
+import { createDraftStore, RAW_BLOB } from './draftStorage.mjs';
 
 export class GitHubConflictError extends Error {}
 
@@ -14,6 +14,7 @@ export function createGitHubClient({ token, owner = 'geobtaa', repo = 'geobtaa.g
       const detail = await response.json().catch(() => ({}));
       throw Object.assign(new Error(detail.message || `GitHub request failed (${response.status}).`), { status: response.status });
     }
+    if (options.headers?.Accept === RAW_BLOB) return new Uint8Array(await response.arrayBuffer());
     return response.status === 204 ? null : response.json();
   };
   const store = createDraftStore({ request, owner, repo });
