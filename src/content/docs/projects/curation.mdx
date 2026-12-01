@@ -4,10 +4,13 @@ description: 'BTAA-GIN projects for geospatial metadata aggregation and open dat
 sidebar:
   order: 4
 tableOfContents: true
+draft: false
 ---
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import CmsLinkShowcase from 'src/components/editor-blocks/LinkShowcase.astro';
+import CmsHighlight from 'src/components/editor-blocks/Highlight.astro';
+import CmsHighlightEnd from 'src/components/editor-blocks/HighlightEnd.astro';
 
 ## Scope
 
@@ -24,13 +27,15 @@ In 2025, BTAA-GIN expanded its scope from metadata aggregation to data stewardsh
   {"title":"Framework Phase (4) Plan","href":"/library/geodata-collection-framework-plan","description":"Guidance for our 2026 phase, which includes new curation workflows, enhancements to our tools, communication strategy updates, and outreach plans"}
 ]' />
 
+<CmsHighlight style="gold" />
 
-<div class='gold-highlight'>
-
-## [Urban Base Layers](/library/urban-curation-strategy)
+## Urban Base Layers
 
 Our first geodata curation collection is the Urban Base Layers project. This initiative aims to collect foundational geospatial datasets that document the basic structure and function of major cities in the Big Ten Academic Alliance (BTAA) region.
 
 [Read the plan.](/library/urban-curation-strategy)
 
-</div>
+<CmsHighlightEnd />
+
+
+
