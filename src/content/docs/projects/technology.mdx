@@ -7,6 +7,10 @@ sidebar:
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import { Icon } from '@astrojs/starlight/components';
 import CmsCardGrid from 'src/components/editor-blocks/CardGrid.astro';
+import CmsLinkShowcase from 'src/components/editor-blocks/LinkShowcase.astro';
+import CmsHighlight from 'src/components/editor-blocks/Highlight.astro';
+import CmsHighlightEnd from 'src/components/editor-blocks/HighlightEnd.astro';
+import CmsImageShowcase from 'src/components/editor-blocks/ImageShowcase.astro';
 
 
 ## Technology Infrastructure &amp; Applications
@@ -17,45 +21,51 @@ BTAA-GIN develops and maintains open-source infrastructure for geospatial discov
 
 In 2026, we completed a major modernization of our technology stack, establishing a modular, API-driven architecture. Our ongoing work focuses on system reliability, usability, interoperability, and developing tools that support geospatial research and library services.
 
-<LinkCard
-  title="Read our Strategic Technology Plan"
-  href="/library/tech-plan-2025"
-  description="Our current Technology Plan (2025-2026) involves upgrading, modernizing, and modularizing our technology stack. "
-/>
-
-<div class='gold-highlight'>
+<CmsHighlight style="monthly" />
 
 ## BTAA Geospatial API
 
-We have a metadata API that is designed to be an efficient backend, powering search and geospatial discovery, for any frontend technology. [Read the documentation.](https://gin.btaa.org/api)
+The BTAA Geospatial API provides programmatic access to our geospatial metadata collection. It powers the BTAA Geoportal and supports the integration of geospatial discovery into other applications, research workflows, and library services.
 
-</div>
+![graphic of the BTAA Geospatial API pointing to a stack of supported apps](@images/cms-e51e55f9a99a8e1f9bd0bfdd4cc33414/api-stack-ed65714dfa2f104d99de509cfc7703b133859ee94d0e18f38106dd894453c791.png)
+
+<CmsHighlightEnd />
+
+<CmsImageShowcase entries='[
+  {"title":"BTAA Geoportal","href":"https://geo.btaa.org","image":"@images/btaa-geoportal-search-page.png","description":"Our flagship project is a search portal that connects users to digital geospatial resources, including GIS datasets, web services, and digitized historical maps from multiple data clearinghouses and library catalogs. "},
+  {"title":"GBL Admin","href":"https://github.com/geobtaa/geoblacklight_admin","image":"@images/gbl-admin.png","description":"A GeoBlacklight plugin that provides a complex web-form for editing documents and an CSV-based import/export workflow for OpenGeoMetadata&apos;s Aardvark schema.\n"},
+  {"title":"Metadata Harvesting &amp; Processing","href":"https://github.com/geobtaa/harvest-operations","image":"@images/cms-e51e55f9a99a8e1f9bd0bfdd4cc33414/curation-pipeline-64ccd0704f11bd124c719bd0fa4c322656a381609246ea0f3eb85364a9f0cd64.png","description":"BTAA-GIN develops Python-based tools to harvest, transform, and maintain geospatial metadata from public open data portals, digital libraries, and other repositories. These tools support automated collection updates, metadata standardization, and digital curation workflows.\n\nExplore our harvesting scripts and processing tools on GitHub."}
+]' />
 
 
-<CardGrid>
 
-  <Card title = "BTAA Geoportal">
 
-  ![Geoportal homepage screenshot](@images/btaa-geoportal-search-page.png)
+### Technology Planning &amp; Reports
 
-  Our flagship project is a search portal that connects users to digital geospatial resources, including GIS datasets, web services, and digitized historical maps from multiple data clearinghouses and library catalogs. 
 
-  [ <Icon name="external" class='inline-icon'/> Visit the Geoportal](https://geo.btaa.org)
 
-  [ <Icon name="external" class='inline-icon'/> Read more about the Geoportal's key features and testimonials](/projects/geoportal).
-  </Card>
 
-  <Card title = "GBL Admin">
 
-  ![GBL Admin screenshot](@images/gbl-admin.png)
+<LinkCard
+  title="Strategic Technology Plan 2025-2026 (Completed)"
+  href="/library/tech-plan-2025"
+  description="Our Technology Plan (2025-2026) involved upgrading, modernizing, and modularizing our technology stack. "
+/>
 
-  A GeoBlacklight plugin that provides a complex web-form for editing documents and an CSV-based import/export workflow for OpenGeoMetadata's Aardvark schema.
+<LinkCard
+  title="Geoportal Video demo"
+  href="/guides/geoportal-demo/"
+  description="A recorded live demonstration of the BTAA Geoportal, led by BTAA-GIN members on November 2, 2026."
+/>
 
-  [ <Icon name="external" class='inline-icon'/> GitHub repo](https://github.com/geobtaa/geoblacklight_admin)
 
-  </Card>
 
-</CardGrid>
+
+
+
+
+
+
 
 
 ## Open-Source &amp; Community Collaboration
