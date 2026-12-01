@@ -89,6 +89,10 @@ See the [Blocks guide](CMS_BLOCKS_GUIDE.md) for the block types, a visual exampl
 of each in editor help, formatting controls, and instructions for adding, moving,
 and removing blocks.
 
+The editor doesn't accept pasted HTML or other code. To add a list of links, for
+example, use a Text block with the list and link buttons. Existing code on older
+pages appears as a locked original block, which you can keep or remove.
+
 ## Images
 
 ### Add images
@@ -287,6 +291,8 @@ Keep the original editing tab open. Click **Sign in again with GitHub**, which o
 ### Save draft reports an error
 
 Read the message and keep the editing tab open. Fix a missing title or other field named in the message, then try again. If the error concerns a changed page, use the next instructions before reloading.
+
+If the message says pasted code or read-only content stopped the save, remove anything pasted as HTML or code and rebuild it with the editor's tools. If the server couldn't complete the request, wait a moment and try again; your edits stay in the tab.
 
 If a new Blog Post or Program Update shows **Retry creation safely**, use that button to check and retry the original save. Do not start a second article. A lost response can leave the first save's result unconfirmed even when the page was created.
 

@@ -146,6 +146,8 @@ export function canRemoveProtected(segment: BodySegment, format: SourceFormat = 
   // A layout may contain ESM declarations or script/style nodes. Keep the
   // complete wrapper locked rather than deleting embedded page dependencies.
   const hasPageCode = (node: SyntaxNode): boolean => node.type === 'mdxjsEsm' || ['mdxJsxFlowElement', 'mdxJsxTextElement'].includes(node.type) && ['script', 'style'].includes(node.name || '') || !!node.children?.some(hasPageCode);
-  try { return !parseBodySyntax(segment.content).children.some(hasPageCode); }
+  // Removing a footnote definition would change how its in-text reference
+  // parses, which the save check correctly refuses, so don't offer it.
+  try { return !parseBodySyntax(segment.content).children.some(node => hasPageCode(node) || node.type === 'footnoteDefinition'); }
   catch { return false; }
 }

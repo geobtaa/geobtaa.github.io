@@ -54,7 +54,9 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
   if (sessionBlocked && path !== '/api/session' && !path.startsWith('/api/auth/')) throw new Error('Sign in again and check your sign-in before continuing. Your edits remain in this tab.');
   const response = await fetch(`${API}${path}`, options);
   const data = await response.json().catch(() => null);
-  const serverError = typeof data?.error === 'string' ? data.error : `Request failed (${response.status}).`;
+  const serverError = typeof data?.error === 'string' ? data.error
+    : response.status >= 500 ? `The editor server couldn’t complete this request (error ${response.status}). Your edits are still in this tab. Try again in a moment, or download a backup.`
+    : `Request failed (${response.status}).`;
   if (response.status === 401 || data?.code === 'access_denied') {
     sessionBlocked = true;
     window.dispatchEvent(new CustomEvent('cms-auth-required', { detail: typeof data?.error === 'string' ? data.error : 'Your editor session has expired. Sign in again.' }));

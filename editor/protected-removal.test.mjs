@@ -26,6 +26,10 @@ test('only explicit complete eligible blocks may be removed; retained source and
   const duplicate = '<Widget />\n\n<Widget />\n';
   await validateDocument(wrap('<Widget />\n'), { originalBody: duplicate, protectedRemovals: ['<Widget />\n'] });
   await assert.rejects(validateDocument(wrap(''), { originalBody: duplicate, protectedRemovals: ['<Widget />\n'] }));
+  // Removing a later copy of a repeated block (e.g. the second <hr/>) is allowed.
+  const repeated = '<hr/>\n\n<Other />\n\n<hr/>\n';
+  await validateDocument(wrap('<hr/>\n\n<Other />\n'), { originalBody: repeated, protectedRemovals: ['<hr/>\n'] });
+  await assert.rejects(validateDocument(wrap('<hr/>\n\n<hr/>\n'), { originalBody: repeated, protectedRemovals: ['<hr/>\n'] }));
   await assert.rejects(validateDocument(wrap(next), { filename: 'page.md', originalBody: body, protectedRemovals: [blocks[0].content] }));
 });
 

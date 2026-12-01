@@ -51,26 +51,38 @@ export async function validateDocument(content, { filename = 'new.mdx', original
   const originals = protectedBlocks(originalBody);
   // Records are exact source identities bound to the authoritative baseline by
   // the caller's SHA check. Repeated identical blocks consume one record each.
+  const eligible = [...originals];
   for (const source of protectedRemovals) {
-    const index = originals.findIndex(block => block.removable && key(block.raw) === key(source));
+    const index = eligible.findIndex(block => block.removable && key(block.raw) === key(source));
     if (index < 0) throw invalid('A requested removal is not an eligible original content block. Reload the page; setup and uncertain source cannot be removed.');
-    originals.splice(index, 1);
+    eligible.splice(index, 1);
   }
-  const changed = () => invalid('Existing read-only content was changed, removed, or moved into a different syntax context. Keep its protected source unchanged. Nothing was saved to GitHub.');
+  const removals = protectedRemovals.map(key);
+  const changed = () => invalid('Saving stopped: existing read-only content was changed, removed or moved, or pasted code (such as HTML) was added. Undo that change, or remove the pasted code and use the editor’s own tools instead: text formatting, lists, links, images and blocks. Nothing was saved to GitHub.');
+  // Compare parsed blocks, not substring occurrences: wrapping source in a
+  // code fence must not satisfy the preservation check by hiding the bytes.
+  // Appending a separator after a former EOF block is allowed; changing an
+  // existing line ending, indentation, or trailing spaces is not.
+  const same = (block, original) => block.kind === original.kind && block.parts.length === original.parts.length && block.parts.every((part, partIndex) => {
+    const previous = original.parts[partIndex];
+    return partIndex === block.parts.length - 1 ? key(part) === key(previous) && part.startsWith(previous) : part === previous;
+  });
+  // Remaining protected blocks must be the originals, in order, minus the
+  // removed ones. Identical blocks (e.g. repeated <hr/>) are interchangeable,
+  // so any one of them may be the removed copy.
   let index = 0;
+  const skipRemoved = () => {
+    const original = originals[index], at = original?.removable ? removals.indexOf(key(original.raw)) : -1;
+    if (at < 0) return false;
+    removals.splice(at, 1); index++; return true;
+  };
   for (const block of protectedBlocks(body)) {
-    const original = originals[index];
-    // Compare parsed blocks, not substring occurrences: wrapping source in a
-    // code fence must not satisfy the preservation check by hiding the bytes.
-    // Appending a separator after a former EOF block is allowed; changing an
-    // existing line ending, indentation, or trailing spaces is not.
-    if (original !== undefined && block.kind === original.kind && block.parts.length === original.parts.length && block.parts.every((part, partIndex) => {
-      const previous = original.parts[partIndex];
-      return partIndex === block.parts.length - 1 ? key(part) === key(previous) && part.startsWith(previous) : part === previous;
-    })) { index++; continue; }
+    while (originals[index] && !same(block, originals[index]) && skipRemoved());
+    if (originals[index] && same(block, originals[index])) { index++; continue; }
     if (generatedImports.has(block.raw.trim())) continue;
     if (originals.length) throw changed();
-    throw invalid('New unsupported Markdown or executable MDX cannot be added through the visual editor. Use supported blocks or a reviewed source edit. Nothing was saved to GitHub.');
+    throw invalid('This page contains unsupported code, such as pasted HTML. Remove it and use the editor’s own tools instead: text formatting, lists, links, images and blocks. Nothing was saved to GitHub.');
   }
-  if (index !== originals.length) throw changed();
+  while (skipRemoved());
+  if (index !== originals.length || removals.length) throw changed();
 }

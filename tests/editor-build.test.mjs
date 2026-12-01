@@ -28,7 +28,7 @@ test('help is static, includes all guides, and preserves section and documentati
   assert.ok(document.querySelector('a[href="/help/blocks/"]'));
   assert.equal(document.getElementById('block-types'), null, 'Detailed block documentation lives on its own page');
   const { document: blocks } = parseHTML(await readFile(`${directory}/help/blocks/index.html`, 'utf8'));
-  assert.deepEqual([...blocks.querySelectorAll('[data-block-example]')].map(node => node.getAttribute('data-block-example')), ['text', 'link-card', 'link-button', 'badge', 'callout', 'card', 'chip-list', 'card-grid', 'metrics', 'image-showcase', 'link-showcase']);
+  assert.deepEqual([...blocks.querySelectorAll('[data-block-example]')].map(node => node.getAttribute('data-block-example')), ['text', 'callout', 'card', 'card-grid', 'link-card', 'link-button', 'link-showcase', 'image-showcase', 'chip-list', 'metrics', 'badge']);
   assert.ok(blocks.getElementById('add-move-or-remove-blocks'));
   assert.ok(blocks.getElementById('protected-blocks-on-existing-pages'));
 });
