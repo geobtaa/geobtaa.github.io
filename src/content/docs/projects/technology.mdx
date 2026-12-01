@@ -6,14 +6,22 @@ sidebar:
 ---
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import { Icon } from '@astrojs/starlight/components';
+import CmsCardGrid from 'src/components/editor-blocks/CardGrid.astro';
+
+
+## Technology Infrastructure &amp; Applications
+
+
+
+BTAA-GIN develops and maintains open-source infrastructure for geospatial discovery, metadata management, and digital curation. Our technology supports the BTAA Geoportal, the BTAA-GIN Geodata Collection, and the sharing and reuse of geospatial metadata.
+
+In 2026, we completed a major modernization of our technology stack, establishing a modular, API-driven architecture. Our ongoing work focuses on system reliability, usability, interoperability, and developing tools that support geospatial research and library services.
 
 <LinkCard
   title="Read our Strategic Technology Plan"
   href="/library/tech-plan-2025"
   description="Our current Technology Plan (2025-2026) involves upgrading, modernizing, and modularizing our technology stack. "
 />
-
-## Software applications
 
 <div class='gold-highlight'>
 
@@ -22,6 +30,7 @@ import { Icon } from '@astrojs/starlight/components';
 We have a metadata API that is designed to be an efficient backend, powering search and geospatial discovery, for any frontend technology. [Read the documentation.](https://gin.btaa.org/api)
 
 </div>
+
 
 <CardGrid>
 
@@ -49,40 +58,13 @@ We have a metadata API that is designed to be an efficient backend, powering sea
 </CardGrid>
 
 
+## Open-Source &amp; Community Collaboration
 
-## Geospatial Library Community Projects
+<CmsCardGrid cards="[{&quot;title&quot;:&quot;OpenGeoMetadata&quot;,&quot;body&quot;:&quot;We contribute metadata records, schema analysis, and support tools to the OpenGeoMetadata (OGM) project.\n\n- Review the [OGM Aardvark schema](https://opengeometadata.org/ogm-aardvark/)\n- Check out [OGM Discovery](https://github.com/OpenGeoMetadata/ogm-discovery), an open source template website that reads the OGM API\n\n&quot;},{&quot;title&quot;:&quot;Geo4Lib&quot;,&quot;body&quot;:&quot;We participate in the Geo4Lib regular meetings and annual conference.\n\n- Read about the [Geo4Lib Community](https://geo4lib.org)\n- Find out about the next [Geo4LibCamp](https://geo4libcamp.org)\n- Explore the [GeoBlacklight Showcase](https://geoblacklight.org/showcase/) to find other open source academic geoportals.\n\n&quot;}]" />
 
-<CardGrid>
 
-<Card title="GeoBlacklight">
-![GeoBlacklight logo](@images/geoblacklight-logo.png)
 
-We contribute code and documentation to the open source geospatial application, GeoBlacklight
 
-[<Icon name="external" class='inline-icon'/> Read about the GeoBlacklight community](https://geoblacklight.org)
 
-[<Icon name="external" class='inline-icon'/> View the open-source code](https://github.com/geoblacklight/geoblacklight).
 
-</Card>
 
-<Card title="OpenGeoMetadata">
-![OpenGeoMetadata logo](@images/ogm.png)
-
-We contribute metadata analysis, metadata files, and documentation to the OpenGeoMetadata project.
-
-[<Icon name="external" class='inline-icon'/> Learn about the OGM Aardvark metadata schema](https://opengeometadata.org)
-
-[<Icon name="external" class='inline-icon'/> Browse metadata files](https://github.com/opengeometadata).
-
-</Card>
-</CardGrid>
-
-<Card title="Geo4Lib">
-
-We participate in the Geo4Lib community's monthly meetings and annual unconference.
-
-[<Icon name="external" class='inline-icon'/> Read about the Geo4Lib community](https://geo4lib.org).
-
-[<Icon name="external" class='inline-icon'/> Find out about the next Geo4LibCamp](https://geo4libcamp.org).
-
-</Card>
