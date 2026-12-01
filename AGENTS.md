@@ -9,7 +9,7 @@ Copilot and others). Read it before making changes.
   Network** (gin.btaa.org), built with Astro + Starlight and deployed to GitHub
   Pages from `main`.
 - It also contains a **custom CMS** ("gin editor"), hosted separately on
-  Cloudflare Pages. It replaced Decap CMS, which was unreliable and could not
+  Netlify (gin-editor.netlify.app). It replaced Decap CMS, which was unreliable and could not
   handle `.mdx` files.
 - The site has **low traffic**. Content is edited by **two to five trusted
   people**, at least one of whom is non-technical. The maintainer is not a
@@ -79,8 +79,8 @@ Protect these properties. Most other complexity is optional.
 
 - Explain changes in plain language. Note anything an editor will notice.
 - Make changes on a branch unless the maintainer says otherwise.
-- Never commit secrets. The editor's OAuth and Cloudflare settings live in the
-  Cloudflare dashboard, not in the repository.
+- Never commit secrets. The editor's OAuth and hosting settings live in the
+  Netlify dashboard, not in the repository.
 - Do not perform commits or open PRs on behalf of the maintainer.
 
 ## Repository map
@@ -93,7 +93,8 @@ Protect these properties. Most other complexity is optional.
 | `src/pages/editor/` | CMS entry page and hosted help pages |
 | `editor/` | CMS logic shared by both APIs: parsing, saving, drafts, GitHub, publishing. Also unit (`*.test.mjs`) and browser (`*.browser.mjs`) tests |
 | `editor/server.mjs` | Local development API (`npm run editor`) |
-| `functions/api/[[path]].js` | Hosted API on Cloudflare Pages, including GitHub OAuth |
+| `functions/api/[[path]].js` | Hosted API handler, including GitHub OAuth. `netlify/functions/api.mjs` runs it on Netlify |
+| `netlify.toml` | Netlify build settings for the editor |
 | `astro.editor.config.ts` | Separate build for the CMS (`npm run build:editor`) |
 | `docs/` | Internal documentation: CMS user guide, setup, design notes in `docs/cms-editor/` |
 | `tests/` | Site-level and render tests |
