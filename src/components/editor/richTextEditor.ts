@@ -1,4 +1,4 @@
-import { pendingImagePreview } from './pendingImages.ts';
+import { pendingImagePreview, pendingImagePath } from './pendingImages.ts';
 import { formatImage, matchFormattedImage, IMAGE_SIZE_PRESETS } from './formattedImage.ts';
 import StarterKit from '@tiptap/starter-kit';
 import { TableKit } from '@tiptap/extension-table';
@@ -19,6 +19,9 @@ export function repositoryImage(previewBase = '', onEditImage?: EditImage, readO
     addAttributes() {
       return {
         ...this.parent?.(),
+        // Copy and paste goes through the editor's HTML, where images point at
+        // preview addresses. Turn those back into repository paths.
+        src: { default: null, parseHTML: (element: HTMLElement) => repositoryImageSource(element.getAttribute('src') || '') },
         align: { default: null, rendered: false },
         originalFormatted: { default: null, rendered: false },
         originalMarkdown: { default: null, rendered: false },
@@ -197,7 +200,17 @@ export function imagePreviewUrl(source: string, previewBase = ''): string {
   return pendingImagePreview(match[1]) || `${previewBase}/api/images/file/${path}`;
 }
 
-export type ChooseImage = (current: string, select: (source: string) => void) => void;
+/** Reverses imagePreviewUrl: an editor preview address becomes `@images/<path>`. */
+export function repositoryImageSource(source: string): string {
+  const pending = pendingImagePath(source);
+  if (pending) return `@images/${pending}`;
+  const match = source.match(/^(?:https?:\/\/[^/]+)?\/api\/images\/file\/([^?#]+)$/);
+  if (!match) return source;
+  try { return `@images/${match[1].split('/').map(decodeURIComponent).join('/')}`; }
+  catch { return source; }
+}
+
+export type ChooseImage =(current: string, select: (source: string) => void) => void;
 
 export function richTextEditorOptions(initialContent: string, onChange: (markdown: string) => void, previewBase = '', onEditImage?: EditImage, readOnlyPreview = false, articlePreview = true, onChooseImage?: ChooseImage): Partial<EditorOptions> {
   return {

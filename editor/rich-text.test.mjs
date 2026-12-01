@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { glob, readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { Editor } from '@tiptap/core';
+import { DOMParser as SchemaParser, DOMSerializer } from '@tiptap/pm/model';
 import { parseHTML } from 'linkedom';
 import { splitBody } from '../src/components/editor/bodySegments.ts';
 import { richTextEditorOptions } from '../src/components/editor/richTextEditor.ts';
@@ -1016,4 +1017,16 @@ test('formatting a parenthesized Markdown destination produces an editable inlin
   assert.equal(reopened.state.doc.firstChild.type.name, 'image');
   assert.equal(reopened.state.doc.firstChild.attrs.src, 'https://example.org/map(1).png');
   reopened.destroy(); editor.destroy();
+});
+
+test('a copied image keeps its repository path, not the editor preview address', () => {
+  const { editor } = openEditor('![Chart](@images/2026-09-monthly-users.png)');
+  // Copying serializes through the schema, as the clipboard does: <img src="/api/images/file/...">.
+  const box = window.document.createElement('div');
+  box.append(DOMSerializer.fromSchema(editor.schema).serializeFragment(editor.state.doc.content, { document: window.document }));
+  assert.match(box.innerHTML, /\/api\/images\/file\//);
+  const pasted = openEditor('').editor;
+  pasted.commands.setContent(SchemaParser.fromSchema(pasted.schema).parse(box).toJSON());
+  assert.equal(pasted.getMarkdown().trim(), '![Chart](@images/2026-09-monthly-users.png)');
+  pasted.destroy(); editor.destroy();
 });
