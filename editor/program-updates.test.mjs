@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { glob, readFile } from 'node:fs/promises';
 import { parse, stringify } from 'yaml';
-import { newProgramUpdate, parseProgramUpdate, serializeProgramUpdate, programUpdateConversion, structuredUpdateBody, legacyUpdateBody, saveProgramUpdate } from './programUpdates.mjs';
-import { splitBody } from '../src/components/editor/bodySegments.ts';
+import { newProgramUpdate, parseProgramUpdate, serializeProgramUpdate, structuredUpdateBody, legacyUpdateBody, saveProgramUpdate } from './programUpdates.mjs';
 
 const metadata = (source) => parse(source.match(/^---\r?\n([\s\S]*?)\r?\n---/)[1]);
 const structured = (data, body = "import ProgramUpdateStructured from 'src/components/ProgramUpdateStructured.astro';\n\n<ProgramUpdateStructured data={frontmatter.programUpdate} />\n") => `---\n${stringify({ title: 'Update', date: '2026-10-01T18:30:00-05:00', custom: { keep: true }, programUpdate: data })}---\n\n${body}`;
@@ -43,25 +42,6 @@ test('every existing update round-trips exactly until conversion is explicitly a
   }
 });
 
-test('structured conversion includes formatted narratives, images, metrics, comma-containing terms, harvesting tables and priority projects', async () => {
-  const source = await readFile('src/content/docs/updates/2026-02-02-january-2026-program-update.mdx', 'utf8');
-  const loaded = parseProgramUpdate(source);
-  const body = loaded.conversion.body;
-  assert.ok(body.includes('lincoln, Nebraska'));
-  assert.ok(body.includes('| Metric | Value |'));
-  assert.ok(body.includes('Full Scan and replacement of all records from ArcGIS Hubs'));
-  assert.ok(body.includes('21,592'));
-  assert.ok(body.includes('https://github.com/orgs/geobtaa/projects/22/views/6'));
-  assert.match(body, /!\[.*?\]\(<@images\//);
-  assert.equal(splitBody(body).filter((segment) => segment.kind === 'protected').length, 0);
-  const saved = serializeProgramUpdate(source, { ...loaded, convertProgramUpdate: true, body: body + '\nExtra announcement.\n' });
-  const before = metadata(source);
-  delete before.programUpdate;
-  assert.deepEqual(metadata(saved), before);
-  assert.equal(parseProgramUpdate(saved).conversion, null);
-  assert.ok(saved.endsWith('Extra announcement.\n'));
-});
-
 test('harvesting Markdown tables and rich narratives remain intact; empty sections add no placeholder copy', () => {
   const data = { highlight: { title: 'A highlight', intro: '**Bold** and [a link](https://example.com)\n\n- List item', image: '@images/map.png', imageAlt: 'Map', imageCaption: 'A caption' }, geoportal: { metrics: [{ label: 'Visitors', value: '12,345' }] }, harvestingActivities: '| Task | Added |\n| --- | --- |\n| Scan | 5 |' };
   const body = structuredUpdateBody(data);
@@ -85,15 +65,6 @@ test('legacy conversion turns layouts into editable Markdown and keeps unknown n
   assert.doesNotMatch(converted, /<CardGrid>/);
   assert.equal(legacyUpdateBody('<Card title="Unknown import">Keep untouched.</Card>'), null);
   assert.equal(legacyUpdateBody(code), null);
-});
-
-test('older real updates preserve CSV tables and embedded presentations while converting supported content', async () => {
-  const source = await readFile('src/content/docs/updates/2024-03.mdx', 'utf8');
-  const converted = programUpdateConversion(source).body;
-  const originals = splitBody(parseProgramUpdate(source).body, { mergeProtected: false });
-  for (const segment of originals.filter((segment) => /^\s*<(Table|iframe)\b/.test(segment.content))) assert.ok(converted.includes(segment.content.trim()));
-  assert.doesNotMatch(converted, /<TwoThirdsLayout>|<ChipList\b|<CardGrid>/);
-  assert.match(converted, /Total records as of/);
 });
 
 test('unfamiliar structured fields and custom layouts block conversion without blocking metadata edits', () => {

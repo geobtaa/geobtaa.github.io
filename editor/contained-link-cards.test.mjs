@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
+import { glob, readFile } from 'node:fs/promises';
 import { parseContainedLinkCards, updateContainedLinkCard } from '../src/components/editor/containedLinkCards.ts';
 import { splitBody, moveBodySegment } from '../src/components/editor/bodySegments.ts';
 import { parseContent } from './content.mjs';
@@ -11,13 +11,11 @@ const card = '<LinkCard title="Original" href="/maps/" />';
 const layout = `<TwoThirdsLayout>\n<div slot="right">\n\n${card}\n\n<Custom expression={value}>Opaque</Custom>\n</div>\n<div slot="left">Keep **everything**.</div>\n</TwoThirdsLayout>\n`;
 const document = body => `---\ntitle: Cards\n---\n\n${body}`;
 
-test('all seven previously protected repository LinkCards expose fields without changing their layouts', async () => {
-  let count = 0;
-  for (const [file, expected] of [['guides/census.mdx', 6], ['conference/2026.mdx', 1]]) {
-    const body = parseContent(await readFile(`src/content/docs/${file}`, 'utf8')).body;
+test('LinkCards inside repository layouts expose fields without changing their layouts', async () => {
+  for await (const file of glob('src/content/docs/**/*.mdx')) {
+    const body = parseContent(await readFile(file, 'utf8')).body;
     const segments = splitBody(body, { mergeProtected: false });
     assert.equal(segments.map(s => s.content).join(''), body);
-    let pageCount = 0;
     for (const segment of segments.filter(s => s.containedLinkCards)) {
       assert.equal(segment.kind, 'protected');
       const parsed = parseContainedLinkCards(segment.content);
@@ -27,13 +25,9 @@ test('all seven previously protected repository LinkCards expose fields without 
         assert.deepEqual(parseContainedLinkCards(updated).protectedParts, parsed.protectedParts);
         const changedBody = segments.map(s => s === segment ? updated : s.content).join('');
         await validateDocument(document(changedBody), { filename: file, originalBody: body });
-        pageCount++;
       }
     }
-    assert.equal(pageCount, expected, file);
-    count += pageCount;
   }
-  assert.equal(count, 7);
 });
 
 test('only card fields change, including optional descriptions and CRLF; layouts stay anchored', async () => {

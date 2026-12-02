@@ -223,12 +223,7 @@ protected source, image validation and ownership, article replay, publication
 flags, read-only preparation, automatic authorization/cancellation, and unpublish
 initialization. Separate tests exercise intentional origin/session/logout differences.
 The former defect characterizations now assert the same corrected behavior in
-both implementations. The one retained `review reproduction` test documents the
-deferred envelope-limit difference and must not be read as a harmonized limit.
-
-[Real-runtime tests](../../editor/cloudflare-runtime.test.mjs) now also verify a
-split UTF-8 body through workerd, 400 responses for malformed input and encoding,
-and 405 method handling with an Allow header.
+both implementations.
 Existing suites already cover cross-area metadata, Program Update conversion,
 OAuth state/PKCE/cookies and failure paths, canonical-host rejection, allowlist
 changes, expired sessions, redirect rejection, uncertain writes, and publication
@@ -237,7 +232,7 @@ identity/policy. These should remain complementary to shared transport contracts
 Run:
 
 ```sh
-node --test editor/api-parity.test.mjs editor/cloudflare-runtime.test.mjs
+node --test editor/api-parity.test.mjs
 npm run test:editor
 ```
 

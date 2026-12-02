@@ -57,20 +57,18 @@ test('numeric prose stays editable while directives, code and containing layouts
   assert.equal(parseBodySyntax(callout).children[0].type, 'containerDirective');
 });
 
-test('the three existing ratio/scale tables become editable and every document still reconstructs exactly', async () => {
+test('ratio/scale tables stay editable beside protected markup, and every document still reconstructs exactly', async () => {
   const targets = new Map([
-    ['about/brand-geoportal.md', '11.68:1'],
-    ['about/brand-gin.md', '16.26:1'],
-    ['metadata/b1g.md', 'Scale [1:1,140,480]'],
+    ['brand.md', '11.68:1'],
+    ['metadata.md', 'Scale [1:1,140,480]'],
   ]);
   for (const [file, marker] of targets) {
-    const body = parseContent(await readFile(`src/content/docs/${file}`, 'utf8')).body;
+    const body = `${table(marker)}\n\n<div class="swatch" style="color: red">Keep</div>\n`;
     const segments = splitBody(body, { format: 'md' });
     const segment = segments.find(s => s.content.includes(marker));
     assert.equal(segment.kind, 'markdown', file);
     const revised = segments.map(s => s === segment ? { ...s, content: s.content.replace(marker, `${marker} updated`) } : s).map(s => s.content).join('');
     await validateDocument(document(revised), { filename: file, originalBody: body });
-    // These pages also contain unsupported markup; it remains immutable.
     const protectedBlock = segments.find(s => s.kind === 'protected');
     assert.ok(protectedBlock, file);
     await assert.rejects(validateDocument(document(revised.replace(protectedBlock.content, 'Removed.\n')), { filename: file, originalBody: body }), /read-only content|component source must remain unchanged/);

@@ -91,7 +91,7 @@ select relevant files directly; these examples cover API boundaries and image UI
 behavior respectively:
 
 ```sh
-node --test editor/api-parity.test.mjs editor/cloudflare-runtime.test.mjs
+node --test editor/api-parity.test.mjs
 node --test --test-concurrency=1 editor/image-editing.browser.mjs
 ```
 

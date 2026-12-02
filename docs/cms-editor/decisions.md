@@ -71,7 +71,7 @@ Reads of immutable objects (commits, trees, blobs) are cached for the life of on
 
 ## Reject redirects without forwarding credentials
 
-Cloudflare workerd rejects `redirect: 'error'` before making the request. Both GitHub adapters and OAuth token exchange therefore use `redirect: 'manual'` and explicitly reject 3xx responses. They never forward credentials to a redirect target. An uncertain write still requires readback because a redirect response does not prove that no write occurred. Real-runtime regression coverage lives in `cloudflare-runtime.test.mjs`.
+Cloudflare workerd, the editor's former host, rejected `redirect: 'error'` before making the request. Both GitHub adapters and OAuth token exchange therefore use `redirect: 'manual'` and explicitly reject 3xx responses. They never forward credentials to a redirect target. An uncertain write still requires readback because a redirect response does not prove that no write occurred.
 
 ## Unpublish and deployment status
 

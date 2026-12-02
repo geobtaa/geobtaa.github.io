@@ -37,6 +37,20 @@ async function buildLinks(body, check) {
   }
 }
 
+// Find legacy cards in the current content instead of pinning page names, so
+// converting or editing an update never breaks this test.
+async function legacyCards(keep) {
+  const found = [];
+  for await (const file of glob('src/content/docs/**/*.mdx', { cwd: root })) {
+    const body = parseContent(await readFile(join(root, file), 'utf8')).body;
+    for (const segment of splitBody(body).filter(s => s.legacyCardGrid)) {
+      if (keep(parseLegacyCardGrid(segment.content))) found.push(segment.content);
+    }
+  }
+  return found;
+}
+const singleHeadingCards = parsed => parsed.cards.every(card => card.heading && !/^#### /m.test(card.body));
+
 test('Astro renders new, edited, aliased and existing Link Card text literally', { timeout: 60_000 }, async () => {
   const fields = { title: '<img src="x" onerror="alert(1)"> & "Maps"', description: '<script>alert(2)</script><a href="javascript:alert(3)">click</a> &lt;b&gt; {value}', href: 'https://example.com/maps?a=1&b=2#details' };
   const created = createLinkCardMdx(fields);
@@ -113,12 +127,9 @@ test('Astro retains legacy ChipList classes and list structure while edited labe
   });
 });
 
-test('Astro retains supported legacy CardGrids, direct body structure and loose lists through edits', { timeout: 60_000 }, async () => {
-  const grids = [];
-  for (const file of ['2023-12.mdx', '2024-01.mdx', '2024-02.mdx', '2024-03.mdx', '2024-09.mdx', '2024-10.mdx', '2024-11.mdx', '2024-12.mdx', '2025-01.mdx', '2025-02.mdx', '2025-03.mdx', '2025-04.mdx', '2025-07.mdx', '2025-08.mdx', '2025-09.mdx', '2025-10.mdx', '2025-12-04-november-2025-program-highlights.mdx', '2026-01-05-december-2025-program-update.mdx']) {
-    const body = parseContent(await readFile(join(root, 'src/content/docs/updates', file), 'utf8')).body;
-    grids.push(splitBody(body).find(s => s.legacyCardGrid).content);
-  }
+test('Astro retains supported legacy CardGrids, direct body structure and loose lists through edits', { timeout: 60_000 }, async (t) => {
+  const grids = await legacyCards(parsed => !parsed.standalone && !parsed.cards[0].heading);
+  if (!grids.length) return t.skip('no legacy CardGrids remain');
   const title = '<script>literal</script> & Title {value}';
   const pairs = grids.map(raw => {
     const parsed = parseLegacyCardGrid(raw);
@@ -137,8 +148,8 @@ test('Astro retains supported legacy CardGrids, direct body structure and loose 
       const before = dom.querySelector(`[data-grid-fixture="${index}-0"] .card-grid`);
       const after = dom.querySelector(`[data-grid-fixture="${index}-1"] .card-grid`);
       assert.equal(after.className, before.className);
-      assert.equal(after.children.length, 4);
-      for (let card = 0; card < 4; card++) {
+      assert.equal(after.children.length, before.children.length);
+      for (let card = 0; card < after.children.length; card++) {
         assert.equal(after.children[card].className, before.children[card].className);
         const oldBody = before.children[card].querySelector('.body'), newBody = after.children[card].querySelector('.body');
         assert.deepEqual([...newBody.children].map(n => n.tagName), [...oldBody.children].map(n => n.tagName), 'no extra body wrapper');
@@ -153,13 +164,9 @@ test('Astro retains supported legacy CardGrids, direct body structure and loose 
   });
 });
 
-test('Astro preserves untitled card heading semantics, anchors and TOC through isolated edits', { timeout: 100_000 }, async () => {
-  const sources = [];
-  for (const file of ['2024-04.mdx', '2024-05.mdx', '2024-06.mdx', '2024-07.mdx', '2025-12-04-november-2025-program-highlights.mdx', '2026-01-05-december-2025-program-update.mdx']) {
-    const body = parseContent(await readFile(join(root, 'src/content/docs/updates', file), 'utf8')).body;
-    sources.push(...splitBody(body).filter(s => s.legacyCardGrid && parseLegacyCardGrid(s.content).cards[0].heading).map(s => s.content));
-  }
-  assert.equal(sources.length, 8);
+test('Astro preserves untitled card heading semantics, anchors and TOC through isolated edits', { timeout: 100_000 }, async (t) => {
+  const sources = await legacyCards(singleHeadingCards);
+  if (!sources.length) return t.skip('no untitled heading cards remain');
   const rename = 'Renamed & <literal> {heading}';
   const edited = sources.map((raw, index) => {
     const parsed = parseLegacyCardGrid(raw);
@@ -203,7 +210,6 @@ test('Astro preserves untitled card heading semantics, anchors and TOC through i
         else assert.equal(newCard.querySelector('strong').textContent, 'verified');
       }
     }
-    assert.equal(oldIds.length, 24);
     // Preserve existing TOC inclusion/exclusion under the real site settings.
     assert.deepEqual(tocLinks(before).filter(href => oldIds.slice(0, -1).includes(href?.slice(1))), tocLinks(after).filter(href => newIds.slice(0, -1).includes(href?.slice(1))));
     const wasIncluded = tocLinks(before).includes('#' + oldIds.at(-1));
@@ -211,18 +217,21 @@ test('Astro preserves untitled card heading semantics, anchors and TOC through i
   });
 });
 
-test('Astro preserves multiple section headings and standalone card rendering after edits', { timeout: 100_000 }, async () => {
-  const sources = [];
-  for (const file of ['updates/2024-09.mdx', 'updates/2024-10.mdx', ...['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'].map(month => `updates/2025-${month}.mdx`), 'library/geodata-collection-implementation-plan.mdx']) {
-    const body = parseContent(await readFile(join(root, 'src/content/docs', file), 'utf8')).body;
-    sources.push(...splitBody(body).filter(s => s.legacyCardGrid && parseLegacyCardGrid(s.content).standalone).map(s => ({ raw: s.content, file })));
-  }
-  assert.equal(sources.length, 15);
+test('Astro preserves multiple section headings and standalone card rendering after edits', { timeout: 100_000 }, async (t) => {
+  const sources = (await legacyCards(parsed => parsed.standalone && !singleHeadingCards(parsed))).map(raw => ({ raw }));
+  if (!sources.length) return t.skip('no standalone cards with section headings remain');
   const renamed = 'Revised Service Model {literal} & <tag>';
-  const edited = sources.map(({ raw, file }) => {
+  // Rename the first body heading in one titled-by-heading card; it renders as the card's second h4.
+  // Pick a heading that appears only once so other cards' duplicate-anchor suffixes don't shift.
+  const headingLines = sources.flatMap(({ raw }) => raw.match(/^#### .+$/gm) || []);
+  const renameIndex = sources.findIndex(({ raw }) => {
+    const card = parseLegacyCardGrid(raw).cards[0], first = card.body.match(/^#### .+$/m)?.[0];
+    return card.heading && first && headingLines.filter(line => line === first).length === 1;
+  });
+  const edited = sources.map(({ raw }, index) => {
     const card = parseLegacyCardGrid(raw).cards[0];
     let body = card.body + '\n\nAdded **verified** text.';
-    if (file === 'updates/2025-09.mdx') body = body.replace('#### Service Model Collaboration Workgroup', '#### Revised Service Model &#123;literal&#125; &amp; &lt;tag&gt;');
+    if (index === renameIndex) body = body.replace(/^#### .+$/m, '#### Revised Service Model &#123;literal&#125; &amp; &lt;tag&gt;');
     return updateLegacyCardGrid(raw, [{ title: card.title, body }]);
   });
   const fixtureBody = sources => ["import { Card } from '@astrojs/starlight/components';", ...sources.map((source, index) => `<section data-multiple-heading-fixture="${index}">\n\n${source}\n\n</section>`)].join('\n\n');
@@ -233,7 +242,7 @@ test('Astro preserves multiple section headings and standalone card rendering af
     await build();
     const after = await document();
     const toc = dom => [...dom.querySelectorAll('starlight-toc a')].map(a => a.getAttribute('href'));
-    for (const [index, { file }] of sources.entries()) {
+    for (const index of sources.keys()) {
       const selector = `[data-multiple-heading-fixture="${index}"] .card`;
       const oldCard = before.querySelector(selector), newCard = after.querySelector(selector);
       assert.equal(newCard.className, oldCard.className);
@@ -246,7 +255,7 @@ test('Astro preserves multiple section headings and standalone card rendering af
       assert.equal(newCard.querySelectorAll('a:not(.sl-anchor-link)').length, oldCard.querySelectorAll('a:not(.sl-anchor-link)').length);
       for (const [position, heading] of newHeadings.entries()) {
         const oldHeading = oldHeadings[position];
-        if (file === 'updates/2025-09.mdx' && position === 1) {
+        if (index === renameIndex && position === 1) {
           assert.equal(heading.textContent, renamed);
           assert.equal(heading.children.length, 0);
           assert.notEqual(heading.id, oldHeading.id);

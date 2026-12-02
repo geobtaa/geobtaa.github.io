@@ -40,7 +40,7 @@ Use `npm run test:editor` for unit/API regressions and
 run the relevant files directly, for example:
 
 ```sh
-node --test editor/api-parity.test.mjs editor/cloudflare-runtime.test.mjs
+node --test editor/api-parity.test.mjs
 node --test --test-concurrency=1 editor/image-editing.browser.mjs
 ```
 
