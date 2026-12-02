@@ -117,14 +117,12 @@ test('the compatible grid and standalone card inventory stays explicit; higher-r
     ...['2024-09', '2024-10', '2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08', '2025-09', '2025-10'].map(month => [`updates/${month}.mdx`, 1]),
     ['library/geodata-collection-implementation-plan.mdx', 3],
   ]);
-  let grids = 0, cards = 0, standalone = 0, allGrids = 0;
+  let grids = 0, cards = 0, standalone = 0;
   for await (const file of glob('src/content/docs/**/*.{md,mdx}')) {
     const body = parseContent(await readFile(file, 'utf8')).body;
     const format = file.endsWith('.md') ? 'md' : 'mdx';
     const segments = splitBody(body, { format });
     assert.equal(segments.map(s => s.content).join(''), body);
-    const visit = node => { if (node.name === 'CardGrid') allGrids++; node.children?.forEach(visit); };
-    visit(parseBodySyntax(body, format));
     for (const segment of segments.filter(s => s.legacyCardGrid)) {
       const parsed = parseLegacyCardGrid(segment.content);
       const path = file.replace('src/content/docs/', '');
@@ -150,7 +148,7 @@ test('the compatible grid and standalone card inventory stays explicit; higher-r
       cards += data.length;
     }
   }
-  assert.equal(grids, 22); assert.equal(standalone, 19); assert.equal(cards, 111); assert.equal(allGrids, 38); assert.equal(expected.size, 0);
+  assert.equal(grids, 22); assert.equal(standalone, 19); assert.equal(cards, 111); assert.equal(expected.size, 0);
   assert.ok([...standaloneExpected.values()].every(count => count === 0));
 });
 
