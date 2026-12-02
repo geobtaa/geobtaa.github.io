@@ -1,88 +1,66 @@
 ---
 title: Technology
-description: 'Development of open source software for geospatial'
+description: Development of open source geospatial software and applications
 sidebar:
   order: 2
+draft: false
 ---
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import { Icon } from '@astrojs/starlight/components';
+import CmsCardGrid from 'src/components/editor-blocks/CardGrid.astro';
+import CmsLinkShowcase from 'src/components/editor-blocks/LinkShowcase.astro';
+import CmsHighlight from 'src/components/editor-blocks/Highlight.astro';
+import CmsHighlightEnd from 'src/components/editor-blocks/HighlightEnd.astro';
+import CmsImageShowcase from 'src/components/editor-blocks/ImageShowcase.astro';
 
-<LinkCard
-  title="Read our Strategic Technology Plan"
-  href="/library/tech-plan-2025"
-  description="Our current Technology Plan (2025-2026) involves upgrading, modernizing, and modularizing our technology stack. "
-/>
 
-## Software applications
+## Technology Infrastructure &amp; Applications
 
-<div class='gold-highlight'>
+
+
+BTAA-GIN develops and maintains an open-source infrastructure for geospatial discovery, metadata management, and digital curation. Our technology supports the BTAA Geospatial API, the BTAA Geoportal, the BTAA-GIN Geodata Collection, and the sharing and reuse of geospatial metadata.
+
+In 2026, we completed a major modernization of our technology stack, establishing a modular, API-driven architecture. Our ongoing work focuses on developing tools that support geospatial research and library services.
+
+<CmsHighlight style="gold" />
 
 ## BTAA Geospatial API
 
-We have a metadata API that is designed to be an efficient backend, powering search and geospatial discovery, for any frontend technology. [Read the documentation.](https://gin.btaa.org/api)
+The BTAA Geospatial API provides programmatic access to our geospatial metadata collection. It powers the BTAA Geoportal and supports the integration of geospatial discovery into other applications, research workflows, and library services.
 
-</div>
+![graphic of the BTAA Geospatial API pointing to a stack of supported apps](@images/cms-e51e55f9a99a8e1f9bd0bfdd4cc33414/api-stack-ed65714dfa2f104d99de509cfc7703b133859ee94d0e18f38106dd894453c791.png)
 
-<CardGrid>
+<CmsHighlightEnd />
 
-  <Card title = "BTAA Geoportal">
-
-  ![Geoportal homepage screenshot](@images/btaa-geoportal-search-page.png)
-
-  Our flagship project is a search portal that connects users to digital geospatial resources, including GIS datasets, web services, and digitized historical maps from multiple data clearinghouses and library catalogs. 
-
-  [ <Icon name="external" class='inline-icon'/> Visit the Geoportal](https://geo.btaa.org)
-
-  [ <Icon name="external" class='inline-icon'/> Read more about the Geoportal's key features and testimonials](/projects/geoportal).
-  </Card>
-
-  <Card title = "GBL Admin">
-
-  ![GBL Admin screenshot](@images/gbl-admin.png)
-
-  A GeoBlacklight plugin that provides a complex web-form for editing documents and an CSV-based import/export workflow for OpenGeoMetadata's Aardvark schema.
-
-  [ <Icon name="external" class='inline-icon'/> GitHub repo](https://github.com/geobtaa/geoblacklight_admin)
-
-  </Card>
-
-</CardGrid>
+<CmsImageShowcase entries='[
+  {"title":"BTAA Geoportal","href":"https://geo.btaa.org","image":"@images/btaa-geoportal-search-page.png","description":"Our flagship project is a search portal that connects users to digital geospatial resources, including GIS datasets, web services, and digitized historical maps from multiple data clearinghouses and library catalogs. "},
+  {"title":"GBL Admin","href":"https://github.com/geobtaa/geoblacklight_admin","image":"@images/gbl-admin.png","description":"A GeoBlacklight plugin that provides a complex web-form for editing documents and an CSV-based import/export workflow for OpenGeoMetadata&apos;s Aardvark schema.\n"},
+  {"title":"Metadata Harvesting &amp; Processing","href":"https://github.com/geobtaa/harvest-operations","image":"@images/cms-e51e55f9a99a8e1f9bd0bfdd4cc33414/curation-pipeline-64ccd0704f11bd124c719bd0fa4c322656a381609246ea0f3eb85364a9f0cd64.png","description":"BTAA-GIN develops Python-based tools to harvest, transform, and maintain geospatial metadata from public open data portals, digital libraries, and other repositories. These tools support automated collection updates, metadata standardization, and digital curation workflows.\n\nExplore our harvesting scripts and processing tools on GitHub."}
+]' />
 
 
+### Technology Planning &amp; Reports
 
-## Geospatial Library Community Projects
+<LinkCard
+  title="Strategic Technology Plan 2025-2026 (Completed)"
+  href="/library/tech-plan-2025"
+  description="Our Technology Plan (2025-2026) involved upgrading, modernizing, and modularizing our technology stack. "
+/>
 
-<CardGrid>
+<LinkCard
+  title="Geoportal Video demo"
+  href="/guides/geoportal-demo/"
+  description="A recorded live demonstration of the BTAA Geoportal, led by BTAA-GIN members on November 2, 2026."
+/>
 
-<Card title="GeoBlacklight">
-![GeoBlacklight logo](@images/geoblacklight-logo.png)
 
-We contribute code and documentation to the open source geospatial application, GeoBlacklight
+## Open-Source &amp; Community Collaboration
 
-[<Icon name="external" class='inline-icon'/> Read about the GeoBlacklight community](https://geoblacklight.org)
+<CmsCardGrid cards="[{&quot;title&quot;:&quot;OpenGeoMetadata&quot;,&quot;body&quot;:&quot;We contribute metadata records, schema analysis, and support tools to the OpenGeoMetadata (OGM) project.\n\n- Review the [OGM Aardvark schema](https://opengeometadata.org/ogm-aardvark/)\n- Check out [OGM Discovery](https://github.com/OpenGeoMetadata/ogm-discovery), an open source template website that reads the OGM API\n\n&quot;},{&quot;title&quot;:&quot;Geo4Lib&quot;,&quot;body&quot;:&quot;We participate in the Geo4Lib regular meetings and annual conference.\n\n- Read about the [Geo4Lib Community](https://geo4lib.org)\n- Find out about the next [Geo4LibCamp](https://geo4libcamp.org)\n- Explore the [GeoBlacklight Showcase](https://geoblacklight.org/showcase/) to find other open source academic geoportals.\n\n&quot;}]" />
 
-[<Icon name="external" class='inline-icon'/> View the open-source code](https://github.com/geoblacklight/geoblacklight).
 
-</Card>
 
-<Card title="OpenGeoMetadata">
-![OpenGeoMetadata logo](@images/ogm.png)
 
-We contribute metadata analysis, metadata files, and documentation to the OpenGeoMetadata project.
 
-[<Icon name="external" class='inline-icon'/> Learn about the OGM Aardvark metadata schema](https://opengeometadata.org)
 
-[<Icon name="external" class='inline-icon'/> Browse metadata files](https://github.com/opengeometadata).
 
-</Card>
-</CardGrid>
-
-<Card title="Geo4Lib">
-
-We participate in the Geo4Lib community's monthly meetings and annual unconference.
-
-[<Icon name="external" class='inline-icon'/> Read about the Geo4Lib community](https://geo4lib.org).
-
-[<Icon name="external" class='inline-icon'/> Find out about the next Geo4LibCamp](https://geo4libcamp.org).
-
-</Card>
