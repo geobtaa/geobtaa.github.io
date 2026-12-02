@@ -75,7 +75,6 @@
     "decap-server": "3.11.0",
     "esbuild": "0.28.2",
     "linkedom": "^0.14.26",
-    "miniflare": "4.20260730.0",
     "patch-package": "8.0.1",
     "prettier": "^3.6.2"
   },

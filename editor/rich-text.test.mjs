@@ -24,13 +24,15 @@ import { compileSync, createProcessor } from '@mdx-js/mdx';
 import remarkGfm from 'remark-gfm';
 import { parsePage, serializePage } from './page.mjs';
 
-test('real documents retain tasks, footnotes, inline HTML and protected components through TipTap edits and two saves', async () => {
-  for (const [filename, marker, preserved] of [
-    ['src/content/docs/library/geodata-collection-roadmap.mdx', 'During the Groundwork Phase', /- \[[x ]\][^\n]*/g],
-    ['src/content/docs/library/btaa-sdi-2019.mdx', 'The next phase of the BTAA GDP', /\[\^[^\]]+\]/g],
-    ['src/content/docs/posts/2026-03-17-urban-base-layers-in-practice-philadelphia.mdx', 'Philadelphia represents', /<a href="[^"]+">[^<]+<\/a>/g],
+test('documents retain tasks, footnotes, inline HTML and protected components through TipTap edits and two saves', async () => {
+  const page = body => `---\ntitle: Fixture\n---\n\n${body}`;
+  const component = "import { Icon } from '@astrojs/starlight/components';\n\n### <Icon name=\"approve-check-circle\" class='inline-icon'/>  Phase 2\n\n";
+  for (const [filename, marker, preserved, fixture] of [
+    ['tasks.mdx', 'During the Groundwork Phase', /- \[[x ]\][^\n]*/g, page(component + 'During the Groundwork Phase, we focus on a pilot.\n\n#### 2a. Setup\n\n- [x] Establish the working group.\n- [ ] Draft a plan.\n')],
+    ['footnotes.mdx', 'The next phase of the BTAA GDP', /\[\^[^\]]+\]/g, page('A white paper, _A Collaborative Vision_[^1], described data.\n\nThe next phase of the BTAA GDP proposes infrastructure.\n\n[^1]: First note.\n')],
+    ['inline-html.mdx', 'Philadelphia represents', /<a href="[^"]+">[^<]+<\/a>/g, page('Philadelphia represents one partnership.\n\nWe began working with the <a href="https://www.phila.gov/">City of Philadelphia</a> team.\n')],
   ]) {
-    let source = await readFile(filename, 'utf8');
+    let source = fixture;
     const original = parsePage(source).body;
     const expected = [...original.matchAll(preserved)].map(match => match[0]);
     const protectedSource = splitBody(original).filter(segment => segment.kind === 'protected').map(segment => segment.content);
@@ -411,11 +413,11 @@ test('table commands create and change a Markdown-compatible table', () => {
   editor.destroy();
 });
 
-test('real ratio and scale tables retain cell values, alignment and safe Markdown through edits and two reopens', async () => {
-  for (const [file, marker] of [
-    ['about/brand-geoportal.md', '11.68:1'], ['about/brand-gin.md', '16.26:1'], ['metadata/b1g.md', 'Scale [1:1,140,480]'],
+test('ratio and scale tables retain cell values, alignment and safe Markdown through edits and two reopens', async () => {
+  for (const [file, marker, originalBody] of [
+    ['brand.md', '11.68:1', 'Intro.\n\n| Foreground | Background | Contrast |\n|---|---|---:|\n| White | Dark Blue | 11.68:1 |\n| Black | White | 21:1 |\n\nAfter.\n'],
+    ['metadata.md', 'Scale [1:1,140,480]', '| Field | Value |\n| :--- | :--- |\n| Purpose | Spatial resolution |\n| Example Value | Scale [1:1,140,480] |\n'],
   ]) {
-    const originalBody = parsePage(await readFile(`src/content/docs/${file}`, 'utf8')).body;
     const originalTable = parseBodySyntax(originalBody, 'md').children.find(n => n.type === 'table' && originalBody.slice(n.position.start.offset, n.position.end.offset).includes(marker));
     let markdown = originalBody.slice(originalTable.position.start.offset, originalTable.position.end.offset);
     let expected;
