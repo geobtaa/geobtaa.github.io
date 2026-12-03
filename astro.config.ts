@@ -74,13 +74,14 @@ export default defineConfig({
     }),
   },
   redirects: {
-    '/updates/': '/blog/',
-    '/policies/harmful-language': '/library/harmful-language',
-    '/policies/collection-development': '/library/collection-development',
-    '/citation': '/guides/citation/',
+    '/citation/': '/guides/citation/',
     '/guides/data-cite/': '/guides/citation/',
-    '/mapgallery': '/conference/map-gallery/',
-    "/tools/data-citation": "/guides/citation/"
+    '/mapgallery/': '/conference/map-gallery/',
+    '/policies/collection-development/': '/library/collection-development/',
+    '/policies/harmful-language/': '/library/harmful-language/',
+    '/projects/geoportal/': '/projects/technology/',
+    '/tools/data-citation/': '/guides/citation/',
+    '/updates/': '/blog/',
   },
   integrations: [
     starlight({
