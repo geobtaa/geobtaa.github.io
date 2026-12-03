@@ -80,8 +80,7 @@ export default defineConfig({
     '/citation': '/guides/citation/',
     '/guides/data-cite/': '/guides/citation/',
     '/mapgallery': '/conference/map-gallery/',
-    '/tools/data-citation': '/guides/citation/',
-    '/projects/geoportal': '/projects/technology'
+    "/tools/data-citation": "/guides/citation/"
   },
   integrations: [
     starlight({
