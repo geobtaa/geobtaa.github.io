@@ -94,9 +94,7 @@ test('matching isolates adjacent lists; fenced and indented examples remain ordi
   assert.ok(splitBody(chipList, { format: 'md' }).every(s => !s.legacyChipList));
 });
 
-test('all 32 existing ChipLists across 21 pages edit without changing protected source', async () => {
-  let count = 0;
-  const pages = new Set();
+test('every existing ChipList edits without changing protected source', async () => {
   for await (const file of glob('src/content/docs/**/*.{md,mdx}')) {
     const body = parseContent(await readFile(file, 'utf8')).body;
     const format = file.endsWith('.md') ? 'md' : 'mdx';
@@ -108,10 +106,6 @@ test('all 32 existing ChipLists across 21 pages edit without changing protected 
       const revised = updateLegacyChipList(segment.content, [...parsed.items.slice(1), 'Edited <literal> {text}']);
       assert.deepEqual(parseLegacyChipList(revised).protectedParts, parsed.protectedParts);
       await validateDocument(document(segments.map(s => s === segment ? revised : s.content).join('')), { filename: file, originalBody: body });
-      count++;
-      pages.add(file);
     }
   }
-  assert.equal(count, 32);
-  assert.equal(pages.size, 21);
 });

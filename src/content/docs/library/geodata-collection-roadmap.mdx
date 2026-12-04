@@ -1,149 +1,123 @@
 ---
-title: Geodata collection roadmap
-description: Tracking page for the BTAA-GIN Geodata Collection
+title: Geodata collection roadmap (2023-2026)
+description: BTAA-GIN Geodata Collection from pilot (2023) to program (2026)
 year: 2025
 tags:
   - program guidelines
+draft: false
 ---
 import { Card, CardGrid, LinkCard, LinkButton } from '@astrojs/starlight/components';
 import { Aside } from '@astrojs/starlight/components';
 import { Icon } from '@astrojs/starlight/components';
 import { Steps } from '@astrojs/starlight/components';
 
-:::note[Geodata Collection Planning documents]
 
-- [Geodata Collection Strategic Plan](/library/geodata-collection-strategic-plan/)
-- [Geodata Collection Implementation Plan](/library/geodata-collection-implementation-plan/)
-- [Urban Base Layers Curation Strategy](/library/urban-curation-strategy/)
-- [Curation Plan, version 1](https://drive.google.com/file/d/1YRro4a98Hi-W1iduV_TF1Ic_vp2uMcz5/view)
-- [Phase 2 Report: Groundwork](/library/geodata-collection-goundwork-report/)
-- [Phase 3 Plan: Framework](/library/geodata-collection-framework-plan/)
+The Geodata Collection Roadmap documents the development of the program's capacity to collect, curate, and provide access to historical geospatial data. Organized into four phases, the roadmap guided our progression from exploratory research and pilot projects to an established collection program.
 
-:::
+### Phase 1: Blueprints
 
-## Roadmap
+The Blueprints Phase marked the culmination of research into geodata archiving that began in 2015 and resulted in scholarly articles, reports, and preliminary proposals. In 2023, this work informed the development of the BTAA-GIN Geodata Collection Strategic Plan, which was approved by the BTAA-GIN Executive Committee.
 
-This page tracks our progress. **It is updated frequently as our work evolves.**
+<LinkCard
+  title="BTAA-GIN Geodata Collection Strategic Plan (2023)"
+  href="/library/geodata-collection-strategic-plan/"
+/>
 
-Date last updated: **July 14, 2026**
 
-We are currently in [Phase 4: Framework](#phase-4-framework-2026).
 
-<Card title = "Geodata Collection">
-![](@images/geodata-collection.png)
-The BTAA-GIN has launched an initiative to collect, store, and distribute open geodata.
-</Card>
 
-### <Icon name="approve-check-circle" class='inline-icon'/>  Phase 1: Blueprints
 
-The Blueprints Phase represents the culmination of a lengthy period of time (beginning in 2015) that we put into researching geodata archiving. The research resulted in multiple scholarly articles[^1], reports[^2], and nascent proposals[^3].  Finally, in 2023, we submitted the [BTAA-GIN Geodata Collection Strategic Plan](/library/geodata-collection-strategic-plan/), which was approved by the BTAA-GIN Executive Committee.
+
+
+
+
 
 [^1]: See Dyke, K. R., Mattke, R., Kne, L., & Rounds, S. (2016). Placing Data in the Land of 10,000 Lakes: Navigating the History and Future of Geospatial Data Production, Stewardship, and Archiving in Minnesota. Journal of Map & Geography Libraries, 12(1), 52–72. https://doi.org/10.1080/15420353.2015.1073655; Majewicz, K., J. Martindale, M. Kernik, and R. Mattke. 2024. Ephemeral geodata: An impending digital dark age. Journal of Map & Geography Libraries 20 (2):88–113. https://doi:10.1080/15420353.2024.2398542.
 [^2]: See the reports of the Minnesota Geospatial Advisory Committee's [Archiving Workgroup](https://www.mngeo.state.mn.us/workgroup/archiving/index.html)
 [^3]: See the partially realized proposal from 2019, [A Spatial Data Infrastructure (SDI) for the BTAA](/library/btaa-sdi-2019/)
 
-<hr/>
+<LinkCard
+  title="Geodata Collection Implementation Plan (2024)"
+  href="/library/geodata-collection-implementation-plan/"
+/>
 
-### <Icon name="approve-check-circle" class='inline-icon'/>  Phase 2: Groundwork
 
-During the Groundwork Phase, we focus on exploring the potential for a Geodata Collection and conducting a pilot. This phase involves experimenting with a variety of datasets to test workflows, metadata, tools, and data curation strategies. The goal is to establish a **Proof of Concept**.
+### Phase 2: Groundwork
+
+During the Groundwork Phase, we explored the feasibility of establishing a Geodata Collection through a series of pilot activities. We experimented with a variety of datasets to evaluate workflows, metadata standards, technical infrastructure, and curation strategies. The goal was to establish a proof of concept.
 
 #### 2a. Setup (Q1-Q2 2024)
 
-_Set up storage, basic ingest, and a pilot workgroup._
-
-- [x] Establish the Geodata Collection Pilot Working Group.
-- [x] Compile an environmental scan of existing geodata archiving practices across the BTAA region.
-- [x] Assess current team capabilities and identify gaps in skill or resources.
-- [x] Draft job description for a Program and Outreach Coordinator.
-- [x] Advertise the position.
-- [x] Establish Amazon cloud storage (S3) accounts for data storage.
-- [x] Develop techniques within GBL Admin for basic ingest of datasets.
-- [x] Create a few sample datasets in a GitHub repository to serve as test objects.
-- [x] Add the test datasets to Amazon S3.
-- [x] Ingest sample data to GBL Admin.
-- [x] Create and publish a Geodata Collection Implementation Plan that expands on the Strategic Plan.
+*Established storage infrastructure, basic ingest workflows, and a pilot workgroup.*
 
 #### 2b. Pilot (Q3 2024-Q1 2025)
 
-_Build the pilot collection, explore technology enhancements, and document the results._
+*Built a pilot collection, explored technology enhancements, and documented findings.*
 
-- [x] Determine staging environment for sharing datasets.
-- [x] Select a broader range of pilot datasets.
-- [x] Test new GBL Admin features for data management.
-- [x] Determine minimum metadata requirements.
-- [x] Augment the GeoBTAA Metadata Application Profile as needed.
-- [x] Determine Download package contents.
-- [x] Download pilot datasets to staging area
-- [x] Add pilot datasets to GBL Admin.
-- [x] Set up a staging area (Box).
-- [x] [Separate references into Distribution table](https://github.com/geobtaa/geoblacklight_admin/milestone/2)
-- [x] [Incorporate data dictionaries](https://github.com/geobtaa/geoblacklight_admin/milestone/4)
-- [x] Continue process for interviewing for new position
-- [x] Finalize the hiring process and onboard new hire
-- [x] Document the setup and configuration processes for asset management tools.
-- [x] Produce a final report of the working group activities.
-- [x] Produce a report documenting the pilot collection and technology enhancements.
+<LinkCard
+  title="Geodata Pilot Workgroup Report"
+  href="/library/geodata-pilot-workgroup-report/"
+/>
 
-<hr/>
+<LinkCard
+  title="Phase 2 Completion Report"
+  href="/library/geodata-collection-goundwork-report/"
+/>
+
 
 ### Phase 3: Foundation
 
-During the Foundation Phase, we begin collaborating with select data providers. This phase emphasizes building relationships, refining curation techniques, and establishing the first official collections. This work informs the development of key protocols and processes that will serve as the foundation for the project moving forward.
+During the Foundation Phase, we began collaborating with data providers and establishing the first official collections. This phase emphasized building relationships, refining curation techniques, and developing the collection policies and procedures needed to support ongoing operations.
 
-#### 3a. Partnerships & Technology (Q1-Q3 2025)
+#### 3a. Partnerships &amp; Technology (Q1–Q3 2025)
 
-_Communicate our newly developed capabilities and seek out data provider partnerships for our first collections._
+*Communicated newly developed capabilities, explored partnerships with data providers, and refined technical workflows.*
 
-- [x] Sunset the pilot workgroup.
-- [x] Convene a Data Curation Workgroup.
-- [x] [Redesign the item view page](https://github.com/geobtaa/geoportal/milestone/24)  Incorporate tabs for metadata, data dictionaries, and download options into item page view.
-- [x] Transition the updated Geoportal interface from the development branch to the live environment.
-- [x] Propose a dataset exchange workflow between data providers and the BTAA-GIN.
-- [x] Present results of Groundwork Phase to key stakeholders
-- [x] Establish partnership with one data provider
-- [x] Outline a Curation Plan that includes initial scope, workflows, and criteria. See the [Urban Base Layers Curation Plan.](/library/urban-curation-plan/)
+#### 3b. Collection &amp; Curation Plan (Q3 2025–Q1 2026)
 
-#### 3b. Collection & Curation Plan (Q3 2025-Q1 2026)
+*Collected, documented, and published snapshots of geospatial datasets and developed the first version of the Curation Plan.*
 
-_Work iteratively with our data providers to collect, document, and publish prior versions of their datasets._
+<LinkCard
+  title="Curation Plan, version 1"
+  href="https://drive.google.com/file/d/1YRro4a98Hi-W1iduV_TF1Ic_vp2uMcz5/view"
+/>
 
-- [x] Establish partnership with a second data provider
-- [x] Ingest datasets submitted by two partners
-- [x] Review the initial collection
-- [x] Work with partners to refine the metadata and datasets for their original content as displayed in the Geoportal
-- [x] Publish a [Curation Plan, Version 1](https://drive.google.com/file/d/1YRro4a98Hi-W1iduV_TF1Ic_vp2uMcz5/view) to document scope, metadata, and workflows.
-- [x] Sunset the [Geodata Curation Workgroup](/workgroups/geodata-curation/)
-- [x] Produce a report documenting the Foundation phase, the next steps, and an updated roadmap
 
-<hr/>
+<LinkCard
+  title="Urban Base Layers Curation Strategy"
+  href="/library/urban-curation-strategy/"
+/>
+
+<LinkCard
+  title="Geodata Curation Workgroup Final Report"
+  href="/library/geodata-curation-workgroup-report/"
+/>
+
+<LinkCard
+  title="Phase 3 Completion Report"
+  href="/library/geodata-collection-foundation-report/"
+/>
+
 
 ### Phase 4: Framework (2026)
 
-In the Framework Phase, we will build up our collections with more data providers. This will require broader communication and more outreach.
+During the Framework Phase, we expanded the geographic coverage of the Geodata Collection, refined acquisition and curation workflows, and established regular collection cycles for Urban Base Layers. We also broadened communications with data providers and shared our approaches and findings with the wider geospatial community.
 
-#### Phase 4a Q2 2026
+#### 4a. Collection Framework (Q2 2026)
 
-- [x] Define updated scope and collection framework
-- [x] Establish a plan for regular collection cycles
-- [x] Initiate engagement with at least two additional data providers
+*Refined the collection scope, acquisition strategies, and framework for recurring collection cycles.*
 
-<div class="gold-highlight">
+#### 4b. Collection &amp; Outreach (Q3–Q4 2026)
 
-</div>
+*Expanded the Urban Base Layers collection, engaged additional data providers, and shared findings through professional outreach.*
 
-#### Phase 4b Q3-Q4 2026
-
-- [x] Conduct outreach to broader communities (e.g., GIS Day, FOSS4G)
-- [x] Ingest at least four new collections
-- [ ] Publish Curation Plan, Version 2
-- [ ] Collaborate with development team to support asset-based workflows (e.g., batch upload, bundled downloads with metadata)
+<LinkCard
+  title="Plan for Phase 4: Framework"
+  href="/library/geodata-collection-framework-plan/"
+/>
 
 
-<hr/>
+### Ongoing Operations (2027 onward)
 
-### Phase 5: Outreach & Evaluation (2027)
+Following the four developmental phases, the Geodata Collection transitions into regular program operations. Continuing activities include recurring data acquisition, refinement of curation workflows, asset management, provider communications, collection assessment, and periodic updates to the Curation Plan.
 
-- [ ] Gather feedback from a wide variety of stakeholders.
-- [ ] Assess the project's impact on users and stakeholders.
-- [ ] Evaluate how well the first version of the curation plan functions.

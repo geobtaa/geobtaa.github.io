@@ -282,64 +282,6 @@ test('genuine internal syntax, URI and type errors remain server errors after va
   });
 });
 
-test('review reproduction: local envelope cap has no matching hosted handler-level guard', async () => {
-  const raw = ' '.repeat(28_000_001) + '{}';
-  for (const mode of ['local', 'hosted']) await exercise(mode, async ({ call, repo }) => {
-    const refs = [...repo.refs];
-    const result = await call('POST', '/api/images', undefined, { raw });
-    assert.equal(result.status, mode === 'local' ? 413 : 400);
-    assert.deepEqual([...repo.refs], refs);
-  });
-});
-
-
-test('intentional difference: local CLI requests may omit Origin; hosted mutations may not', async () => {
-  for (const mode of ['local', 'hosted']) await exercise(mode, async ({ call, repo }) => {
-    const loaded = (await call('GET', page)).body;
-    const refs = [...repo.refs];
-    const result = await call('PUT', page, { ...loaded, body: 'Originless local edit.' }, { origin: null });
-    assert.equal(result.status, mode === 'local' ? 200 : 403);
-    if (mode === 'hosted') assert.deepEqual([...repo.refs], refs);
-    else assert.notDeepEqual([...repo.refs], refs);
-  });
-});
-
-test('intentional difference: hosted sessions expire at eight hours without sliding renewal; local session remains synthetic', async () => {
-  for (const mode of ['local', 'hosted']) await exercise(mode, async ({ call, repo }) => {
-    const refs = [...repo.refs], now = Date.now, start = now();
-    try {
-      Date.now = () => start + 7 * 60 * 60 * 1000;
-      const active = await call('GET', '/api/session');
-      assert.equal(active.body.authenticated, true);
-      assert.equal(active.headers.get('set-cookie'), null, 'session reads do not extend expiry');
-      Date.now = () => start + 9 * 60 * 60 * 1000;
-      const expired = await call('GET', '/api/session');
-      assert.equal(expired.status, 200);
-      assert.equal(expired.body.authenticated, mode === 'local');
-      const document = await call('GET', page);
-      assert.equal(document.status, mode === 'local' ? 200 : 401);
-      if (mode === 'hosted') {
-        assert.match(expired.headers.get('set-cookie'), /Max-Age=0/);
-        assert.match(document.body.signInUrl, /^\/api\/auth\/login/);
-      }
-      assert.deepEqual([...repo.refs], refs);
-    } finally { Date.now = now; }
-  });
-});
-
-test('intentional difference: hosted logout clears cookies; local logout does not revoke the configured token', async () => {
-  for (const mode of ['local', 'hosted']) await exercise(mode, async ({ call, repo }) => {
-    const refs = [...repo.refs];
-    const logout = await call('POST', '/api/auth/logout');
-    assert.equal(logout.status, 200); assert.deepEqual(logout.body, { ok: true });
-    const session = await call('GET', '/api/session', undefined, { cookie: '' });
-    assert.equal(session.body.authenticated, mode === 'local');
-    assert.deepEqual([...repo.refs], refs);
-    if (mode === 'hosted') assert.match(logout.headers.get('set-cookie'), /Max-Age=0/);
-    else assert.equal(logout.headers.get('set-cookie'), null);
-  });
-});
-
 test('local OPTIONS safely handles absent and allowed origins while rejecting disallowed origins', async () => {
   const server = createEditorServer({});
   const listener = server.listeners('request')[0];

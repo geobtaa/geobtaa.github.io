@@ -4,33 +4,75 @@ description: 'BTAA-GIN projects for geospatial metadata aggregation and open dat
 sidebar:
   order: 4
 tableOfContents: true
+draft: false
 ---
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import CmsLinkShowcase from 'src/components/editor-blocks/LinkShowcase.astro';
-
-## Scope
-
-Since 2015, we have collected, normalized, and enhanced geospatial metadata from hundreds of sources, including open data from local, state, and federal governments, nonprofits, research institutes, and universities. We also provide access to scanned maps from all Big Ten libraries. The collection now includes more than 100,000 geospatial resources.
-
-In 2025, BTAA-GIN expanded its scope from metadata aggregation to data stewardship: we now collect, preserve, and provide access to open geospatial data. This initiative helps close gaps in recent historical coverage and advances the mission of libraries to steward the history of our geospatial landscape.
-
-## Collection Plans and Reports
-
-<CmsLinkShowcase entries='[
-  {"title":"Follow our Geodata Collection Roadmap","href":"/library/geodata-collection-roadmap","description":"Our roadmap tracks our progress to fully implement the technology, partnerships, and curation strategies."},
-  {"title":"Read our Geodata Collection Plan","href":"/library/geodata-collection-strategic-plan","description":"Our 2024 plan includes an overview of the expanded scope and the technology building blocks needed to meet this vision."},
-  {"title":"Foundation Phase (3) Report","href":"/library/geodata-collection-foundation-report/","description":"Our Foundation Phase report describes the 2025-2026 phase."},
-  {"title":"Framework Phase (4) Plan","href":"/library/geodata-collection-framework-plan","description":"Guidance for our 2026 phase, which includes new curation workflows, enhancements to our tools, communication strategy updates, and outreach plans"}
-]' />
+import CmsHighlight from 'src/components/editor-blocks/Highlight.astro';
+import CmsHighlightEnd from 'src/components/editor-blocks/HighlightEnd.astro';
+import CmsCardGrid from 'src/components/editor-blocks/CardGrid.astro';
 
 
-<div class='gold-highlight'>
+The Big Ten Academic Alliance Geospatial Information Network (BTAA-GIN) collects, curates, and provides access to geospatial and cartographic resources to support research, teaching, and learning. We use the BTAA Geoporal to provide access to geospatial datasets, scanned maps, aerial imagery, and web services.
 
-## [Urban Base Layers](/library/urban-curation-strategy)
+Our collection activities encompass both metadata indexing and open data stewardship.
 
-Our first geodata curation collection is the Urban Base Layers project. This initiative aims to collect foundational geospatial datasets that document the basic structure and function of major cities in the Big Ten Academic Alliance (BTAA) region.
+<LinkCard
+  title="BTAA-GIN Collection Policy"
+  href="/library/collection-policy/"
+  description="The collection scope, methods, principles, and management for the BTAA-GIN program and BTAA Geoportal."
+/>
 
-[Read the plan.](/library/urban-curation-strategy)
 
-</div>
+## Metadata Indexing
+
+Since 2015, we have collected, normalized, and enhanced geospatial metadata from hundreds of sources, including open data portals, government agencies, nonprofit organizations, research institutes, and university libraries.
+
+Our ongoing metadata curation activities focus on improving discoverability, maintaining access, enhancing resource descriptions, and developing curated selections from larger collections.
+
+[View a list of our metadata sources.](https://gin.btaa.org/harvest-operations/latest/institutions/)
+
+
+
+## Geodata Collection
+
+In 2025, BTAA-GIN expanded its collection activities beyond metadata aggregation to include the acquisition, curation, and stewardship of open geospatial data.
+
+By collecting and maintaining access to datasets that may otherwise be replaced or become unavailable, we help address gaps in recent historical coverage and advance the role of academic libraries in documenting our changing geospatial landscape.
+
+[Explore the Geodata Collection Roadmap](https://gin.btaa.org/library/geodata-collection-roadmap/), a history of the initiative's development, including strategic plans, implementation reports, and supporting documentation.
+
+### Urban Base Layers
+
+Urban Base Layers is our principal recurring geodata collection. It focuses on foundational datasets that document the  characteristics of cities across the BTAA region.
+
+Through recurring acquisition cycles, we are documenting changes in both the built environment and the ways local governments describe their communities.
+
+[Read the Urban Base Layers Curation Strategy](https://gin.btaa.org/library/urban-curation-strategy/)
+
+
+
+
+
+
+
+
+
+
+
+
+<LinkCard
+  title="Find Urban Base Layers"
+  href="https://geo.btaa.org/search?include_filters[pcdm_memberOf_sm][]=b1g_urbanBaseLayers"
+  description="Explore the growing collection of Urban Base Layers in the BTAA Geoportal"
+/>
+
+
+
+
+
+
+
+
+
