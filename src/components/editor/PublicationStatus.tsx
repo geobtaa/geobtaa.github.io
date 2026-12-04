@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { HELP_URL } from './help';
 import { publicationApplied, publicationBlocksNewRequest, publicationCanResume, publicationProgress, publicationLink as prLink, usePublicationProgress, type PublicationState } from './publicationProgress';
 export type { PublicationState } from './publicationProgress';
 export function PublicationStatus({ path, filePath, head, sha, dirty, hasDraft = true, preservedEdits = false, newPage = false, refreshVersion, disabled, load, onRetry, onUnpublish, submitted, actionTarget, saveStatus, onAutoMerge, onAutoMergeAvailable, onStatus, technicalError, technicalDetails }: {
@@ -21,6 +22,7 @@ export function PublicationStatus({ path, filePath, head, sha, dirty, hasDraft =
   const newerSaved = preservedEdits || hasDraft && (current.newerDraft || !!current.selectedHead && current.selectedHead !== head);
   const progress = publicationProgress(current);
   const pending = progress === 'Publishing…' || progress === 'Unpublishing…';
+  const checksFailed = current.state === 'pr-open' && current.checks === 'failed';
   let title = progress;
   let detail = '';
   if (pending) {
@@ -29,6 +31,7 @@ export function PublicationStatus({ path, filePath, head, sha, dirty, hasDraft =
   } else if (title === 'Needs attention') {
     detail = current.state === 'reserved' || current.state === 'pr-open' && current.autoMerge === false
       ? `Your draft is safe. Review and confirm ${unpublishing ? 'Unpublish' : 'Publish'} to finish submitting.`
+      : checksFailed ? 'Your draft is safe. The website check found a problem, often a broken link. Open “See what failed” to find the page and link to fix.'
       : 'Your draft is safe, but this action could not be completed. Ask a maintainer for help.';
   } else if (!title || applied || title === 'Checking publication status…' && !pr) {
     if (dirty) { title = 'Unsaved changes'; detail = publication === 'published' ? 'An earlier version is live.' : newPage ? 'This page has not been published.' : publication === 'unpublished' ? 'This page is unpublished.' : ''; }
@@ -56,6 +59,7 @@ export function PublicationStatus({ path, filePath, head, sha, dirty, hasDraft =
     <div className="publication-summary">
       <div className="document-status-row"><strong className={`publication-heading save-state draft-status visibility-badge ${title === 'Published' ? 'status-ready' : 'status-draft'}`} role="status">{title}</strong>{saveStatus}</div>
       <p className="publication-notice" role="status">{detail}</p>
+      {title === 'Needs attention' && checksFailed && pr && <p className="publication-notice-actions"><a href={`${pr}/checks`} target="_blank" rel="noopener noreferrer">See what failed</a><a href={`${HELP_URL}#a-link-on-another-page-stopped-working`} target="_blank" rel="noopener noreferrer">How to fix a broken link</a></p>}
     </div>
     <details className="publication-history">
       <summary>Publication details</summary>

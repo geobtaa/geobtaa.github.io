@@ -99,7 +99,6 @@ Protect these properties. Most other complexity is optional.
 | `docs/` | Internal documentation: CMS user guide, setup, design notes in `docs/cms-editor/` |
 | `tests/` | Site-level and render tests |
 | `.github/workflows/` | CI and GitHub Pages deployment |
-| `public/admin/` | Old Decap CMS (legacy, likely to be removed) |
 
 ## Publishing model
 

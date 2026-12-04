@@ -54,10 +54,10 @@ export async function websiteStatus({ request, path, fetchPublic = fetch, public
       } catch { /* Missing history must not invalidate verified live status. */ }
     }
     if (publicationRequest?.state === 'merged' && SHA.test(publicationRequest.mergeHead || '') && SHA.test(publicationRequest.snapshotHead || '')) {
+      // Done once the live deployment includes the merge. Later changes to the
+      // page (from the CMS or a direct commit) supersede it, not undo it.
       const relation = await request(`/compare/${publicationRequest.mergeHead}...${marker.sha}?per_page=1&page=2`);
-      const selected = await request(`/contents/${path}?ref=${publicationRequest.snapshotHead}`);
-      result.requestApplied = ['ahead', 'identical'].includes(relation.status) && relation.merge_base_commit?.sha === publicationRequest.mergeHead && selected.sha === item.blob;
-      if (!result.requestApplied) result.message = 'The deployed page differs from this request. Review the current website before submitting again.';
+      result.requestApplied = ['ahead', 'identical'].includes(relation.status) && relation.merge_base_commit?.sha === publicationRequest.mergeHead;
     }
     return result;
   } catch { return unavailable(); }
