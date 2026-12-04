@@ -22,7 +22,6 @@ content and is processed by Astro and Starlight into published pages.
 ## Setup and development
 
 - [Local setup](LOCAL_SETUP.md): first-time installation and local development
-- [Local Decap testing](DECAP_LOCAL.md): run and test the CMS locally
 
 ## Conference
 

@@ -7,11 +7,11 @@ File counts describe tracked files at that revision, including this inventory;
 generated output is excluded. Outstanding review candidates are not approved deletions.
 
 The repository contains two build targets, a shared GitHub-backed editing and
-publication system, and the earlier Decap CMS. Much of its file volume is content,
+publication system. Much of its file volume is content,
 images, and tests. The editor and API reviews led to targeted reliability fixes,
 regression tests, and documentation rather than broad refactoring. Filter behavior,
 request-envelope limits, general documentation, and broader asset/dependency
-cleanup remain outstanding; Decap and DataCitation reviews were deferred.
+cleanup remain outstanding; the DataCitation review was deferred.
 
 ## Repository map
 
@@ -26,7 +26,7 @@ cleanup remain outstanding; Decap and DataCitation reviews were deferred.
 | `src/tables/` | 30 | CSV data for tables, reports, and team information. |
 | `editor/` | 106 | Shared editor backend/domain modules, tests, test helpers, deployment support files, and two guides. Includes 44 unit/API test files and 22 browser test files. |
 | `functions/` | 1 | Cloudflare Pages API entry point, `api/[[path]].js`. |
-| `public/` | 153 | Copied public assets: gallery thumbnails, documents, maps, Decap admin, redirects, and hosting files. |
+| `public/` | 153 | Copied public assets: gallery thumbnails, documents, maps, redirects, and hosting files. |
 | `scripts/` | 7 | Build/CI support, maintenance utilities, and profiling tools. |
 | `tests/` | 5 | Production rendering, navigation, configuration, and editor artifact checks. |
 | `.github/workflows/` | 3 | PR validation, publication eligibility, and public-site deployment. |
@@ -65,7 +65,7 @@ flowchart TD
 The diagram shows alternative local and hosted API paths. Public-site development
 serves the editor at `/editor/`; the dedicated editor build serves it at `/` and
 redirects legacy editor URLs. The dedicated build excludes public content,
-gallery data, search indexes, and Decap. Cloudflare dashboard configuration is
+gallery data and search indexes. Cloudflare dashboard configuration is
 documented in [deployment](cms-editor/deployment.md), rather than a root Wrangler
 configuration. Live settings were not inspected for this inventory.
 
@@ -116,13 +116,9 @@ The editor stores saved work on one `cms/drafts/<area>/<filename>` branch per
 page. Publishing opens a PR from that branch; GitHub deletes it after the merge.
 Browser recovery is separate from GitHub storage.
 
-### Decap and compatibility support
+### Compatibility support
 
-- `public/admin/` contains Decap configuration, substantial UI customization,
-  styles, and a GitHub publish-retry adapter. `npm run decap` starts its local
-  proxy. Its configured OAuth service is external to this repository. The admin
-  remains included in the public-site artifact. Its support/retirement review was
-  explicitly deferred; no Decap changes were made.
+- Decap CMS (`public/admin/`, `npm run decap`) was removed in December 2026.
 - Ten content files reference `ProgramUpdateStructured`. Its renderer, schema,
   and table-of-contents support remain needed by checked-in content. The custom
   editor offers explicit conversion of older updates; it does not migrate all
@@ -158,14 +154,13 @@ presence alone is not evidence of dead code.
 
 | Location | Intended purpose | Follow-up |
 | --- | --- | --- |
-| Root `README.md` | Project entry point, structure, commands, navigation | The stale header-component reference was removed. Still titled “Starlight Starter Kit: Basics”; emphasizes Decap and includes historical upgrade results. Navigation instructions should distinguish the JSON data from the TypeScript helpers. |
-| `docs/README.md` | Internal documentation index | Keep as the main guide index; distinguish Decap from the custom editor. |
+| Root `README.md` | Project entry point, structure, commands, navigation | The stale header-component reference was removed. Still titled “Starlight Starter Kit: Basics”; includes historical upgrade results. Navigation instructions should distinguish the JSON data from the TypeScript helpers. |
+| `docs/README.md` | Internal documentation index | Keep as the main guide index; describe the custom editor. |
 | `docs/LOCAL_SETUP.md` | Beginner setup and public-site development | Link to the custom editor setup after the site quick start. |
 | `docs/CMS_USER_GUIDE.md` | Editorial instructions | Keep user tasks here; reconcile overlap with the application README. |
 | `editor/README.md` | Editor application/development guide | Development/testing prerequisites and targeted commands are updated and link to the central validation reference. Broader duplication with the user/design guides remains an optional documentation cleanup. |
 | `editor/local-blog-testing.md` | Guided local editing walkthrough | Check against the current draft workflow and link from the main local setup guide. |
 | `docs/cms-editor/` | Design, deployment, validation and operational constraints | Validation now documents command scopes, isolation, TODO/skipped results, and CI/deployment boundaries; obsolete rollout wording was clarified. The API contract records corrected local/hosted boundaries and the deferred envelope-limit assessment. Preserve decisions and recovery constraints. |
-| `docs/DECAP_LOCAL.md` | Earlier CMS setup | Mark its role clearly after deciding whether Decap remains supported. |
 | Gallery and citation guides in `docs/` | Feature maintenance and data mappings | Retain and link from relevant feature code or the inventory. |
 | `patches/README.md` | Dependency patch rationale | Retain beside the patch. |
 
@@ -194,7 +189,6 @@ File length alone is not an outstanding cleanup task.
 | Next: browser reliability follow-up | An existing publication browser test intermittently timed out, then passed on repeat. Sequential execution reduces resource contention but does not establish the timeout's cause. | Reproduce and diagnose separately if it recurs; preserve the assertion and avoid simply increasing timeouts or suppressing failures. No production defect or root cause has been established. |
 | Deferred assessment | Local request parsing retains a 28,000,000 JavaScript-code-unit cap; hosted parsing has no equivalent handler-level envelope guard. | Assess a suitable byte-based limit and platform constraints before harmonizing behavior. Preserve existing image/pending-asset bounds and authentication gates. The [API contract](cms-editor/api-contract.md#deferred-envelope-limit-assessment) documents the retained difference. |
 | Documentation cleanup | Root README still contains starter/upgrade material and outdated navigation-editing guidance. Beginner setup and the local blog walkthrough could link more clearly to current editor instructions; editorial/technical guides still overlap. | Refresh the entry point and links, verify documented commands, and consolidate repeated prose around the existing user, design, API, and validation references. Do not reintroduce milestone reports or stale test counts as live release evidence. |
-| Deferred by maintainer | Decap remains shipped with extensive customization and an external auth dependency. | Review only when requested: decide whether it is supported, a fallback, or ready for retirement. Trace its workflows and content compatibility before proposing removals. |
 | Deferred by maintainer | `DataCitation.tsx` still combines metadata retrieval/mapping, citation formatting, exports, and form UI. | Review behavior and establish representative formatting/mapping/export checks before proposing extractions. No DataCitation production changes were made. |
 | Optional filter/accessibility work | Production Blog/Library pages have no text-search input; the component supports one. Filter changes replace history entries rather than recording each selection. Result changes have no live announcement or total-result count. | Treat search UI, history policy, and result feedback as explicit product/accessibility decisions, separate from the confirmed defects. Complement browser keyboard/name checks with screen-reader and real-page layout review. |
 | Optional tooling simplification | Deployment still detects a package manager despite npm-only configuration. The focused `test:editor:publication` shortcut remains a subset of `test:editor:render`. | Package-manager detection was intentionally left unchanged. If simplified later, preserve Pages site/base arguments, workflow identity, marker generation, required job IDs, trusted-base contracts, and deployment guards. Keep the publication shortcut unless removing it offers a concrete benefit; do not repeat it in full validation. |

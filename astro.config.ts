@@ -74,6 +74,7 @@ export default defineConfig({
     }),
   },
   redirects: {
+    '/admin/': 'https://gin-editor.netlify.app/',
     '/citation/': '/guides/citation/',
     '/guides/data-cite/': '/guides/citation/',
     '/mapgallery/': '/conference/map-gallery/',

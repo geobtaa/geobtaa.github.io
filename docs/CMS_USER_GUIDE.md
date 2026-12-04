@@ -231,6 +231,18 @@ Open **Publication details** and choose **Cancel publishing** or **Cancel unpubl
 
 Read the explanation beside **Needs attention**. Your saved draft is safe. Ask a maintainer for help with failed checks, changed website content, or repeated errors.
 
+If the website check fails, choose **See what failed**. The check's page on GitHub has a table of problems. Scroll down to **Starlight Links Validator**: **File** is the page that contains the bad link, and **Link** is the link itself. If the file is the page you are publishing, fix the link and choose **Save draft**. If it is a different page, see the next section.
+
+### A link on another page stopped working
+
+Changing a page can break a link on a different page, for example after you remove a section that another page links to. The editor publishes one page at a time, so fix the other page first:
+
+1. Leave your page as it is. Its publish request waits and nothing goes live.
+2. Open the page named in the **File** column. Remove the link from the **Link** column, or point it somewhere that still exists. Choose **Save draft**, then **Publish**, and wait for **Published**.
+3. Return to your page. Open **Publication details**, choose **Cancel publishing**, then choose **Publish** again.
+
+If you get stuck, ask a maintainer. Your saved work is safe.
+
 If the editor says the page was also changed on the website, your draft can no longer be saved or published. Open **Recovery options**, choose **Save backup file**, then **Discard saved draft**. Reopen the page, restore your backup with **Restore backup file**, and save again.
 
 If publishing is unavailable, keep your draft saved and contact the maintainer. You do not need to manage GitHub requests or website deployments yourself.

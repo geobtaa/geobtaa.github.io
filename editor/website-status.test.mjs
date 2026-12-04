@@ -47,11 +47,13 @@ test('stale, mismatched, old, missing, inactive and failed deployment evidence n
  assert.equal((await websiteStatus({ request: f.request, path, fetchPublic: async () => new Response('', { status: 302, headers: { Location: 'https://evil.test/' } }) })).publication, 'unavailable');
  assert.equal((await websiteStatus({ request: f.request, path, fetchPublic: async () => { throw new Error('Offline'); } })).publication, 'unavailable');
 });
-test('newer deployed content does not certify an older selected request', async () => {
- const f = fixture(true);
- const request = async url => url.endsWith(`ref=${snapshot}`) ? { ...f.document, sha: merge } : f.request(url);
- const result = await websiteStatus({ request, path, fetchPublic: async () => Response.json(f.marker), publicationRequest: { state: 'merged', mergeHead: merge, snapshotHead: snapshot } });
- assert.equal(result.publication, 'unpublished'); assert.equal(result.requestApplied, false);
+test('a merged request is applied once deployed, even if the page changed again afterwards', async () => {
+ const f = fixture();
+ const newer = async url => url.endsWith(`ref=${snapshot}`) ? { ...f.document, sha: merge } : f.request(url);
+ const merged = { state: 'merged', mergeHead: merge, snapshotHead: snapshot };
+ assert.equal((await websiteStatus({ request: newer, path, fetchPublic: async () => Response.json(f.marker), publicationRequest: merged })).requestApplied, true);
+ const notDeployed = async url => url.startsWith('/compare/') ? { status: 'behind', merge_base_commit: { sha } } : f.request(url);
+ assert.equal((await websiteStatus({ request: notDeployed, path, fetchPublic: async () => Response.json(f.marker), publicationRequest: merged })).requestApplied, false);
 });
 test('publication history uses the file at the verified live revision, not latest main or site deployment time', async () => {
  const f = fixture(), date = '2026-11-20T14:30:00Z';
