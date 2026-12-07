@@ -20,6 +20,10 @@ import CmsCardGrid from 'src/components/editor-blocks/CardGrid.astro';
 import CmsChipList from 'src/components/editor-blocks/ChipList.astro';
 import CmsMetrics from 'src/components/editor-blocks/Metrics.astro';
 import { LinkCard } from '@astrojs/starlight/components';
+import CmsHighlight from 'src/components/editor-blocks/Highlight.astro';
+import CmsHighlightEnd from 'src/components/editor-blocks/HighlightEnd.astro';
+
+<CmsHighlight style="monthly" />
 
 ## Five More Years of Growth and Impact at BTAA-GIN
 
@@ -38,6 +42,11 @@ Together, these accomplishments demonstrate the value of sustained collaboration
 ## Program Activities
 
 ### Committees
+
+
+
+<CmsHighlightEnd />
+
 
 <CmsCardGrid cards="[{&quot;title&quot;:&quot;Community Engagement&quot;,&quot;body&quot;:&quot;- BTAA GIS Conference planning has begun early and in earnest\n- Partnering with new BTAA social media contact on promotion strategy\n\n&quot;},{&quot;title&quot;:&quot;Knowledge&quot;,&quot;body&quot;:&quot;- Continued discussions on advancing specific communities of interest and AI\n- Shared out campus plans for GIS Day\n\n&quot;}]" />
 
@@ -75,6 +84,7 @@ Together, these accomplishments demonstrate the value of sustained collaboration
 ## Collections
 
 <CmsMetrics items="[{&quot;label&quot;:&quot;Total Records as of 12/2026&quot;,&quot;value&quot;:&quot;148,694&quot;}]" />
+
 
 <LinkCard
   title="Harvesting activities"
