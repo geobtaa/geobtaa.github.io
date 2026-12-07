@@ -14,7 +14,7 @@ Choose **Add block below** to insert one of these blocks. Each has fields or con
 | Heading | A Text block that starts as a Heading 2, ready to type. | Add a heading above another block, such as a Chip List. |
 | Highlight | A start bar and an end bar. Everything between them appears in a highlight box. | Feature the main story of a Program Update, or call out key content. |
 | Callout | A separate message box. Choose Note, Tip, Caution, or Danger, with an optional title. | Draw attention to a short note or instruction. |
-| Card | A box containing a title and a plain text message. | Separate a short piece of information from surrounding text. |
+| Card | A box containing a title and a short formatted message. | Separate a short piece of information from surrounding text. |
 | Card Grid | A group of cards, each with a title and editable content. Add, remove, or reorder cards. | Present several related items together. |
 | Link Card | A clickable box with a title, an optional description, and a destination address. | Highlight a related page or resource. |
 | Link Button | A link displayed as a button. Enter the button text and address, then choose Primary, Secondary, or Minimal appearance. | Highlight an action, such as opening a registration page. |
@@ -57,11 +57,13 @@ can hold any blocks: headings, text, images, lists, cards, and more.
 
 Use a Callout for a note, tip, caution, or danger message. A title is optional.
 
+The message has the same formatting toolbar as Card Grid cards: bold, italic, lists, a small heading, and links.
+
 [View this example in editor help](https://gin-editor.pages.dev/help/blocks/#callout)
 
 ## Card
 
-Use a Card for a title and a plain text message about one item.
+Use a Card for a title and a short message about one item. The message has the same formatting toolbar as a Callout.
 
 [View this example in editor help](https://gin-editor.pages.dev/help/blocks/#card)
 
@@ -133,7 +135,7 @@ Text blocks are the main writing tool. Use them for ordinary page content, inclu
 Click inside a Text block to write. Select text, then use the toolbar to format it. Hover over an icon to see its name.
 
 - **Paragraph and headings:** Use the text style menu. Normally, use **Heading 2** for main sections and **Heading 3** for sections within them. The Title field supplies the page's main heading.
-- **Text formatting:** Apply bold, italic, underline, or strikethrough to selected text.
+- **Text formatting:** Apply bold, italic, or strikethrough. (Underline isn't available: on the web it looks like a link, and pasted underlining is removed.) to selected text.
 - **Links:** Select the words to link, click **Link**, enter the address, and confirm. Use the full address for another website, such as `https://example.org/`. A link within this website can use a path such as `/projects/`.
 - **Lists:** Use **Bullets** for an unordered list or **Numbered** for steps.
 - **Images:** Click **Image** to select or upload an image. See [Images in the user guide](CMS_USER_GUIDE.md#images).

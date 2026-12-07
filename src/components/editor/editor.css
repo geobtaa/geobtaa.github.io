@@ -339,11 +339,13 @@ code { font-size: .9em; }
 .block-controls .block-inserter { padding: 0; border: 0; }
 .block-controls-sticky { position: sticky; top: 5.3rem; }
 .block-controls-sticky:has(details[open]) { z-index: 7; }
+/* A dialog opened from these controls must cover later blocks and the top bar. */
+.block-controls-sticky:has([role="dialog"]) { z-index: 11; }
 .block-move-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; margin-top: .5rem; }
 .block-move-buttons button { min-height: 2rem; padding: .2rem; font-size: 1rem; line-height: 1; border: 1px solid var(--editor-border); border-radius: .35rem; background: var(--editor-subtle); color: var(--editor-muted); }
 .block-move-buttons button:hover:not(:disabled) { background: var(--editor-accent-soft); color: var(--editor-accent-hover); border-color: var(--editor-accent-border); }
 .block-move-buttons button:disabled { cursor: not-allowed; }
-.block-move-note { margin: 0; padding: .75rem 1rem; border-left: 4px solid var(--editor-border-strong); background: var(--editor-subtle); color: var(--editor-muted); font-size: .85rem; line-height: 1.5; }
+.block-move-note, .image-picker-note { margin: 0; padding: .75rem 1rem; border-left: 4px solid var(--editor-border-strong); background: var(--editor-subtle); color: var(--editor-muted); font-size: .85rem; line-height: 1.5; }
 .block-move-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 640px) {
   .block-controls { padding: 0; border: 0; }

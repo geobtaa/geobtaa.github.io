@@ -301,7 +301,7 @@ test('StarterKit provides every configured node, mark, and behavior', () => {
   for (const name of [
     'blockquote', 'bulletList', 'codeBlock', 'doc', 'hardBreak', 'heading', 'horizontalRule',
     'listItem', 'orderedList', 'paragraph', 'text', 'bold', 'code', 'italic', 'link', 'strike',
-    'underline', 'dropCursor', 'gapCursor', 'undoRedo', 'listKeymap', 'trailingNode',
+    'dropCursor', 'gapCursor', 'undoRedo', 'listKeymap', 'trailingNode',
   ]) assert.ok(extensions.has(name), `${name} extension is enabled`);
   editor.destroy();
 });
@@ -319,9 +319,21 @@ test('undo and redo update the live Markdown without reinitializing the editor',
   editor.destroy();
 });
 
+test('underline and extra blank lines never reach saved Markdown', () => {
+  // Underline saved as ++text++, which the site shows literally.
+  // Without the mark, pasted underlining (common on links) is dropped.
+  const pasted = openEditor('');
+  assert.equal(pasted.editor.schema.marks.underline, undefined);
+  pasted.editor.destroy();
+  // Extra blank lines must not become empty paragraphs (gaps above headings).
+  const spaced = openEditor('Intro\n\n\n\n# Heading\n\nText');
+  assert.deepEqual(spaced.editor.getJSON().content.map(node => node.type), ['paragraph', 'heading', 'paragraph']);
+  assert.equal(spaced.editor.getMarkdown(), 'Intro\n\n# Heading\n\nText');
+  spaced.editor.destroy();
+});
+
 test('StarterKit formatting and block commands serialize to Markdown', () => {
   for (const { command, mark, pattern } of [
-    { command: 'toggleUnderline', mark: 'underline', pattern: /\+\+Formatted\+\+/ },
     { command: 'toggleStrike', mark: 'strike', pattern: /~~Formatted~~/ },
     { command: 'toggleCode', mark: 'code', pattern: /`Formatted`/ },
   ]) {
@@ -841,7 +853,7 @@ test('LinkButton examples in fenced Markdown stay code rather than editable comp
 
 for (const kind of SIMPLE_KINDS) {
   test(`new ${kind} inserts, edits and reopens using its narrow Starlight format`, () => {
-    const fields = { ...emptySimpleFields(), title: kind === 'badge' ? '' : 'Maps & <literal title>', text: kind === 'badge' ? 'New & useful' : 'Message with {expressions} and <components>.\n1. A literal line, not a list.\n::: not a callout', ...(kind === 'badge' ? { variant: 'success', size: 'medium' } : kind === 'callout' ? { type: 'tip' } : {}) };
+    const fields = { ...emptySimpleFields(), title: kind === 'badge' ? '' : 'Maps & <literal title>', text: kind === 'badge' ? 'New & useful' : 'A **bold** [link](/maps/) message.\n\n- First\n- Second', ...(kind === 'badge' ? { variant: 'success', size: 'medium' } : kind === 'callout' ? { type: 'tip' } : {}) };
     const raw = createSimpleComponentMdx(kind, fields);
     assert.deepEqual(parseSimpleComponentMdx(raw)?.fields, fields);
     const opened = openEditor('Before');
@@ -853,10 +865,11 @@ for (const kind of SIMPLE_KINDS) {
     reloaded.editor.state.doc.descendants((node, pos) => { if (node.type.name === SIMPLE_COMPONENTS[kind].node) position = pos; });
     assert.notEqual(position, undefined);
     reloaded.editor.commands.setNodeSelection(position);
-    reloaded.editor.commands.updateAttributes(SIMPLE_COMPONENTS[kind].node, { text: 'Revised & literal <text>' });
+    const revised = kind === 'badge' ? 'Revised & literal <text>' : 'Revised *text*.';
+    reloaded.editor.commands.updateAttributes(SIMPLE_COMPONENTS[kind].node, { text: revised });
     const changed = reloaded.editor.getMarkdown();
     const component = splitBody(changed).find(segment => segment.kind === 'structured');
-    assert.equal(parseSimpleComponentMdx(component.content)?.fields.text, 'Revised & literal <text>');
+    assert.equal(parseSimpleComponentMdx(component.content)?.fields.text, revised);
     const final = openEditor(changed);
     assert.equal(final.editor.getMarkdown(), changed);
     opened.editor.destroy(); reloaded.editor.destroy(); final.editor.destroy();
@@ -871,7 +884,8 @@ test('existing badges, callouts, cards, and unsupported new-format syntax remain
     '<Card title="Existing">Existing plain message</Card>\n',
     createSimpleComponentMdx('badge', fields).replace('size="small"', 'size="small" class="custom"') + '\n',
     createSimpleComponentMdx('callout', fields).replace('Message', '<Other dynamic={value} />') + '\n',
-    createSimpleComponentMdx('card', fields).replace('Message', '**Rich Markdown**') + '\n',
+    createSimpleComponentMdx('card', fields).replace('Message', 'A {dynamic} expression') + '\n',
+    createSimpleComponentMdx('card', fields).replace('Message', 'import x from "y";') + '\n',
     '<CardGrid>\n' + createSimpleComponentMdx('card', fields) + '\n</CardGrid>\n',
   ]) {
     assert.equal(parseSimpleComponentMdx(source), null);

@@ -1,5 +1,5 @@
 import { Extension } from '@tiptap/core';
-import { Markdown } from '@tiptap/markdown';
+import { Markdown, MarkdownManager } from '@tiptap/markdown';
 import CodeBlock from '@tiptap/extension-code-block';
 import Link from '@tiptap/extension-link';
 import { decodeNumericCharacterReference } from 'micromark-util-decode-numeric-character-reference';
@@ -71,6 +71,11 @@ function safeMdx(markdown: string): string {
   for (const edit of edits.sort((a, b) => b.start - a.start)) markdown = markdown.slice(0, edit.start) + edit.text + markdown.slice(edit.end);
   return markdown;
 }
+
+// Tiptap turns each extra blank line in the source into an empty paragraph,
+// which shows as gaps above headings that grow after saving. Blank lines never
+// change how a page renders, so treat them as ordinary block separators.
+(MarkdownManager.prototype as unknown as { createImplicitEmptyParagraphsFromSpace: () => [] }).createImplicitEmptyParagraphsFromSpace = () => [];
 
 // Keep Tiptap's parser, commands and history. Only adapt the public serialization
 // boundary; never run replacements over protected repository source.

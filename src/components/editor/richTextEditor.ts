@@ -215,7 +215,7 @@ export type ChooseImage =(current: string, select: (source: string) => void) => 
 export function richTextEditorOptions(initialContent: string, onChange: (markdown: string) => void, previewBase = '', onEditImage?: EditImage, readOnlyPreview = false, articlePreview = true, onChooseImage?: ChooseImage): Partial<EditorOptions> {
   return {
     extensions: [
-      StarterKit.configure({ codeBlock: false, link: false, undoRedo: readOnlyPreview ? false : {}, trailingNode: { notAfter: ['linkCardBlock', 'linkButtonBlock', ...SimpleComponentBlocks.map((block) => block.name), ...CollectionBlocks.map(block => block.name), HighlightMarkerBlock.name] } }),
+      StarterKit.configure({ codeBlock: false, link: false, underline: false, undoRedo: readOnlyPreview ? false : {}, trailingNode: { notAfter: ['linkCardBlock', 'linkButtonBlock', ...SimpleComponentBlocks.map((block) => block.name), ...CollectionBlocks.map(block => block.name), HighlightMarkerBlock.name] } }),
       SafeCodeBlock,
       (readOnlyPreview ? PreviewLink : SafeLink).configure({ openOnClick: false }),
       TableKit,
