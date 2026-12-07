@@ -15,6 +15,7 @@ tags:
 import CmsCardGrid from 'src/components/editor-blocks/CardGrid.astro';
 import CmsChipList from 'src/components/editor-blocks/ChipList.astro';
 import CmsMetrics from 'src/components/editor-blocks/Metrics.astro';
+import { LinkCard } from '@astrojs/starlight/components';
 
 ## Monthly Highlight
 
@@ -68,6 +69,12 @@ Together, these accomplishments demonstrate the value of sustained collaboration
 ## Collections
 
 <CmsMetrics items="[{&quot;label&quot;:&quot;Total Records as of 12/2026&quot;,&quot;value&quot;:&quot;148,694&quot;}]" />
+
+<LinkCard
+  title="Harvesting activities"
+  href="https://gin.btaa.org/harvest-operations/latest/retrospective/"
+  description="View current harvest operations dashboard"
+/>
 
 ## Web Development
 
