@@ -301,7 +301,7 @@ test('StarterKit provides every configured node, mark, and behavior', () => {
   for (const name of [
     'blockquote', 'bulletList', 'codeBlock', 'doc', 'hardBreak', 'heading', 'horizontalRule',
     'listItem', 'orderedList', 'paragraph', 'text', 'bold', 'code', 'italic', 'link', 'strike',
-    'underline', 'dropCursor', 'gapCursor', 'undoRedo', 'listKeymap', 'trailingNode',
+    'dropCursor', 'gapCursor', 'undoRedo', 'listKeymap', 'trailingNode',
   ]) assert.ok(extensions.has(name), `${name} extension is enabled`);
   editor.destroy();
 });
@@ -319,9 +319,21 @@ test('undo and redo update the live Markdown without reinitializing the editor',
   editor.destroy();
 });
 
+test('underline and extra blank lines never reach saved Markdown', () => {
+  // Underline saved as ++text++, which the site shows literally.
+  // Without the mark, pasted underlining (common on links) is dropped.
+  const pasted = openEditor('');
+  assert.equal(pasted.editor.schema.marks.underline, undefined);
+  pasted.editor.destroy();
+  // Extra blank lines must not become empty paragraphs (gaps above headings).
+  const spaced = openEditor('Intro\n\n\n\n# Heading\n\nText');
+  assert.deepEqual(spaced.editor.getJSON().content.map(node => node.type), ['paragraph', 'heading', 'paragraph']);
+  assert.equal(spaced.editor.getMarkdown(), 'Intro\n\n# Heading\n\nText');
+  spaced.editor.destroy();
+});
+
 test('StarterKit formatting and block commands serialize to Markdown', () => {
   for (const { command, mark, pattern } of [
-    { command: 'toggleUnderline', mark: 'underline', pattern: /\+\+Formatted\+\+/ },
     { command: 'toggleStrike', mark: 'strike', pattern: /~~Formatted~~/ },
     { command: 'toggleCode', mark: 'code', pattern: /`Formatted`/ },
   ]) {

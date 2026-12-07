@@ -210,6 +210,7 @@ function RepositoryImagePicker({ initialImage, showCaption = true, onSelect, onC
           </section>
           <section className="image-picker-library" aria-label="Choose image">
             <label>Upload a new image <span>PNG, JPEG, GIF, or WebP; maximum 5 MB</span><input type="file" accept="image/png,image/jpeg,image/gif,image/webp" disabled={imageBusy} onChange={(event) => void uploadImage(event.target.files?.[0])} /></label>
+            <p className="image-picker-note">Only images can be uploaded here. For a PDF, HTML slides or another document, send the file to a site maintainer. They'll add it to the website and send you a link to use. See "PDFs and other documents" in the user guide.</p>
             <label>Find an existing image<input type="search" value={imageQuery} onChange={(event) => setImageQuery(event.target.value)} placeholder="Filter by filename" /></label>
             {imageBusy && <p>Loading images…</p>}
             {!imageBusy && <div className="image-grid">{pageImages.map((image) => <button type="button" className={imageSource === `@images/${image.name}` ? 'selected' : ''} key={image.path} onClick={() => setImageSource(`@images/${image.name}`)}><img loading="lazy" src={imageUrl(image.name)} alt="" /><span>{image.name}</span></button>)}</div>}
@@ -384,7 +385,6 @@ function RichTextEditor({ initialValue, onChange, structured = false, onRemove, 
         textStyle: headingLevel ? `heading-${headingLevel}` : 'paragraph',
         bold: editor?.isActive('bold') ?? false,
         italic: editor?.isActive('italic') ?? false,
-        underline: editor?.isActive('underline') ?? false,
         strike: editor?.isActive('strike') ?? false,
         code: editor?.isActive('code') ?? false,
         link: editor?.isActive('link') ?? false,
@@ -432,7 +432,6 @@ function RichTextEditor({ initialValue, onChange, structured = false, onRemove, 
         </select>
         <ToolbarButton action="Bold" aria-pressed={active?.bold} onClick={() => editor.chain().focus().toggleBold().run()} />
         <ToolbarButton action="Italic" aria-pressed={active?.italic} onClick={() => editor.chain().focus().toggleItalic().run()} />
-        <ToolbarButton action="Underline" aria-pressed={active?.underline} onClick={() => editor.chain().focus().toggleUnderline().run()} />
         <ToolbarButton action="Strike" aria-pressed={active?.strike} onClick={() => editor.chain().focus().toggleStrike().run()} />
         <ToolbarButton action="Code" aria-pressed={active?.code} onClick={() => editor.chain().focus().toggleCode().run()} />
         <ToolbarButton action="Link" aria-pressed={active?.link} onClick={link} />

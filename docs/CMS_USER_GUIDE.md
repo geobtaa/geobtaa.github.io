@@ -114,6 +114,18 @@ Uploading alone does not save the image to GitHub. Until you save the draft, new
 Select an image in the editor to access its controls. Use **Edit image** to change its source, alt text, or caption, then click **Apply changes**. You can also choose **Left**, **Center**, or **Right**, and choose **Small**, **Medium**, or **Large**. **Reset formatting** returns it to the normal image format. Save the draft afterward.
 
 
+### PDFs and other documents
+
+The editor uploads images only. PDFs, HTML slides, spreadsheets, and other files are added by a site maintainer.
+
+1. Send the file to a maintainer. Use a short filename without spaces, such as `impact-report-2026.pdf`.
+2. The maintainer adds it to the website's `public/documents/` folder and sends you its web address, such as `/documents/impact-report-2026.pdf`.
+3. In the editor, select some text, click **Link**, and paste that address. In a Callout or Card message, type `[Download the report](/documents/impact-report-2026.pdf)`.
+
+The link works after the maintainer's change is live, usually a few minutes after they add the file.
+
+**For maintainers:** add the file to `public/documents/` in GitHub (see [When you need to edit in GitHub](#when-you-need-to-edit-in-github)). Anything in `public/` is served at the same path without `public`. HTML slides with several files go in their own folder, such as `public/documents/my-slides/`. Don't put documents in `src/assets/`: the website doesn't serve files from there.
+
 ## Preview your work
 
 Preview does not save, submit, or publish anything. It is a check of the content and an approximation of the page's appearance. Protected blocks appear as placeholders.

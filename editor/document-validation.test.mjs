@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { newBlog } from './blog.mjs';
 import { validateDocument } from './validateDocument.mjs';
-import { createSimpleComponentMdx, emptySimpleFields, ensureSimpleComponentImport } from '../src/components/editor/simpleComponents.ts';
+import { createSimpleComponentMdx, emptySimpleFields, ensureSimpleComponentImport, parseSimpleComponentMdx } from '../src/components/editor/simpleComponents.ts';
 import { createCollectionMdx, ensureCollectionImport } from '../src/components/editor/collectionMdx.ts';
 
 test('Markdown files reject MDX-only component insertion while retaining existing source', async () => {
@@ -42,6 +42,19 @@ test('validation allows the supported component imports and messages resembling 
   }
   const body = ensureCollectionImport(createCollectionMdx('cardGrid', [{ title: 'Card', body: 'Literal {braces} in a Markdown-only card.' }]), 'cardGrid').content;
   await validateDocument(newBlog({ title: 'Test', body }));
+});
+
+test('callout messages keep Markdown links and leave other syntax literal', async () => {
+  const fields = { ...emptySimpleFields(), type: 'tip', title: 'Printer-friendly version', text: '[Download the PDF](/documents/report.pdf), or see [the {guide}](https://example.org/a_b?x=1#top).\n[Unsafe](javascript:alert(1)) and *stars*.' };
+  const source = createSimpleComponentMdx('callout', fields);
+  assert.match(source, /\[Download the PDF\]\(\/documents\/report\.pdf\)/);
+  assert.match(source, /\(https:\/\/example\.org\/a_b\?x=1#top\)/);
+  assert.doesNotMatch(source, /javascript:|\{|\*stars/);
+  assert.deepEqual(parseSimpleComponentMdx(source).fields, fields);
+  await validateDocument(newBlog({ title: 'Test', body: ensureSimpleComponentImport(source, 'callout').content }));
+  // Callouts saved before links were allowed stay editable and unchanged.
+  const legacy = '<CmsCallout type="note" title="Old">\n\n&#91;Download&#93;&#40;/a&#46;pdf&#41;\n\n</CmsCallout>';
+  assert.equal(parseSimpleComponentMdx(legacy).fields.text, '[Download](/a.pdf)');
 });
 
 test('validation compiles existing JavaScript without executing it and rejects newly introduced expressions', async () => {

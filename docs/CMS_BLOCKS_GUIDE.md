@@ -57,11 +57,13 @@ can hold any blocks: headings, text, images, lists, cards, and more.
 
 Use a Callout for a note, tip, caution, or danger message. A title is optional.
 
+The message is plain text, except for links: type `[link text](https://example.org)` or `[link text](/guides/page/)`.
+
 [View this example in editor help](https://gin-editor.pages.dev/help/blocks/#callout)
 
 ## Card
 
-Use a Card for a title and a plain text message about one item.
+Use a Card for a title and a plain text message about one item. Links in the message work the same way as in a Callout.
 
 [View this example in editor help](https://gin-editor.pages.dev/help/blocks/#card)
 
@@ -133,7 +135,7 @@ Text blocks are the main writing tool. Use them for ordinary page content, inclu
 Click inside a Text block to write. Select text, then use the toolbar to format it. Hover over an icon to see its name.
 
 - **Paragraph and headings:** Use the text style menu. Normally, use **Heading 2** for main sections and **Heading 3** for sections within them. The Title field supplies the page's main heading.
-- **Text formatting:** Apply bold, italic, underline, or strikethrough to selected text.
+- **Text formatting:** Apply bold, italic, or strikethrough. (Underline isn't available: on the web it looks like a link, and pasted underlining is removed.) to selected text.
 - **Links:** Select the words to link, click **Link**, enter the address, and confirm. Use the full address for another website, such as `https://example.org/`. A link within this website can use a path such as `/projects/`.
 - **Lists:** Use **Bullets** for an unordered list or **Numbered** for steps.
 - **Images:** Click **Image** to select or upload an image. See [Images in the user guide](CMS_USER_GUIDE.md#images).

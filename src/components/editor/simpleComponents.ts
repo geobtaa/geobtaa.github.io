@@ -18,16 +18,30 @@ export function emptySimpleFields(): SimpleFields {
 }
 // These fields are literal text. Escape Markdown/MDX punctuation rather than
 // interpreting it as formatting, expressions, components or directives.
-function encodeMessage(value: string) {
+function encodeText(value: string) {
   return value.replace(/[&<>"'`*_{}\[\]()+\-.!#:|~\\]/g, (character) => `&#${character.charCodeAt(0)};`).replace(/^( {0,3})(import|export)(?=\s)/gm, (_, indent, word) => `${indent}&#${word.charCodeAt(0)};${word.slice(1)}`).replace(/\r?\n/g, '  \n');
 }
-export function createSimpleComponentMdx(kind: SimpleKind, fields: SimpleFields): string {
+// The one exception: Markdown links, [text](address), stay links. The address
+// may only be a web, mailto, site-relative or #anchor address without characters
+// that MDX could read as code; anything else stays literal text.
+const MESSAGE_LINK = /\[([^\[\]\r\n]+)\]\(((?:https?:\/\/|mailto:|\/|#)[^\s()<>{}`\\]*)\)/g;
+function encodeMessage(value: string, links = true) {
+  if (!links) return encodeText(value);
+  let encoded = '', last = 0;
+  for (const match of value.matchAll(MESSAGE_LINK)) {
+    encoded += `${encodeText(value.slice(last, match.index))}[${encodeText(match[1])}](${match[2]})`;
+    last = match.index + match[0].length;
+  }
+  return encoded + encodeText(value.slice(last));
+}
+// `links: false` reproduces messages saved before links were allowed.
+export function createSimpleComponentMdx(kind: SimpleKind, fields: SimpleFields, links = true): string {
   if (kind === 'badge') return `<CmsBadge text="${encodeAttribute(fields.text)}" variant="${fields.variant}" size="${fields.size}" />`;
   const config = SIMPLE_COMPONENTS[kind];
   // Starlight Card deliberately renders its title as HTML; escape that title
   // twice so a CMS plain-text title stays literal after MDX attribute decoding.
   const attributes = kind === 'card' ? `title="${encodeAttribute(encodeAttribute(fields.title))}"` : `type="${fields.type}" title="${encodeAttribute(fields.title)}"`;
-  return `<${config.binding} ${attributes}>\n\n${encodeMessage(fields.text)}\n\n</${config.binding}>`;
+  return `<${config.binding} ${attributes}>\n\n${encodeMessage(fields.text, links)}\n\n</${config.binding}>`;
 }
 export function parseSimpleComponentMdx(source: string): { kind: SimpleKind; fields: SimpleFields; raw: string } | null {
   const directive = parseDirectiveCallout(source);
@@ -49,7 +63,7 @@ export function parseSimpleComponentMdx(source: string): { kind: SimpleKind; fie
   } else return null;
   // Accept only the CMS's own simple format. Extra attributes, child components,
   // Markdown formatting, or other unrecognized syntax remain protected.
-  if (createSimpleComponentMdx(kind, fields) !== candidate) return null;
+  if (createSimpleComponentMdx(kind, fields) !== candidate && createSimpleComponentMdx(kind, fields, false) !== candidate) return null;
   return { kind, fields, raw: source };
 }
 export function updateSimpleComponentMdx(source: string, fields: SimpleFields) {

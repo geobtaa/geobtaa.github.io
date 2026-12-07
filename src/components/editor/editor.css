@@ -343,7 +343,7 @@ code { font-size: .9em; }
 .block-move-buttons button { min-height: 2rem; padding: .2rem; font-size: 1rem; line-height: 1; border: 1px solid var(--editor-border); border-radius: .35rem; background: var(--editor-subtle); color: var(--editor-muted); }
 .block-move-buttons button:hover:not(:disabled) { background: var(--editor-accent-soft); color: var(--editor-accent-hover); border-color: var(--editor-accent-border); }
 .block-move-buttons button:disabled { cursor: not-allowed; }
-.block-move-note { margin: 0; padding: .75rem 1rem; border-left: 4px solid var(--editor-border-strong); background: var(--editor-subtle); color: var(--editor-muted); font-size: .85rem; line-height: 1.5; }
+.block-move-note, .image-picker-note { margin: 0; padding: .75rem 1rem; border-left: 4px solid var(--editor-border-strong); background: var(--editor-subtle); color: var(--editor-muted); font-size: .85rem; line-height: 1.5; }
 .block-move-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 640px) {
   .block-controls { padding: 0; border: 0; }
