@@ -115,15 +115,17 @@ test('side menus add blocks after their owner, keep text intact, and fit desktop
     const cardRow = 'document.querySelector(".component-editor").closest(".block-row")';
     let menu = await openNewBlockMenu({ evaluate, waitFor }, 'Callout', cardRow);
     await evaluate(`[...${menu}.querySelectorAll('button')].find(button => button.textContent === 'Callout').click()`);
-    await waitFor('!!document.querySelector(".simple-component-dialog textarea")');
-    await fill('document.querySelector(".simple-component-dialog textarea")', 'A new callout.');
+    await waitFor('!!document.querySelector(".simple-component-dialog .tiptap")');
+    await evaluate('document.querySelector(".simple-component-dialog .tiptap").focus()');
+    await send('Input.insertText', { text: 'A new callout.' });
     await evaluate('[...document.querySelectorAll(".simple-component-dialog button")].find(button => button.textContent === "Insert Callout").click()');
     await waitFor('document.querySelectorAll(".component-editor").length === 2');
-    assert.equal(await evaluate('document.querySelectorAll(".rich-editor").length'), 1, 'components can follow components without a temporary text editor');
+    assert.equal(await evaluate('document.querySelectorAll(".rich-editor:not(.card-body)").length'), 1, 'components can follow components without a temporary text editor');
     menu = await openNewBlockMenu({ evaluate, waitFor }, 'Text', 'document.querySelector(".structured-link-card").closest(".block-row")');
     await evaluate(`[...${menu}.querySelectorAll('button')].find(button => button.textContent === 'Text').click()`);
-    await waitFor('document.querySelectorAll(".rich-editor").length === 2');
-    await evaluate('document.querySelectorAll(".rich-editor .tiptap")[1].focus()');
+    // Callout messages have their own small editor (.card-body); count only Text blocks.
+    await waitFor('document.querySelectorAll(".rich-editor:not(.card-body)").length === 2');
+    await evaluate('document.querySelectorAll(".rich-editor:not(.card-body) .tiptap")[1].focus()');
     await send('Input.insertText', { text: 'Between blocks.' });
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     const mobile = await evaluate(`(() => { const row = document.querySelector('.rich-editor').closest('.block-row'); const editor = row.querySelector('.rich-editor').getBoundingClientRect(); const aside = row.querySelector('.block-inserter').getBoundingClientRect(); return { bottom: editor.bottom, top: aside.top, overflow: document.documentElement.scrollWidth > innerWidth }; })()`);

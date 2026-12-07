@@ -320,7 +320,7 @@ function BlockInserter({ onInsert, onAddText, mdx }: { onInsert: (component: Ins
       {simpleDialog && <div className="link-card-dialog simple-component-dialog" role="dialog" aria-modal="true" aria-labelledby="simple-component-dialog-title" onKeyDown={(event) => {
         if (event.key === 'Escape') { event.preventDefault(); closeSimple(); }
         if (event.key === 'Tab') {
-          const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button, input, select, textarea'));
+          const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button, input, select, textarea, [contenteditable="true"]'));
           if (event.shiftKey && document.activeElement === items[0]) { event.preventDefault(); items.at(-1)?.focus(); }
           else if (!event.shiftKey && document.activeElement === items.at(-1)) { event.preventDefault(); items[0]?.focus(); }
         }

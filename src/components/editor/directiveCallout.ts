@@ -7,6 +7,10 @@ function supportedBody(node: SyntaxNode): boolean {
   if (node.type === 'code' && 'meta' in node && node.meta) return false;
   return !node.children || node.children.every(supportedBody);
 }
+/** True when a message contains only syntax the rich message editor represents. */
+export function isSupportedMessage(text: string) {
+  try { return parseBodySyntax(text).children.every(supportedBody); } catch { return false; }
+}
 export type DirectiveCalloutFields = { type: string; title: string; text: string };
 
 /** Only expose syntax represented by the nested rich-text editor, never JSX or expressions. */
@@ -30,7 +34,7 @@ export function parseDirectiveCallout(source: string) {
   if (label?.children?.some(child => child.type !== 'text') || !children.every(supportedBody)) return null;
   const text = candidate.slice(opening[0].length, closeStart).replace(/^(?:[ \t]*\r?\n)+|(?:\r?\n[ \t]*)+$/g, '');
   // The extracted body must also be safe on its own in the nested editor.
-  try { if (!parseBodySyntax(text).children.every(supportedBody)) return null; } catch { return null; }
+  if (!isSupportedMessage(text)) return null;
   return {
     fields: { type: aliases[opening[2]], title: label?.children?.map(child => child.value || '').join('') || '', text },
     raw: source, candidate, offset: source.indexOf(candidate), opening, closeStart,

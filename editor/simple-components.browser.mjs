@@ -25,7 +25,7 @@ createRoot(document.getElementById('root')).render(React.createElement(ProjectEd
 test('new badges, callouts, and cards insert, edit, save/reopen and remove without touching legacy MDX', {
   skip: chrome ? false : 'Set CHROME_BIN to an installed Chrome/Chromium executable.', timeout: 45_000,
 }, async () => {
-  await withEditorBrowser(fixture, async ({ evaluate, waitFor, send, arrow }) => {
+  await withEditorBrowser(fixture, async ({ evaluate, waitFor, send }) => {
     const click = async (text, scope = 'document') => {
       if (scope === 'document') scope = await openNewBlockMenu({ evaluate, waitFor }, text) || scope;
       await waitFor(`!!${scope} && [...${scope}.querySelectorAll('button')].some(button => button.textContent.trim() === ${JSON.stringify(text)} && !button.disabled)`);
@@ -63,34 +63,34 @@ test('new badges, callouts, and cards insert, edit, save/reopen and remove witho
         await select(dialog, 'Style', 'success'); await select(dialog, 'Size', 'medium');
       } else {
         await fill(dialog, 'Title', label === 'Card' ? 'Maps & <b>literal</b>' : 'Remember');
-        await fill(dialog, 'Message', 'First line\nSecond {line} with **literal text**.');
+        await evaluate(`${dialog}.querySelector('.tiptap').focus()`);
+        await send('Input.insertText', { text: 'First line with {braces} and <b>tags</b>.' });
         if (label === 'Callout') await select(dialog, 'Type', 'tip');
       }
       await click(`Insert ${label}`, dialog);
       await waitFor(`document.querySelectorAll('.structured-simple-component').length === ${index + 1} && !document.querySelector('.simple-component-dialog')`);
-      assert.equal(await evaluate('document.querySelectorAll(".body-editor .toolbar").length'), 0, 'no formatting palette on component forms');
-      assert.equal(await evaluate('document.querySelectorAll(".rich-editor").length'), 0, 'no blank text editor after insertion');
+      // Callout and Card messages have their own small editor (.card-body); there is no Text block yet.
+      assert.equal(await evaluate('document.querySelectorAll(".rich-editor:not(.card-body)").length'), 0, 'no blank text editor after insertion');
     }
     const callout = 'document.querySelector(".simple-callout")';
-    const message = field(callout, 'Message');
-    await evaluate(`${message}.focus(); ${message}.select()`);
-    await arrow('ArrowLeft', 37); await arrow('ArrowRight', 39); await arrow('ArrowRight', 39);
-    for (const text of 'xyz') await send('Input.insertText', { text });
-    assert.equal(await evaluate(`${message}.value`), 'Fixyzrst line\nSecond {line} with **literal text**.');
-    assert.equal(await evaluate(`${message}.selectionStart`), 5);
+    const message = `${callout}.querySelector('.tiptap')`;
+    await evaluate(`${message}.editor.commands.focus('end')`);
+    await waitFor(`document.activeElement === ${message}`);
+    await send('Input.insertText', { text: ' Added.' });
+    assert.equal(await evaluate(`${message}.textContent`), 'First line with {braces} and <b>tags</b>. Added.');
     await select('document.querySelector(".simple-badge")', 'Style', 'caution');
     await select('document.querySelector(".simple-badge")', 'Size', 'large');
     await waitFor('!!document.querySelector(".badge-preview.badge-caution.badge-size-large")');
     await click('Text');
-    await waitFor('!!document.querySelector(".rich-editor .tiptap")');
-    await evaluate('document.querySelector(".rich-editor .tiptap").focus()');
+    await waitFor('!!document.querySelector(".rich-editor:not(.card-body) .tiptap")');
+    await evaluate('document.querySelector(".rich-editor:not(.card-body) .tiptap").focus()');
     await send('Input.insertText', { text: 'A normal paragraph.' });
     await waitFor('!document.querySelector(".top-save").disabled'); await evaluate('document.querySelector(".top-save").click()');
     await waitFor('window.writes.length === 1 && document.querySelector(".top-save").disabled && !document.querySelector(".top-save").hasAttribute("aria-busy")');
     const saved = await evaluate('window.record.body');
     assert.ok(saved.includes(legacy));
     assert.match(saved, /<CmsBadge text="New &amp; useful" variant="caution" size="large" \/>/);
-    assert.match(saved, /<CmsCallout type="tip" title="Remember">/);
+    assert.match(saved, /<CmsCallout type="tip" title="Remember">\n\nFirst line with \\\{braces\\\} and &lt;b&gt;tags&lt;\/b&gt;\. Added\.\n\n<\/CmsCallout>/);
     assert.match(saved, /<CmsCard title="Maps &amp;amp; &amp;lt;b&amp;gt;literal&amp;lt;\/b&amp;gt;">/);
     assert.match(saved, /A normal paragraph\./);
     for (const binding of ['CmsBadge', 'CmsCallout', 'CmsCard']) assert.equal([...saved.matchAll(new RegExp(`as ${binding} \\}`, 'g'))].length, 1);
@@ -100,8 +100,8 @@ test('new badges, callouts, and cards insert, edit, save/reopen and remove witho
     await evaluate('document.querySelector(".project-list button").click()');
     await waitFor('document.querySelectorAll(".structured-simple-component").length === 3');
     assert.equal(await evaluate(`${field('document.querySelector(".simple-card")', 'Title')}.value`), 'Maps & <b>literal</b>');
-    assert.equal(await evaluate(`${field(callout, 'Message')}.value`), 'Fixyzrst line\nSecond {line} with **literal text**.');
-    assert.equal(await evaluate('document.querySelectorAll(".body-editor .toolbar").length'), 1, 'only ordinary Markdown has a toolbar');
+    assert.equal(await evaluate(`${message}.textContent`), 'First line with {braces} and <b>tags</b>. Added.');
+    assert.equal(await evaluate('document.querySelectorAll(".rich-editor:not(.card-body) .toolbar").length'), 1, 'one Text block toolbar');
     await evaluate('document.querySelector(".editor-fields input[required]").focus()');
     await send('Input.insertText', {text: 'Updated '});
     await waitFor('!document.querySelector(".top-save").disabled'); await evaluate('document.querySelector(".top-save").click()');

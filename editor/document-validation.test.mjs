@@ -36,7 +36,7 @@ test('validation preserves exact protected source, its indentation and order whi
 
 test('validation allows the supported component imports and messages resembling JavaScript', async () => {
   for (const kind of ['callout', 'card']) {
-    const source = createSimpleComponentMdx(kind, { ...emptySimpleFields(), title: 'A literal title', text: 'import { value } from "example";\nexport const answer = { value: 42 };' });
+    const source = createSimpleComponentMdx(kind, { ...emptySimpleFields(), title: 'A literal title', text: '&#105;mport \\{ value \\} from "example";\n&#101;xport const answer = \\{ value: 42 \\};' });
     const body = ensureSimpleComponentImport(source, kind).content;
     await validateDocument(newBlog({ title: 'Test', body }));
   }
@@ -44,17 +44,15 @@ test('validation allows the supported component imports and messages resembling 
   await validateDocument(newBlog({ title: 'Test', body }));
 });
 
-test('callout messages keep Markdown links and leave other syntax literal', async () => {
-  const fields = { ...emptySimpleFields(), type: 'tip', title: 'Printer-friendly version', text: '[Download the PDF](/documents/report.pdf), or see [the {guide}](https://example.org/a_b?x=1#top).\n[Unsafe](javascript:alert(1)) and *stars*.' };
-  const source = createSimpleComponentMdx('callout', fields);
-  assert.match(source, /\[Download the PDF\]\(\/documents\/report\.pdf\)/);
-  assert.match(source, /\(https:\/\/example\.org\/a_b\?x=1#top\)/);
-  assert.doesNotMatch(source, /javascript:|\{|\*stars/);
-  assert.deepEqual(parseSimpleComponentMdx(source).fields, fields);
-  await validateDocument(newBlog({ title: 'Test', body: ensureSimpleComponentImport(source, 'callout').content }));
-  // Callouts saved before links were allowed stay editable and unchanged.
-  const legacy = '<CmsCallout type="note" title="Old">\n\n&#91;Download&#93;&#40;/a&#46;pdf&#41;\n\n</CmsCallout>';
-  assert.equal(parseSimpleComponentMdx(legacy).fields.text, '[Download](/a.pdf)');
+test('callout and card messages keep Markdown formatting, and older plain-text messages reopen unchanged', async () => {
+  for (const kind of ['callout', 'card']) {
+    const fields = { ...emptySimpleFields(), title: 'Printer-friendly version', text: 'A **bold** [link](/documents/report.pdf).\n\n- First\n- Second' };
+    const source = createSimpleComponentMdx(kind, fields);
+    assert.deepEqual(parseSimpleComponentMdx(source).fields, fields);
+    await validateDocument(newBlog({ title: 'Test', body: ensureSimpleComponentImport(source, kind).content }));
+  }
+  const legacy = '<CmsCallout type="note" title="Old">\n\n&#91;Download&#93;&#40;/a&#46;pdf&#41;  \nSecond line\n\n</CmsCallout>';
+  assert.equal(createSimpleComponentMdx('callout', parseSimpleComponentMdx(legacy).fields), legacy);
 });
 
 test('validation compiles existing JavaScript without executing it and rejects newly introduced expressions', async () => {

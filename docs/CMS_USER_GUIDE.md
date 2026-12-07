@@ -120,7 +120,7 @@ The editor uploads images only. PDFs, HTML slides, spreadsheets, and other files
 
 1. Send the file to a maintainer. Use a short filename without spaces, such as `impact-report-2026.pdf`.
 2. The maintainer adds it to the website's `public/documents/` folder and sends you its web address, such as `/documents/impact-report-2026.pdf`.
-3. In the editor, select some text, click **Link**, and paste that address. In a Callout or Card message, type `[Download the report](/documents/impact-report-2026.pdf)`.
+3. In the editor, select some text, click **Link**, and paste that address. This works the same way in Text blocks, Callouts, and Cards.
 
 The link works after the maintainer's change is live, usually a few minutes after they add the file.
 

@@ -5,7 +5,8 @@ import { createCollectionMdx } from '../src/components/editor/collectionMdx.ts';
 import { createSimpleComponentMdx, emptySimpleFields } from '../src/components/editor/simpleComponents.ts';
 
 const image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aIo0AAAAASUVORK5CYII=';
-const simple = kind => createSimpleComponentMdx(kind, { ...emptySimpleFields(), title: 'A literal <title>', text: 'A literal <message> & {value}.\nSecond line.' });
+// Badge text is literal; Callout and Card messages are Markdown as the rich message editor saves it.
+const simple = kind => createSimpleComponentMdx(kind, { ...emptySimpleFields(), title: 'A literal <title>', text: kind === 'badge' ? 'A literal <message> & {value}.\nSecond line.' : 'A **bold** message &amp; \\{value\\}.\n\nSecond line.' });
 const body = [
   "import { LinkCard } from '@astrojs/starlight/components';",
   '## Review heading\n\nOriginal text with a [link](/must-not-navigate/), [external](https://example.com/text), [relative](../help/), [fragment](#details), and [query](?preview-link=1).',
@@ -130,7 +131,7 @@ test('preview renders unsaved content and supported blocks without writes, and p
     const { evaluate, waitFor, send } = browser;
     await waitFor('!!document.querySelector(".body-editor .tiptap")');
     await evaluate(`window.originalEditor = document.querySelector('.body-editor .tiptap');
-      window.originalCardEditor = document.querySelector('.body-editor .card-body .tiptap');
+      window.originalCardEditor = document.querySelector('.body-editor .collection-cardGrid .card-body .tiptap');
       window.originalView = window.originalEditor.editor.view;
       const paragraph = window.originalEditor.querySelector('p');
       const range = document.createRange(); range.selectNodeContents(paragraph); range.collapse(false);
@@ -152,12 +153,13 @@ test('preview renders unsaved content and supported blocks without writes, and p
     assert.match(await evaluate('document.querySelector(".preview-meta").textContent'), /Editor One, Editor Two.*November 13, 2026.*Maps/s);
     assert.equal(await evaluate('document.querySelector("#document-edit").hidden && document.querySelector("#document-edit").inert'), true);
     assert.equal(await evaluate('document.querySelector(".body-editor .tiptap") === window.originalEditor'), true);
-    assert.equal(await evaluate('document.querySelector(".body-editor .card-body .tiptap") === window.originalCardEditor'), true);
+    assert.equal(await evaluate('document.querySelector(".body-editor .collection-cardGrid .card-body .tiptap") === window.originalCardEditor'), true);
     assert.equal(await evaluate('document.querySelectorAll(".cms-preview input, .cms-preview textarea, .cms-preview select, .cms-preview button, .cms-preview [contenteditable=true], .cms-preview .image-resize-handle").length'), 0);
     assert.equal(await evaluate('document.querySelector(".preview-link-card strong").textContent'), 'Unsaved card title');
     assert.equal(await evaluate('document.querySelector(".preview-link-button.preview-button-secondary").textContent'), 'Read more');
     assert.equal(await evaluate('document.querySelector(".cms-preview .badge-preview").textContent'), 'A literal <message> & {value}.\nSecond line.');
-    assert.match(await evaluate('document.querySelector(".preview-callout").textContent'), /A literal <message>/);
+    assert.match(await evaluate('document.querySelector(".preview-callout").textContent'), /A bold message & \{value\}\./);
+    assert.equal(await evaluate('document.querySelector(".preview-callout strong:not(:first-child), .preview-callout .tiptap strong")?.textContent'), 'bold');
     assert.match(await evaluate('document.querySelector(".preview-card").textContent'), /A literal <title>/);
     assert.equal(await evaluate('document.querySelector(".cms-preview .collection-cardGrid .card-body strong").textContent'), 'Bold body');
     assert.match(await evaluate('document.querySelector(".cms-preview .collection-cardGrid .card-body").textContent'), /Unsaved card body/);
