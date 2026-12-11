@@ -1,0 +1,141 @@
+---
+title: "Technology Development Plan, 2026-2027"
+description: "Development priorities and deliverables for the 2026-27 fiscal year."
+draft: false
+year: 2026
+---
+
+## Overview
+
+Following the completion of the 2025–2026 Strategic Technology Plan, BTAA-GIN is shifting its focus from major infrastructure redevelopment to maintaining and building upon its existing technology.
+
+Priorities for this development cycle include completing the transition to a new metadata management application, stabilizing the redesigned Geoportal, supporting new applications through the Geospatial API, and improving tools for data curation and collection assessment. Development will emphasize reliability, accessibility, usability, and reuse of existing infrastructure.
+
+Development priorities will be reviewed in Q2 2027 in preparation for the next annual software development contract.
+
+
+
+## 1. GEOMG: Metadata and Digital Asset Management
+
+The development of GEOMG represents the final major component of BTAA-GIN's transition from its previous technology stack. This Python-based administrative application will replace the Ruby on Rails GBL Admin application currently hosted on Amazon Web Services (AWS).
+
+Development priorities include:
+
+- Achieve feature parity with the existing administrative application, including structured metadata editing and CSV imports and exports.
+- Support digital asset management through integration with S3 storage for datasets, images, and supplemental metadata files.
+- Introduce source records and lightweight activity tracking to support recurring metadata harvesting and collection curation cycles.
+
+**Target delivery:** January 2027
+
+
+
+## 2. BTAA Geoportal
+
+With the integration of the OGM Viewer in November 2026, the major components of the redesigned BTAA Geoportal are in place. During this development cycle, the application will enter a period of stabilization, with an emphasis on reliability, accessibility, performance, and maintenance.
+
+Planned activities include:
+
+- Address bugs and performance issues identified during the first year of production.
+- Implement public-facing Source records following the development of the new administrative content model.
+- Make targeted usability improvements as needed.
+
+No major redesign or expansion of the Geoportal frontend is anticipated during this development cycle.
+
+**Timeline:** OGM Viewer integration completed in November 2026; Source records to be implemented in January 2027.
+
+
+
+## 3. BTAA Geospatial API and Integrations
+
+The BTAA Geospatial API serves as the foundation for the Geoportal and supports the development of additional applications and services using shared metadata and discovery infrastructure.
+
+### 3.1 API Maintenance
+
+- Refine API performance and reliability.
+- Implement administrative endpoints to support GEOMG, including source records and workflow tracking.
+- Expand documentation and support potential adoption among BTAA-GIN partners, the Geo4Lib community, and the broader FOSS4G community.
+
+**Timeline:** Ongoing throughout the development cycle
+
+### 3.2 QGIS Plugin
+
+Develop an open-source plugin that allows users to discover, download, and load geospatial resources from the BTAA Geospatial API directly within QGIS.
+
+**Target delivery:** March 2027
+
+### 3.3 Local Geoportal Pilot
+
+Pilot the use of the API to power institution-specific discovery applications focused on local collections. A template application has been developed, and an initial pilot with the University of Iowa is underway.
+
+**Target delivery:** Q2 2027
+
+  
+
+
+## 4. Analytics and Collection Assessment
+
+Develop and implement tools to assess Geoportal usage, collection discoverability, metadata quality, and platform health. These tools will inform product development, collection management, and curation priorities.
+
+### 4.1 Analytics Dashboard
+
+Develop an internal dashboard that integrates analytics with API and collection content to:
+
+- Identify popular resources and patterns of user interaction.
+- Track resource access through external links and direct downloads.
+- Identify unsuccessful searches and resources with limited user engagement.
+- Monitor collection and platform health.
+
+**Delivered:** October 2026
+
+### 4.2 Transition to Google Analytics
+
+In alignment with the University of Minnesota Libraries' transition away from Matomo, expand the use of Google Analytics for Geoportal assessment.
+
+- Implement event tracking to better understand how users interact with Geoportal features.
+- Analyze referral traffic and direct entry to resource pages from external sources.
+- Continue collaborating with Libraries IT to support reporting and visualization through Tableau.
+
+**Target delivery:** Early Q2 2027
+
+### 4.3 Metadata Scorecard
+
+Develop a metadata assessment tool that uses quantitative and qualitative criteria to evaluate geospatial metadata records and collections.
+
+- Establish indicators of metadata quality and collection health.
+- Identify metadata records that would benefit from enrichment or remediation.
+- Support informed collection selection and curation decisions.
+- Explore the potential for sharing assessment tools and results with the OpenGeoMetadata community.
+
+**Target delivery:** June 2027
+
+## 5. Infrastructure Maintenance and Operations
+
+Maintain the stability, security, and sustainability of BTAA-GIN's technology infrastructure, coordinating with University of Minnesota Libraries IT and other service providers as needed. Ongoing activities include monitoring application performance, addressing software bugs, and applying dependency and security updates.
+
+**Timeline:** Ongoing throughout the development cycle
+
+## Development Roadmap
+
+### October 2026
+
+- Analytics Dashboard — Completed
+
+### November 2026
+
+- OGM Viewer integration — Completed
+
+### January 2027
+
+- GEOMG in production
+- Public-facing Source records in the Geoportal
+
+### March 2027
+
+- QGIS Plugin released
+
+### Q2 2027
+
+- Google Analytics transition
+- Local Geoportal Pilot
+- Metadata Scorecard
+
