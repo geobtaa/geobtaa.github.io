@@ -1,0 +1,153 @@
+/* Bounding Box Converter component */
+.bbox-wrap {
+  margin-block: 1.5rem;
+}
+/* Map layout: North on top, West and East side by side, South below */
+.bbox-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    ". north north ."
+    "west west east east"
+    ". south south .";
+  gap: 1rem;
+}
+.bbox-north { grid-area: north; }
+.bbox-west { grid-area: west; }
+.bbox-east { grid-area: east; }
+.bbox-south { grid-area: south; }
+@media (max-width: 40rem) {
+  .bbox-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas: "north" "west" "east" "south";
+  }
+}
+.bbox-side {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+}
+.bbox-side legend {
+  padding-inline: 0.35rem;
+  font-weight: 700;
+  color: var(--sl-color-white);
+}
+.bbox-axis {
+  font-weight: 400;
+  color: var(--sl-color-gray-3);
+}
+.bbox-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 5rem;
+  gap: 0.5rem;
+  margin: 0;
+}
+.bbox-wrap label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+.bbox-wrap input,
+.bbox-wrap select {
+  width: 100%;
+  margin: 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 0.25rem;
+  background: var(--sl-color-black);
+  color: var(--sl-color-white);
+  font: inherit;
+}
+.bbox-error,
+.bbox-warning {
+  margin: 0.5rem 0 0;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-red-high);
+}
+.bbox-output {
+  margin-top: 1.5rem;
+}
+.bbox-wrap .bbox-decimals {
+  width: 8rem;
+  margin-bottom: 1rem;
+}
+.bbox-output > label:not(.bbox-decimals) {
+  font-weight: 700;
+  font-size: var(--sl-text-base);
+  color: var(--sl-color-white);
+}
+.bbox-output-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+.bbox-output-row input {
+  flex: 1;
+  font-family: var(--sl-font-mono);
+}
+.bbox-output-row button {
+  margin: 0;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--sl-color-accent);
+  border-radius: 0.25rem;
+  background: var(--sl-color-accent);
+  color: var(--sl-color-black);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bbox-output-row button.secondary {
+  background: transparent;
+  color: var(--sl-color-accent-high);
+}
+.bbox-output-row button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.bbox-map-wrap {
+  position: relative;
+  margin-top: 1.5rem;
+}
+.bbox-map {
+  height: 22rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+}
+/* Keep Starlight's content styles off the map tiles */
+.bbox-map img {
+  max-width: none;
+  margin: 0;
+}
+.bbox-zoom {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1000; /* above Leaflet's panes */
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border: 1px solid #999;
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+.bbox-zoom button {
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  border: 0;
+  background: #fff;
+  color: #000;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.bbox-zoom button + button {
+  border-top: 1px solid #ccc;
+}
+.bbox-zoom button:hover {
+  background: #f4f4f4;
+}

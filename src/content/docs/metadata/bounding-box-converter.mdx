@@ -1,0 +1,39 @@
+---
+title: Bounding Box Converter
+description: Convert bounding box coordinates from degrees, minutes and seconds
+  to decimal degrees in W,S,E,N order.
+---
+
+import BoundingBoxConverter from "/src/components/BoundingBoxConverter.tsx";
+
+Enter the four edges of a bounding box in degrees, minutes and seconds. Choose a
+direction for each edge. The tool returns decimal degrees in the order
+**W,S,E,N**.
+
+<BoundingBoxConverter client:load />
+
+:::tip[Tips]
+- Minutes and seconds can be left blank if they are zero. Seconds can include decimals.
+- Enter positive numbers only. West and South directions produce negative values.
+- Choose the number of decimal places for the result. The default is six.
+:::
+
+## Purpose
+
+This is a simple utility for one task: converting a bounding box written in
+degrees, minutes and seconds into decimal degrees. It is meant for cases where
+you already have the four edge coordinates in that form, for example from the
+margins of a scanned map or a catalog record.
+
+- **It converts in one direction only**, from degrees, minutes and seconds to
+  decimal degrees. It does not convert decimal degrees back.
+- **The map is a preview only.** It shows the box so you can check for mistakes,
+  such as a wrong direction. You cannot draw a box or drag its sides to change
+  the coordinates.
+
+For other bounding box tasks, try these tools:
+
+- [Klokan BoundingBox](https://boundingbox.klokantech.com/): search for a place
+  name and get its bounding box.
+- [USGS Map Extent Helper](https://ngmdb.usgs.gov/extent/): draw a box on a map
+  and get its coordinates.
